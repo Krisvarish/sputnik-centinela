@@ -1,0 +1,17 @@
+# data and intermediates (regenerate with the pipeline)
+/data/
+*.pkl
+*.npy
+*.pth
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# secrets - never commit credentials
+.env
+*.env
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

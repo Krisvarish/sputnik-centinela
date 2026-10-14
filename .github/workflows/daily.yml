@@ -1,0 +1,26 @@
+name: nightly-refresh
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements-ingest.txt
+      - name: Fetch elements, forecast, detect events
+        env:
+          SPACETRACK_USER: ${{ secrets.SPACETRACK_USER }}
+          SPACETRACK_PASS: ${{ secrets.SPACETRACK_PASS }}
+        run: python src/ingest_forecast.py --source spacetrack --refresh_sw
+      - name: Commit refreshed data
+        run: |
+          git config user.name "sputnik-centinela-bot"; git config user.email "bot@users.noreply.github.com"
+          git add deploy/data && git commit -m "nightly refresh" || echo "no changes"
+          git push

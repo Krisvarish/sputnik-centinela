@@ -1,0 +1,11 @@
+{
+  "limitations": "Forecasts come from public element sets (TLE/GP), which are noisy and updated irregularly. A maneuver inside the forecast window degrades the forecast. Intervals are approximate 90% conformal intervals; measured coverage on held-out satellites ranges 0.83-1.00 depending on the case (see README). Burns below roughly 0.1-0.25 m/s are not detectable. Not for operational or safety-critical use.",
+  "evaluation": {
+    "split": "404 satellites; family-aware satellite groups 60/15/10/15 plus a time split (test = last ~120 origin days, 31-day embargo); numbers below are from a fresh second split (seed 1).",
+    "leo_altitude_skill_vs_persistence": {"+7d": "41% [10, 61]", "+14d": "58% [35, 73]", "+30d": "68% [45, 79]"},
+    "leo_altitude_ml_7d": "MAE 0.204 -> 0.148 km (28% reduction vs the trend baseline, 95% CI 11-38%)",
+    "geo_inclination_skill_vs_persistence": {"+7d": "47% [-1, 83]", "+14d": "62% [24, 89]", "+30d": "72% [38, 91]"},
+    "no_method_beat_persistence": ["GEO altitude", "MEO altitude and inclination", "LEO inclination"],
+    "event_recall_injected": "100% from 0.25 m/s (all regimes); 95% on GEO at 0.1 m/s; none detectable at 0.05 m/s"
+  }
+}

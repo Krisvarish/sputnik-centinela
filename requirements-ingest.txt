@@ -1,0 +1,7 @@
+# scikit-learn is PINNED: artifacts/ml_leo_a_h7.joblib was trained with this exact version.
+# Pickled models can break or change silently across versions - retrain + re-export if you bump it.
+scikit-learn==1.9.1
+numpy
+pandas
+joblib
+requests

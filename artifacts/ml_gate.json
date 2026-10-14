@@ -1,0 +1,20 @@
+{
+ "7": {
+  "baseline": "ts30",
+  "ship_ml": true,
+  "featset": "base+sw",
+  "lam": 1.0
+ },
+ "14": {
+  "baseline": "ts30",
+  "ship_ml": false,
+  "featset": null,
+  "lam": 0.0
+ },
+ "30": {
+  "baseline": "ts30",
+  "ship_ml": false,
+  "featset": null,
+  "lam": 0.0
+ }
+}
