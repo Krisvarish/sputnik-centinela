@@ -8,6 +8,27 @@ from typing import List
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+def _load_env_file(filepath: Path) -> None:
+    if not filepath.is_file():
+        return
+    with open(filepath, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "=" in line:
+                key, val = line.split("=", 1)
+                key = key.strip()
+                val = val.strip().strip("\"'")
+                if key and key not in os.environ:
+                    os.environ[key] = val
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(REPO_ROOT / ".env")
+except ImportError:
+    _load_env_file(REPO_ROOT / ".env")
+
 
 class Settings:
     REPO_ROOT: Path = REPO_ROOT
@@ -29,7 +50,7 @@ class Settings:
     DATABASE_URL: str = os.environ.get(
         "DATABASE_URL",
         f"sqlite:///{REPO_ROOT}/sputnik.db"
-    )
+    ).strip("\"' \t\r\n")
     # Handle Render / Supabase Postgres URL scheme (postgres:// -> postgresql+psycopg://)
     if DATABASE_URL.startswith("postgres://"):
         DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
