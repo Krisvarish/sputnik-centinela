@@ -1,0 +1,60 @@
+name: CI - Build, Test & Migration Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test & Verify
+    runs-on: ubuntu-latest
+    env:
+      ENVIRONMENT: test
+      CENTINELA_ENV: test
+      DATABASE_URL: sqlite:///./ci_test.db
+      SUPABASE_JWT_SECRET: super-secret-jwt-token-with-at-least-32-chars-long
+      STORAGE_BACKEND: local
+      STORAGE_LOCAL_DIR: /tmp/centinela_test_storage
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Database Migrations (Upgrade & Downgrade)
+        run: |
+          export PYTHONPATH=src:deploy
+          # Test clean migration upgrade
+          alembic upgrade head
+          # Test migration rollback
+          alembic downgrade base
+          # Re-apply to head for test execution
+          alembic upgrade head
+
+      - name: Run Test Suite
+        run: |
+          export PYTHONPATH=src:deploy
+          pytest -v tests/
+
+      - name: Verify Worker CLI Single-Pass Execution
+        run: |
+          export PYTHONPATH=src:deploy
+          python -m centinela.workers.worker --once
+
+      - name: Verify Catalog Seed Script
+        run: |
+          export PYTHONPATH=src:deploy
+          python scripts/refresh_catalog.py --seed

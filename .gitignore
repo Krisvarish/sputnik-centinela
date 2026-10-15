@@ -10,7 +10,14 @@ __pycache__/
 .pytest_cache/
 # secrets - never commit credentials
 .env
+.env.*
 *.env
+!.env.example
+# database files
+*.db
+*.sqlite
+*.sqlite3
+
 # OS / editor
 .DS_Store
 .idea/

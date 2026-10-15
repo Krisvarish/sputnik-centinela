@@ -1,0 +1,112 @@
+# Render Infrastructure as Code Blueprint for Sputnik Centinela
+# Documentation: https://render.com/docs/blueprint-spec
+
+services:
+  # 1. FastAPI Web Service (Serving API & Static Dashboard)
+  - type: web
+    name: sputnik-centinela-web
+    runtime: python
+    plan: starter
+    region: oregon
+    buildCommand: "pip install -r requirements.txt"
+    preDeployCommand: "alembic upgrade head"
+    startCommand: "uvicorn deploy.app:app --host 0.0.0.0 --port $PORT --workers 2"
+    healthCheckPath: /health
+    autoDeploy: false # Triggered via GitHub Actions CD hook only after CI passes
+    envVars:
+      - key: PYTHONPATH
+        value: "src:deploy"
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false # Supabase PostgreSQL connection string (direct or session pooler for migrations)
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      - key: SUPABASE_URL
+        sync: false # e.g. https://<project>.supabase.co
+      - key: SUPABASE_KEY
+        sync: false # Supabase anon public key
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false # Supabase service role key (private)
+      - key: SUPABASE_JWT_SECRET
+        sync: false # Supabase project JWT secret (legacy HS256)
+      - key: SUPABASE_JWT_ALGORITHM
+        value: "HS256" # Set to RS256 if using asymmetric/JWKS
+      - key: SUPABASE_USE_JWKS
+        value: "false" # Set to "true" to verify via Supabase JWKS
+      - key: SUPABASE_JWKS_URL
+        sync: false # Optional: auto-derived from SUPABASE_URL if omitted
+      - key: SUPABASE_JWT_PUBLIC_KEY
+        sync: false # Optional static public key PEM
+      - key: SUPABASE_STORAGE_BUCKET
+        value: centinela-private-uploads
+      - key: STORAGE_BACKEND
+        value: auto
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: CELESTRAK_BASE_URL
+        value: "https://celestrak.org"
+      - key: SPACETRACK_USER
+        sync: false # Optional Space-Track credentials
+      - key: SPACETRACK_PASS
+        sync: false
+
+  # 2. PostgreSQL-backed Background Job Worker
+  - type: worker
+    name: sputnik-centinela-worker
+    runtime: python
+    plan: starter
+    region: oregon
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python -m centinela.workers.worker"
+    autoDeploy: false # Triggered via CD or auto-deployed with web
+    envVars:
+      - key: PYTHONPATH
+        value: "src:deploy"
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false # Same Supabase database URL
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: centinela-private-uploads
+      - key: STORAGE_BACKEND
+        value: auto
+      - key: WORKER_POLL_INTERVAL_SECONDS
+        value: "3.0"
+      - key: CELESTRAK_BASE_URL
+        value: "https://celestrak.org"
+      - key: SPACETRACK_USER
+        sync: false
+      - key: SPACETRACK_PASS
+        sync: false
+
+  # 3. Scheduled Catalog Refresh Cron Job
+  - type: cron
+    name: sputnik-centinela-refresh
+    runtime: python
+    plan: starter
+    region: oregon
+    schedule: "0 6 * * *" # Daily at 06:00 UTC
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python scripts/refresh_catalog.py --limit 100"
+    envVars:
+      - key: PYTHONPATH
+        value: "src:deploy"
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CELESTRAK_BASE_URL
+        value: "https://celestrak.org"

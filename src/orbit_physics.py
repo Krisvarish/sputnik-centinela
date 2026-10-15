@@ -64,18 +64,45 @@ def ecc_vector(ecc, argp_deg):
     return e * np.cos(w), e * np.sin(w)
 
 
-# --- tangential-burn physics (vis-viva) --------------------------------------
+# --- tangential-burn physics (vis-viva) & Hohmann transfer ------------------
 def circ_speed_ms(a_km):
+    """Circular orbital speed in m/s: v_c = sqrt(mu / a) * 1000."""
     return np.sqrt(MU / np.asarray(a_km, dtype=float)) * 1000.0
 
 
 def da_from_dv_km(a_km, dv_ms):
-    """Tangential burn: da = 2 a dv / v."""
+    """
+    First-order tangential burn: da = 2 * a * dv / v_c.
+    Valid for small delta_v where da << a.
+    """
     return 2.0 * np.asarray(a_km) * np.asarray(dv_ms) / circ_speed_ms(a_km)
 
 
 def dv_from_da_ms(a_km, da_km):
-    return np.asarray(da_km) * circ_speed_ms(a_km) / (2.0 * np.asarray(a_km))
+    """
+    First-order tangential burn delta-v in m/s from semi-major axis shift:
+        dv = |da| * v_c / (2 * a)
+    NOTE: This is a single-impulse differential approximation for small circular orbit changes (da << a).
+    For exact finite two-burn circular orbit transfers, use hohmann_transfer_dv_ms(r1, r2).
+    """
+    return np.abs(np.asarray(da_km)) * circ_speed_ms(a_km) / (2.0 * np.asarray(a_km))
+
+
+first_order_tangential_dv_ms = dv_from_da_ms
+
+
+def hohmann_transfer_dv_ms(r1_km, r2_km, mu=MU):
+    """
+    Exact two-impulse Hohmann transfer delta-v between circular orbits of radius r1 and r2.
+    Returns total delta-v (|dv1| + |dv2|) in m/s.
+    """
+    r1 = np.asarray(r1_km, dtype=float)
+    r2 = np.asarray(r2_km, dtype=float)
+    v1 = np.sqrt(mu / r1)
+    v2 = np.sqrt(mu / r2)
+    dv1 = v1 * (np.sqrt(2.0 * r2 / (r1 + r2)) - 1.0)
+    dv2 = v2 * (1.0 - np.sqrt(2.0 * r1 / (r1 + r2)))
+    return (np.abs(dv1) + np.abs(dv2)) * 1000.0
 
 
 # --- regime classification ---------------------------------------------------
