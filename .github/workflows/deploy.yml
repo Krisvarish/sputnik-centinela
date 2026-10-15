@@ -1,30 +1,49 @@
 name: CD - Deploy to Render
 
 on:
-  push:
-    branches: [ main ]
+  workflow_run:
+    workflows: ["CI - Build, Test & Migration Verification"]
+    types:
+      - completed
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
-  ci:
-    name: Run CI Pipeline
-    uses: ./.github/workflows/ci.yml
-
   deploy:
     name: Trigger Render Deployment
-    needs: ci
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      vars.RENDER_DEPLOY_ENABLED == 'true' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main'
+        )
+      )
     steps:
-      - name: Trigger Web Service Deploy Hook
-        if: env.RENDER_DEPLOY_HOOK != ''
+      - name: Verify Deployment Secret
         env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "${RENDER_DEPLOY_HOOK_URL// }" ]; then
+            echo "::error::Deployment is enabled (RENDER_DEPLOY_ENABLED=true), but the required RENDER_DEPLOY_HOOK_URL secret is missing or empty."
+            exit 1
+          fi
+          echo "Deployment safety gate passed: RENDER_DEPLOY_HOOK_URL is configured."
+
+      - name: Trigger Web Service Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           echo "Triggering Render deployment..."
-          curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+          curl -f -sS -X POST "$RENDER_DEPLOY_HOOK_URL"
+          echo ""
           echo "Deployment triggered successfully."
 
       - name: Log Deployment Action
         run: |
-          echo "Sputnik Centinela deployment step finished. If RENDER_DEPLOY_HOOK_URL secret is set, Render will automatically build and restart services using render.yaml."
+          echo "Sputnik Centinela deployment step finished. Render will automatically build and restart services using render.yaml."
