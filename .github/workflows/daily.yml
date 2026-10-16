@@ -1,7 +1,9 @@
-name: nightly-refresh
+name: catalog-refresh
+# Manual execution only for zero-cost launch.
+# Automatic scheduled cron is deliberately removed to avoid consuming GitHub Actions quota
+# (~93 min per run across 430 satellites exceeds the 2,000 min/mo free quota if run daily).
+# Scheduled refresh can be reconsidered after measuring actual runtime and confirming quota.
 on:
-  schedule:
-    - cron: "30 6 * * *"
   workflow_dispatch: {}
 permissions:
   contents: write
