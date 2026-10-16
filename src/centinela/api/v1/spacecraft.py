@@ -158,6 +158,12 @@ async def upload_spacecraft_historical_data(
     """
     sc = require_spacecraft_access(id, min_role="operator", current_user=current_user, db=db)
 
+    if not settings.WORKER_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Background worker processing is disabled on this tier. Orbital data imports cannot be queued.",
+        )
+
     # 1. Read file bytes with limit check
     content = await file.read()
     file_size = len(content)

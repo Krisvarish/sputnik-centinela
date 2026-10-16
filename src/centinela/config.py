@@ -102,6 +102,8 @@ class Settings:
     WORKER_POLL_INTERVAL_SECONDS: float = float(os.environ.get("WORKER_POLL_INTERVAL_SECONDS", "2.0"))
     WORKER_LEASE_SECONDS: int = int(os.environ.get("WORKER_LEASE_SECONDS", "300"))
     MAX_JOB_RETRIES: int = int(os.environ.get("MAX_JOB_RETRIES", "3"))
+    WORKER_ENABLED: bool = os.environ.get("WORKER_ENABLED", "true").lower() in ("true", "1", "yes")
+
 
 
 settings = Settings()

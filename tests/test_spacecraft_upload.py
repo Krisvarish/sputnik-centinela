@@ -140,3 +140,42 @@ def test_spacecraft_file_upload_and_worker_processing_e2e(app_env):
     sc_detail = resp_sc.json()
     assert sc_detail["last_a_km"] is not None
     assert len(sc_detail["history"]) >= 3
+
+
+def test_upload_rejected_when_worker_disabled(app_env, monkeypatch):
+    from centinela.config import settings
+    from centinela.models import MonitoringJob
+
+    client, db, token, org, user = app_env
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Register Spacecraft
+    sc = Spacecraft(id="sc-noworker-1", org_id=org.id, name="NoWorkerSat", custom_id="NW-1", regime="LEO")
+    db.add(sc)
+    db.commit()
+
+    # Disable background worker
+    monkeypatch.setattr(settings, "WORKER_ENABLED", False)
+
+    # 1. Unauthenticated request must still fail with 401 (auth check preserved)
+    files = {"file": ("orbit.tle", io.BytesIO(b"1 25544U..."), "text/plain")}
+    resp_noauth = client.post(f"/api/v1/spacecraft/{sc.id}/imports", files=files)
+    assert resp_noauth.status_code == 401
+
+    # 2. Authenticated operator request must return 503 Service Unavailable
+    files2 = {"file": ("orbit.tle", io.BytesIO(b"1 25544U..."), "text/plain")}
+    resp_upload = client.post(
+        f"/api/v1/spacecraft/{sc.id}/imports",
+        files=files2,
+        data={"declared_format": "tle"},
+        headers=headers,
+    )
+    assert resp_upload.status_code == 503
+    assert "background worker processing is disabled" in resp_upload.json()["detail"].lower()
+
+    # 3. Verify no DataImport or MonitoringJob records were created
+    imports = db.query(DataImport).filter(DataImport.spacecraft_id == sc.id).all()
+    assert len(imports) == 0
+
+    jobs = db.query(MonitoringJob).filter(MonitoringJob.spacecraft_id == sc.id).all()
+    assert len(jobs) == 0
