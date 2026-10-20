@@ -1,0 +1,104 @@
+.brand-wordmark-link {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--color-primary-ink);
+  outline: none;
+  user-select: none;
+}
+
+.brand-wordmark-link.wordmark-light .wordmark-latin,
+.brand-wordmark-link.wordmark-light .wordmark-cyrillic {
+  color: var(--color-warm-white);
+}
+
+.brand-wordmark-link.wordmark-light .wordmark-centinela {
+  color: rgba(251, 249, 244, 0.7);
+}
+
+.brand-wordmark-link.wordmark-light .wordmark-subtag {
+  color: var(--color-signal-cyan);
+}
+
+.brand-wordmark-link:focus-visible {
+  outline: 2px solid var(--color-signal-cyan);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.wordmark-container {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.wordmark-sputnik-wrapper {
+  display: inline-grid;
+  grid-template-columns: max-content;
+  grid-template-rows: 1fr;
+  position: relative;
+  margin-right: 0.32em;
+}
+
+.wordmark-latin,
+.wordmark-cyrillic {
+  grid-area: 1 / 1;
+  color: var(--color-primary-ink);
+  white-space: nowrap;
+  font-feature-settings: "kern", "liga";
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.wordmark-latin.fade-in {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.wordmark-latin.fade-out {
+  opacity: 0;
+  transform: scale(0.98);
+  filter: blur(0.4px);
+  pointer-events: none;
+}
+
+.wordmark-cyrillic.fade-in {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.wordmark-cyrillic.fade-out {
+  opacity: 0;
+  transform: scale(0.98);
+  filter: blur(0.4px);
+  pointer-events: none;
+}
+
+.wordmark-centinela {
+  color: var(--color-secondary-ink);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.wordmark-subtag {
+  font-size: 0.62rem;
+  color: var(--color-mineral-blue);
+  letter-spacing: 0.12em;
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-latin,
+  .wordmark-cyrillic {
+    transition: none !important;
+    transform: none !important;
+  }
+}

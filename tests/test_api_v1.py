@@ -110,3 +110,37 @@ def test_v1_fleet_and_export(client):
     # Remove from fleet
     del_resp = client.delete(f"/api/v1/fleet/{item_id}", headers=headers)
     assert del_resp.status_code == 204
+
+
+def test_runtime_config_endpoints_prevent_secret_leaks(client):
+    """
+    Ensure client-facing runtime configuration endpoints expose only public metadata
+    and never leak server secrets, service-role keys, database credentials, or JWT signing secrets.
+    """
+    for endpoint in ("/api/v1/config/public", "/api/config"):
+        resp = client.get(endpoint)
+        assert resp.status_code == 200
+        data = resp.json()
+
+        # Required public fields
+        assert "supabase_url" in data
+        assert "supabase_key" in data
+        assert "app_version" in data
+        assert "worker_enabled" in data
+
+        # String representation check to detect any nested/accidental leakage
+        dumped = str(data).lower()
+        forbidden_keywords = [
+            "service_role",
+            "supabase_service_role_key",
+            "jwt_secret",
+            "supabase_jwt_secret",
+            "database_url",
+            "postgres://",
+            "postgresql://",
+            "spacetrack_pass",
+            "password",
+            "private_key",
+        ]
+        for keyword in forbidden_keywords:
+            assert keyword not in dumped, f"Sensitive secret '{keyword}' leaked in {endpoint} response!"

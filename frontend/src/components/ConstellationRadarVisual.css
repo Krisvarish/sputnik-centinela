@@ -1,0 +1,70 @@
+.constellation-radar-container {
+  width: 100%;
+  max-width: 540px;
+  background-color: var(--color-warm-white);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(11, 20, 34, 0.05);
+}
+
+.constellation-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.radar-sweep-beam {
+  transform-origin: 280px 195px;
+  animation: radar-sweep-rotate 16s linear infinite;
+}
+
+@keyframes radar-sweep-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep-beam {
+    animation: none !important;
+  }
+}
+
+.radar-shell-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.earth-tag {
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.object-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.object-sub {
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.hud-tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.hud-stats {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}

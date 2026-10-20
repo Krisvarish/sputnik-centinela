@@ -1,0 +1,179 @@
+.conformal-forecast-card {
+  background-color: var(--color-warm-white);
+  border: var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.forecast-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.forecast-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.forecast-card-heading {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+}
+
+.forecast-subtext {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.forecast-horizons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.horizon-panel {
+  background-color: var(--color-sandstone);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.horizon-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.horizon-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+}
+
+.horizon-ml-badge {
+  font-size: 0.62rem;
+  padding: 0.1rem 0.35rem;
+  background-color: var(--color-aerospace-navy);
+  color: var(--color-signal-cyan);
+  border-radius: var(--radius-xs);
+}
+
+.horizon-point-display {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.horizon-point-val {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+}
+
+.horizon-unit {
+  font-size: 0.8rem;
+  color: var(--color-secondary-ink);
+}
+
+.conformal-interval-box {
+  background-color: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(41, 43, 39, 0.1);
+  border-radius: var(--radius-xs);
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.conformal-interval-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: var(--color-secondary-ink);
+  margin-bottom: 0.35rem;
+}
+
+.interval-width {
+  font-weight: 600;
+  color: var(--color-signal-cyan-dim);
+}
+
+.conformal-bar-track {
+  height: 6px;
+  background-color: rgba(57, 189, 213, 0.2);
+  border-radius: 3px;
+  position: relative;
+  margin: 0.35rem 0;
+}
+
+.conformal-bar-fill {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  bottom: 0;
+  background-color: var(--color-signal-cyan);
+  border-radius: 3px;
+}
+
+.conformal-bar-median {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background-color: var(--color-aerospace-navy);
+}
+
+.conformal-bounds-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: var(--color-secondary-ink);
+}
+
+.horizon-baseline-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px dashed rgba(41, 43, 39, 0.12);
+}
+
+.horizon-correction-meta {
+  font-size: 0.68rem;
+  margin-top: 0.25rem;
+}
+
+.forecast-footer-caption {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+}
+
+.forecast-empty-card {
+  padding: 2.5rem;
+  background-color: var(--color-sandstone);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.forecast-notes-list {
+  margin-top: 1rem;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--color-secondary-ink);
+}

@@ -1,0 +1,198 @@
+.science-page-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--color-paper);
+}
+
+.science-main {
+  flex: 1;
+  padding: 3rem 0 5rem;
+}
+
+.science-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.science-header {
+  margin-bottom: 3rem;
+  border-bottom: var(--border-subtle);
+  padding-bottom: 2rem;
+}
+
+.science-title {
+  font-size: 2.85rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  margin: 0.5rem 0 0.75rem;
+}
+
+.science-subtitle {
+  font-size: 1.1rem;
+  color: var(--color-secondary-ink);
+  line-height: 1.6;
+}
+
+.monograph-section {
+  margin-bottom: 3.5rem;
+}
+
+.monograph-heading {
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  margin-bottom: 1.25rem;
+}
+
+.monograph-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-primary-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.formula-block {
+  background-color: var(--color-aerospace-navy);
+  color: var(--color-signal-cyan);
+  padding: 1.5rem 1.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-aerospace-navy-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  overflow-x: auto;
+}
+
+.metrics-summary-table-card {
+  background-color: var(--color-warm-white);
+  border: var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.science-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+
+.science-table th {
+  padding: 0.85rem 1rem;
+  background-color: var(--color-sandstone);
+  border-bottom: var(--border-subtle);
+  color: var(--color-secondary-ink);
+}
+
+.science-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
+}
+
+.honesty-note {
+  background-color: var(--color-sandstone);
+  border-left: 3px solid var(--color-signal-cyan);
+  padding: 1rem 1.25rem;
+  font-size: 0.8125rem;
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+
+.limitations-list {
+  list-style: square;
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tle-validator-form {
+  background-color: var(--color-warm-white);
+  border: var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-size: 0.72rem;
+  color: var(--color-secondary-ink);
+}
+
+.form-input {
+  padding: 0.65rem 0.85rem;
+  background-color: var(--color-sandstone);
+  border: 1px solid rgba(41, 43, 39, 0.15);
+  border-radius: var(--radius-xs);
+  font-size: 0.875rem;
+  color: var(--color-primary-ink);
+}
+
+.form-input:focus {
+  background-color: var(--color-warm-white);
+  border-color: var(--color-signal-cyan);
+  outline: none;
+}
+
+.tle-result-card {
+  background-color: var(--color-sandstone);
+  border: 1px solid rgba(41, 43, 39, 0.15);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.result-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tle-elements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.tle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.tle-item .k {
+  font-size: 0.6875rem;
+  color: var(--color-secondary-ink);
+}
+
+.tle-item .v {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+}
+
+.tle-errors-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}

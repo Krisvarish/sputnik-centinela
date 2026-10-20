@@ -1,0 +1,129 @@
+.chapter-progress-rail {
+  position: fixed;
+  left: 1.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  pointer-events: auto;
+}
+
+.rail-track {
+  position: relative;
+  width: 2px;
+  height: 180px;
+  background-color: rgba(41, 43, 39, 0.15);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+/* In dark areas or hero */
+.theme-dark-context .rail-track {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.rail-progress-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-signal-cyan);
+  transform-origin: top;
+  transition: transform 120ms ease-out;
+}
+
+.chapter-nodes-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0;
+  margin: 0;
+}
+
+.chapter-node-item {
+  display: flex;
+  align-items: center;
+}
+
+.chapter-node-btn {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0.25rem;
+  cursor: pointer;
+  color: var(--color-secondary-ink);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+  outline: none;
+}
+
+.chapter-node-btn:hover {
+  color: var(--color-primary-ink);
+  transform: translateX(2px);
+}
+
+.chapter-node-btn:focus-visible {
+  outline: 2px solid var(--color-signal-cyan);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.chapter-node-btn.active {
+  color: var(--color-primary-ink);
+}
+
+.node-indicator {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-xs);
+  background-color: rgba(41, 43, 39, 0.08);
+  border: 1px solid rgba(41, 43, 39, 0.15);
+  transition: all var(--transition-fast);
+}
+
+.chapter-node-btn.active .node-indicator {
+  background-color: var(--color-signal-cyan);
+  color: #0B1422;
+  border-color: var(--color-signal-cyan);
+  font-weight: 700;
+}
+
+.node-label {
+  display: none;
+}
+
+.chapter-node-btn:hover .node-label {
+  display: block;
+  position: absolute;
+  left: 2.2rem;
+  background-color: var(--color-aerospace-navy);
+  color: var(--color-warm-white);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+  font-size: 0.72rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .rail-progress-bar {
+    transition: none !important;
+  }
+}
+
+/* Responsive: hide on smaller screens to prevent collision with content */
+@media (max-width: 1200px) {
+  .chapter-progress-rail {
+    display: none;
+  }
+}

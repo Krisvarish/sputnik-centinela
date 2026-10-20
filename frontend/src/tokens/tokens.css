@@ -1,0 +1,77 @@
+:root {
+  /* Core Concept-Board Palette */
+  --color-paper: #F3EFE6;
+  --color-sandstone: #E5DED0;
+  --color-sandstone-light: #ECE6DA;
+  --color-warm-white: #FBF9F4;
+  --color-primary-ink: #292B27;
+  --color-secondary-ink: #6E6B62;
+  --color-mineral-blue: #6E8793;
+  --color-mineral-blue-light: #8FA4AE;
+  --color-signal-cyan: #39BDD5;
+  --color-signal-cyan-dim: #258D9F;
+  --color-aerospace-navy: #0B1422;
+  --color-aerospace-navy-surface: #111B2B;
+  --color-aerospace-navy-border: #1E2D44;
+  --color-oxide-copper: #B16F4A;
+
+  /* Editorial & Archival Engineering Accents */
+  --color-burnished-bronze: #B56338;
+  --color-technical-copper: #C27D38;
+  --color-oxidized-patina: #2E6B65;
+
+  /* Semantic Alerts & Regimes */
+  --color-regime-leo: #39BDD5;
+  --color-regime-meo: #D9822B;
+  --color-regime-geo: #9B51E0;
+  --color-status-ok: #2D8A4E;
+  --color-status-warning: #C27D00;
+  --color-status-danger: #D13438;
+
+  /* Typography — Editorial Serif, Sans Body, Monospace Data */
+  --font-serif: 'Newsreader', 'Lora', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* Layout & Spacing — Concept-Board Proportions */
+  --sidebar-width-expanded: 240px;
+  --sidebar-width-collapsed: 64px;
+  --inspector-width: 320px;
+  --header-height: 76px;
+
+  /* Archival Sidebar Palette (Concept-board Atheneum dark tone) */
+  --color-sidebar-bg: #101620;
+  --color-sidebar-surface: #17212F;
+  --color-sidebar-border: rgba(255, 255, 255, 0.08);
+  --color-sidebar-text: #E5DED0;
+  --color-sidebar-text-muted: #7E8D9E;
+
+  /* Borders & Radii - Aerospace restrained */
+  --border-subtle: 1px solid rgba(41, 43, 39, 0.12);
+  --border-strong: 1px solid rgba(41, 43, 39, 0.24);
+  --border-navy: 1px solid rgba(255, 255, 255, 0.12);
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* Motion & Easing Curves */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-normal: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-reveal: 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms !important;
+    --transition-normal: 0ms !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

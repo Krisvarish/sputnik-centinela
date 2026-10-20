@@ -67,7 +67,7 @@ def verify_supabase_jwt(token: str) -> Dict[str, Any]:
         )
 
     is_asymmetric = expected_alg.startswith(("RS", "ES", "PS", "Ed"))
-    use_jwks = getattr(settings, "SUPABASE_USE_JWKS", False) or bool(getattr(settings, "SUPABASE_JWKS_URL", ""))
+    use_jwks = bool(getattr(settings, "SUPABASE_USE_JWKS", False))
 
     if use_jwks:
         if not is_asymmetric:

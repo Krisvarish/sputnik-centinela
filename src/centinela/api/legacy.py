@@ -83,3 +83,16 @@ def legacy_validate_tle(payload: Dict[str, Any] = Body(...)):
     line2 = payload.get("line2", "")
     name = payload.get("name")
     return parse_tle(str(line1), str(line2), name)
+
+
+@legacy_router.get("/config")
+def legacy_config():
+    """Return non-sensitive client runtime configuration."""
+    return {
+        "supabase_url": settings.SUPABASE_URL,
+        "supabase_key": settings.SUPABASE_KEY,
+        "app_name": settings.APP_NAME,
+        "app_version": settings.APP_VERSION,
+        "environment": settings.ENVIRONMENT,
+        "worker_enabled": settings.WORKER_ENABLED,
+    }
