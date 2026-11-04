@@ -391,11 +391,17 @@
   padding: 1.5rem 1.75rem;
   transition: all var(--transition-normal);
   cursor: pointer;
+  outline: none;
 }
 
 .science-step-card:hover {
   border-color: rgba(41, 43, 39, 0.28);
   transform: translateX(4px);
+}
+
+.science-step-card:focus-visible {
+  outline: 2px solid var(--color-signal-cyan);
+  outline-offset: 2px;
 }
 
 .science-step-card.is-active {
@@ -444,11 +450,11 @@
 
 .earth-orbits-stage {
   width: 100%;
-  max-width: 480px;
+  max-width: 520px;
   background-color: var(--color-warm-white);
   border: 1px solid rgba(41, 43, 39, 0.12);
   border-radius: var(--radius-sm);
-  padding: 1.5rem;
+  padding: 1.25rem;
   box-shadow: 0 8px 24px rgba(41, 43, 39, 0.04);
 }
 
@@ -736,13 +742,20 @@
   }
 
   .hero-spacecraft-col {
-    order: -1;
+    order: 1;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
   }
 }
 
 @media (max-width: 768px) {
   .cinematic-hero-section {
     padding: 2.5rem 0;
+  }
+
+  .earth-orbits-stage {
+    padding: 0.875rem;
+    max-width: 100%;
   }
 
   .hero-verified-strip {

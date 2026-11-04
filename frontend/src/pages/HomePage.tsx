@@ -20,6 +20,8 @@ import { PublicFooter } from '../components/PublicFooter';
 import { ChapterProgressRail } from '../components/ChapterProgressRail';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { SatelliteHeroAnimation } from '../components/SatelliteHeroAnimation';
+import { AstrodynamicsVisualizer } from '../components/AstrodynamicsVisualizer';
 import { useLenisScroll } from '../hooks/useLenisScroll';
 import { api } from '../services/api';
 import { CatalogStats } from '../types/models';
@@ -35,7 +37,6 @@ export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const pageContainerRef = useRef<HTMLDivElement>(null);
   const heroSatRef = useRef<HTMLDivElement>(null);
-  const heroOrbitRef = useRef<SVGSVGElement>(null);
 
   // Initialize Lenis smooth scroll synchronized with ScrollTrigger
   useLenisScroll(true);
@@ -92,22 +93,6 @@ export const HomePage: React.FC = () => {
             scrub: 1.2,
           },
         });
-      }
-
-      // 3. Hero orbit path stroke draw
-      const orbitPath = document.querySelector('.hero-orbit-draw');
-      if (orbitPath) {
-        const length = (orbitPath as SVGPathElement).getTotalLength?.() || 800;
-        gsap.fromTo(
-          orbitPath,
-          { strokeDasharray: length, strokeDashoffset: length },
-          {
-            strokeDashoffset: 0,
-            duration: 1.4,
-            ease: 'power1.inOut',
-            delay: 0.4,
-          }
-        );
       }
 
       // 4. Chapter Wipes (clip-path reveal on scroll)
@@ -231,57 +216,8 @@ export const HomePage: React.FC = () => {
           {/* Right Column: Realistic Satellite Artwork & Orbital Telemetry */}
           <div className="hero-spacecraft-col" ref={heroSatRef}>
             <div className="satellite-visual-stage">
-              {/* Satellite Image Asset from approved concept board */}
-              <img
-                src={getAssetUrl('assets/hero_satellite_orbit.png')}
-                alt="Representative satellite in Low Earth Orbit with solar panels deployed above Earth horizon"
-                className="hero-satellite-img"
-              />
-
-              {/* Dynamic Orbital Line SVG Overlay */}
-              <svg
-                ref={heroOrbitRef}
-                className="hero-orbit-svg"
-                viewBox="0 0 600 500"
-                fill="none"
-                aria-hidden="true"
-              >
-                {/* LEO Arc */}
-                <path
-                  d="M 50 180 C 180 80, 420 100, 560 280"
-                  stroke="rgba(57, 189, 213, 0.45)"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 4"
-                  className="hero-orbit-draw"
-                />
-                {/* GEO Ellipse */}
-                <ellipse
-                  cx="320"
-                  cy="260"
-                  rx="260"
-                  ry="170"
-                  stroke="rgba(110, 135, 147, 0.3)"
-                  strokeWidth="1"
-                  strokeDasharray="8 6"
-                />
-              </svg>
-
-              {/* Precise Telemetry Callout Box */}
-              <div className="hero-telemetry-hud mono" aria-hidden="true">
-                <div className="hud-coord-row">
-                  <span className="hud-label">LAT</span>
-                  <span className="hud-val">28.6°</span>
-                </div>
-                <div className="hud-coord-row">
-                  <span className="hud-label">LON</span>
-                  <span className="hud-val">77.2°</span>
-                </div>
-                <div className="hud-coord-row">
-                  <span className="hud-label">ALT</span>
-                  <span className="hud-val">532 KM</span>
-                </div>
-                <div className="hud-target-reticle">+</div>
-              </div>
+              {/* Animated Satellite Reconnaissance, Datamosh & Orbital Tracking Component */}
+              <SatelliteHeroAnimation />
             </div>
           </div>
         </div>
@@ -331,15 +267,25 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Natural Flow 2-Column Section: 3 Steps + Orbital Earth Schematic */}
+          {/* Natural Flow 2-Column Section: 3 Steps + Interactive Astrodynamics Visualizer */}
           <div className="science-flow-grid">
             {/* Left Column: Natural Flow Steps (No pinning) */}
-            <div className="science-steps-col">
+            <div className="science-steps-col" role="region" aria-label="Methodology stages">
               {/* Step 1: Observation */}
               <div
                 className={`science-step-card ${activeStep === 1 ? 'is-active' : ''}`}
                 onClick={() => setActiveStep(1)}
                 onMouseEnter={() => setActiveStep(1)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveStep(1);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={activeStep === 1}
+                aria-label="Stage 1: Observation. Continuous TLE, sensor data and public sources."
               >
                 <div className="step-tag mono">
                   <span className="step-num">1</span>
@@ -358,6 +304,16 @@ export const HomePage: React.FC = () => {
                 className={`science-step-card ${activeStep === 2 ? 'is-active' : ''}`}
                 onClick={() => setActiveStep(2)}
                 onMouseEnter={() => setActiveStep(2)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveStep(2);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={activeStep === 2}
+                aria-label="Stage 2: Propagation. Physics-based analytical orbital models."
               >
                 <div className="step-tag mono">
                   <span className="step-num">2</span>
@@ -376,6 +332,16 @@ export const HomePage: React.FC = () => {
                 className={`science-step-card ${activeStep === 3 ? 'is-active' : ''}`}
                 onClick={() => setActiveStep(3)}
                 onMouseEnter={() => setActiveStep(3)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveStep(3);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={activeStep === 3}
+                aria-label="Stage 3: Analysis. Residual learning and maneuver detection."
               >
                 <div className="step-tag mono">
                   <span className="step-num">3</span>
@@ -390,13 +356,12 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column: Earth & Orbits Schematic */}
+            {/* Right Column: Interactive Astrodynamics Visualizer */}
             <div className="science-diagram-col">
               <div className="earth-orbits-stage">
-                <img
-                  src={getAssetUrl('assets/science_earth_orbits.png')}
-                  alt="Earth globe with three tilted orbital ellipses illustrating Observation, Propagation, and Analysis"
-                  className="earth-orbits-img"
+                <AstrodynamicsVisualizer
+                  activeStep={activeStep as 1 | 2 | 3}
+                  onStepChange={(step) => setActiveStep(step)}
                 />
               </div>
             </div>
