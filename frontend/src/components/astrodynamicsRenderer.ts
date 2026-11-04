@@ -107,6 +107,47 @@ export function drawSatSprite(
   }
 }
 
+export function drawEditorialCalloutLeader(
+  c: CanvasRenderingContext2D,
+  ax: number,
+  ay: number,
+  ex: number,
+  ey: number
+): void {
+  pxLine(c, ax, ay, ex, ey, APAL.teal, 1);
+  pxRect(c, ax - 1, ay - 1, 3, 3, APAL.teal);
+}
+
+export function drawEditorialCalloutText(
+  c: CanvasRenderingContext2D,
+  ex: number,
+  ey: number,
+  numStr: string,
+  titleStr: string,
+  line1: string,
+  line2: string
+): void {
+  pxLine(c, ex, ey, ex + 10, ey, APAL.teal, 1);
+
+  const tx = ex + 14;
+  c.font = '500 7.2px "JetBrains Mono", ui-monospace, monospace';
+  const w1 = c.measureText(line1).width;
+  const w2 = c.measureText(line2).width;
+  const maxW = Math.max(w1, w2, 90);
+
+  c.fillStyle = 'rgba(240, 234, 222, 0.88)';
+  c.fillRect(tx - 3, ey - 6, maxW + 8, 36);
+
+  c.fillStyle = APAL.teal;
+  c.font = '700 9px "JetBrains Mono", ui-monospace, monospace';
+  c.fillText(numStr + ' ' + titleStr, tx, ey + 3);
+
+  c.fillStyle = APAL.inkMid;
+  c.font = '500 7.2px "JetBrains Mono", ui-monospace, monospace';
+  c.fillText(line1, tx, ey + 15);
+  c.fillText(line2, tx, ey + 26);
+}
+
 export function drawEditorialCallout(
   c: CanvasRenderingContext2D,
   ax: number,
@@ -118,19 +159,8 @@ export function drawEditorialCallout(
   line1: string,
   line2: string
 ): void {
-  pxLine(c, ax, ay, ex, ey, APAL.teal, 1);
-  pxLine(c, ex, ey, ex + 10, ey, APAL.teal, 1);
-  pxRect(c, ax - 1, ay - 1, 3, 3, APAL.teal);
-
-  const tx = ex + 14;
-  c.fillStyle = APAL.teal;
-  c.font = '700 9px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText(numStr + ' ' + titleStr, tx, ey + 3);
-
-  c.fillStyle = APAL.inkMid;
-  c.font = '500 7.2px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText(line1, tx, ey + 15);
-  c.fillText(line2, tx, ey + 26);
+  drawEditorialCalloutLeader(c, ax, ay, ex, ey);
+  drawEditorialCalloutText(c, ex, ey, numStr, titleStr, line1, line2);
 }
 
 // ==========================================================================
@@ -319,14 +349,14 @@ export function renderScene1Observation(
     c.strokeRect(bx + 0.5, by + 0.5, 40, 32);
   }
 
-  // 6. Editorial Callout on Upper-Right anchored cleanly to Pass 02
-  const anchor1 = getArcPt(-1.26, 0);
+  // 6. Editorial Callout on Upper-Right anchored cleanly to Pass 02 with zero leader-line collision
+  const anchor1 = getArcPt(-1.42, 0);
   drawEditorialCallout(
     c,
     anchor1.x,
     anchor1.y,
     214,
-    28,
+    22,
     '1',
     'OBSERVATION',
     'TLE & GP state vectors →',
@@ -418,6 +448,10 @@ export function renderScene2Propagation(
   // Perspective scale: larger (0.52) when in front of Earth, smaller (0.38) when behind Earth
   const satPerspScale = 0.45 + 0.08 * (satPt.z / semiA);
 
+  // Callout anchor point (evaluated on active precessing plane)
+  const nLast = orbitalState3D(cx, cy, getKeplerR(0.35), activeRaan, inc, 0.35);
+  const nLastBehindEarth = nLast.z < 0;
+
   // Helper to draw Keplerian swept sector & radius vector for either back (z<0) or front (z>=0)
   const drawKeplerSectorLayer = (isBackLayer: boolean) => {
     if (satBehindEarth !== isBackLayer) return;
@@ -458,6 +492,12 @@ export function renderScene2Propagation(
   // so the solid Earth Globe in Layer 2 completely hides it when it passes behind the planet
   if (satBehindEarth) {
     drawSatSprite(c, imgSat, satPt.x, satPt.y, satPerspScale);
+  }
+
+  // If the callout anchor is on the back half of the orbit (z < 0), draw the leader line and anchor NOW
+  // so the solid Earth globe in Layer 2 naturally occludes it when passing behind the planet
+  if (nLastBehindEarth) {
+    drawEditorialCalloutLeader(c, nLast.x, nLast.y, 214, 38);
   }
 
   // ========================================================================
@@ -524,6 +564,11 @@ export function renderScene2Propagation(
     drawSatSprite(c, imgSat, satPt.x, satPt.y, satPerspScale);
   }
 
+  // If the callout anchor is on the front half of the orbit (z >= 0), draw the leader line and anchor in Layer 3
+  if (!nLastBehindEarth) {
+    drawEditorialCalloutLeader(c, nLast.x, nLast.y, 214, 38);
+  }
+
   // Clean Top-Left Legend & Nodal Regression Indicator
   c.fillStyle = APAL.amber;
   c.font = '600 6.8px "JetBrains Mono", ui-monospace, monospace';
@@ -531,12 +576,9 @@ export function renderScene2Propagation(
   c.fillStyle = APAL.teal;
   c.fillText('■ KEPLERIAN SECTOR (dA/dt)', 16, 40);
 
-  // Editorial Callout on Right
-  const nLast = orbitalState3D(cx, cy, getKeplerR(0.35), activeRaan, inc, 0.35);
-  drawEditorialCallout(
+  // Editorial Callout shelf and text on Right (always in front)
+  drawEditorialCalloutText(
     c,
-    nLast.x,
-    nLast.y,
     214,
     38,
     '2',
@@ -674,14 +716,14 @@ export function renderScene3Analysis(
   pxRect(c, satUp.x - 2, satUp.y - 1, 4, 2, APAL.tealBright);
   pxRect(c, satLow.x - 2, satLow.y - 1, 4, 2, APAL.tealBright);
 
-  // 6. Editorial Callout
-  const anchor3 = getZoomPt(-0.55, baseR + getManeuverLift(-0.55) + qBand);
+  // 6. Editorial Callout placed in open upper-right quadrant, completely clear of the trajectory corridor
+  const anchor3 = getZoomPt(-0.72, baseR + getManeuverLift(-0.72) + qBand);
   drawEditorialCallout(
     c,
     anchor3.x,
     anchor3.y,
-    208,
-    178,
+    212,
+    24,
     '3',
     'ANALYSIS',
     '90% split-conformal corridor',
