@@ -477,8 +477,8 @@
 
 .public-chapter-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 4rem;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 3.5rem;
   align-items: center;
 }
 
@@ -516,82 +516,43 @@
   background-color: #279EB5 !important;
 }
 
-/* Dossier Card Overlay */
+/* Left-Column Capability Spec Pillars */
+.sec03-left-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  margin-top: 2.25rem;
+}
+
+.sec03-pillar-num {
+  font-size: 0.5625rem;
+  color: var(--color-signal-cyan);
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.sec03-pillar-title {
+  font-size: 1.0625rem;
+  color: #f1f5f9;
+  margin-bottom: 3px;
+  line-height: 1.2;
+}
+
+.sec03-pillar-sub {
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: #647890;
+}
+
+/* Section 03 Visual Container */
 .public-chapter-visual {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-}
-
-.public-panel-satellite-img {
   width: 100%;
-  max-width: 520px;
-  height: auto;
-  border-radius: var(--radius-sm);
-  display: block;
-  opacity: 0.85;
-}
-
-.dossier-card-overlay {
-  position: absolute;
-  top: 50%;
-  left: 2rem;
-  transform: translateY(-50%);
-  z-index: 3;
-  background-color: rgba(17, 27, 43, 0.94);
-  border: 1px solid rgba(57, 189, 213, 0.35);
-  backdrop-filter: blur(12px);
-  padding: 1.5rem 1.75rem;
-  border-radius: var(--radius-sm);
-  width: 270px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
-}
-
-.dossier-badge {
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  color: var(--color-mineral-blue);
-  margin-bottom: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 0.5rem;
-}
-
-.dossier-field-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.78rem;
-  margin-bottom: 0.5rem;
-}
-
-.df-label {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.df-val {
-  color: var(--color-warm-white);
-  font-weight: 600;
-}
-
-.dossier-view-link {
-  margin-top: 1rem;
-  display: block;
-  width: 100%;
-  text-align: center;
-  background: transparent;
-  border: 1px solid rgba(57, 189, 213, 0.4);
-  color: var(--color-signal-cyan);
-  padding: 0.45rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  border-radius: var(--radius-xs);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.dossier-view-link:hover {
-  background-color: rgba(57, 189, 213, 0.15);
-  border-color: var(--color-signal-cyan);
 }
 
 /* =========================================================================
@@ -728,19 +689,6 @@
     gap: 3rem;
   }
 
-  .dossier-card-overlay {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-    width: 100%;
-    margin-bottom: 1.5rem;
-  }
-
-  .public-chapter-visual {
-    flex-direction: column-reverse;
-  }
-
   .hero-spacecraft-col {
     order: 1;
     margin-top: 1.5rem;
@@ -769,5 +717,10 @@
 
   .operations-card {
     padding: 2rem 1.75rem;
+  }
+
+  .sec03-left-pillars {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }

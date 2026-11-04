@@ -22,6 +22,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { SatelliteHeroAnimation } from '../components/SatelliteHeroAnimation';
 import { AstrodynamicsVisualizer } from '../components/AstrodynamicsVisualizer';
+import { ArchitecturalDossierExplorer } from '../components/ArchitecturalDossierExplorer';
 import { useLenisScroll } from '../hooks/useLenisScroll';
 import { api } from '../services/api';
 import { CatalogStats } from '../types/models';
@@ -382,7 +383,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="public-chapter-grid">
-            {/* Left: Text & Action */}
+            {/* Left: Text, Action & Capability Pillars */}
             <div className="public-chapter-text">
               <h2 className="chapter-headline font-editorial">
                 Explore &amp; Analyse
@@ -405,46 +406,30 @@ export const HomePage: React.FC = () => {
                   Open Public Catalogue
                 </Button>
               </div>
+
+              {/* 3-Column Capability Spec Strip */}
+              <div className="sec03-left-pillars" aria-label="Platform capability summary">
+                <div>
+                  <div className="sec03-pillar-num mono">01 // CATALOGUE</div>
+                  <div className="sec03-pillar-title font-editorial">{stats?.total_satellites ?? 445} Dossiers</div>
+                  <div className="sec03-pillar-sub">Verified LEO, MEO &amp; GEO ephemeris archives.</div>
+                </div>
+                <div>
+                  <div className="sec03-pillar-num mono">02 // TELEMETRY</div>
+                  <div className="sec03-pillar-title font-editorial">{stats?.satellites_with_events ?? 101} Maneuvers</div>
+                  <div className="sec03-pillar-sub">Automated &Delta;V burn detection &amp; drift logs.</div>
+                </div>
+                <div>
+                  <div className="sec03-pillar-num mono">03 // UNCERTAINTY</div>
+                  <div className="sec03-pillar-title font-editorial">90% Coverage</div>
+                  <div className="sec03-pillar-sub">7-day split-conformal trajectory bands.</div>
+                </div>
+              </div>
             </div>
 
-            {/* Right: Satellite Dossier Card Overlay */}
+            {/* Right: Architectural Dossier Specimen Explorer */}
             <div className="public-chapter-visual">
-              <div className="dossier-card-overlay">
-                <div className="dossier-badge mono">SATELLITE DOSSIER</div>
-                <div className="dossier-field-row mono">
-                  <span className="df-label">NORAD ID</span>
-                  <span className="df-val">48274</span>
-                </div>
-                <div className="dossier-field-row mono">
-                  <span className="df-label">NAME</span>
-                  <span className="df-val">STARLINK-31527</span>
-                </div>
-                <div className="dossier-field-row mono">
-                  <span className="df-label">REGIME</span>
-                  <span className="df-val text-cyan">LEO</span>
-                </div>
-                <div className="dossier-field-row mono">
-                  <span className="df-label">INCLINATION</span>
-                  <span className="df-val">53.2°</span>
-                </div>
-                <div className="dossier-field-row mono">
-                  <span className="df-label">PERIOD</span>
-                  <span className="df-val">95.1 min</span>
-                </div>
-                <button
-                  className="dossier-view-link mono"
-                  onClick={() => navigate('/catalog')}
-                >
-                  VIEW DETAILS &rarr;
-                </button>
-              </div>
-
-              {/* Background satellite visual */}
-              <img
-                src={getAssetUrl('assets/public_panel_satellite.png')}
-                alt="Satellite in orbit over space"
-                className="public-panel-satellite-img"
-              />
+              <ArchitecturalDossierExplorer />
             </div>
           </div>
         </div>
