@@ -1,0 +1,94 @@
+/* ==========================================================================
+   CUSTOM SATELLITE COMMISSIONING BLUEPRINT (SECTION 04)
+   Warm Archival Blueprint Plate + Interactive Parametric Orbit Preview
+   ========================================================================== */
+
+.sec04-blueprint-container {
+  width: 100%;
+  position: relative;
+}
+
+.sec04-canvas-frame {
+  width: 100%;
+  aspect-ratio: 400 / 290;
+  background: #f0eade;
+  border: 1px solid #d5cebe;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sec04-pixel-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* ==========================================================================
+   ACCESSIBLE OVERLAY RANGE INPUTS
+   Positioned precisely over Zone B parameter bars for full keyboard & screen reader
+   accessibility without adding bulky nested cards or visual clutter.
+   ========================================================================== */
+
+.sec04-accessible-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sec04-overlay-slider {
+  position: absolute;
+  pointer-events: auto;
+  opacity: 0;
+  cursor: ew-resize;
+  margin: 0;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+/* Altitude Bar (Canvas x: 12..166 px = 3.0%..41.5%, y: 168..180 px = 57.9%..62.1%) */
+.sec04-slider-alt {
+  left: 3%;
+  top: 57.5%;
+  width: 38.5%;
+  height: 5.2%;
+}
+
+/* Inclination Bar (Canvas x: 12..166 px = 3.0%..41.5%, y: 194..206 px = 66.9%..71.0%) */
+.sec04-slider-inc {
+  left: 3%;
+  top: 66.5%;
+  width: 38.5%;
+  height: 5.2%;
+}
+
+/* High-Contrast Accessible Keyboard Focus State */
+.sec04-overlay-slider:focus-visible {
+  opacity: 1;
+  outline: 2px solid #148ea6;
+  outline-offset: 2px;
+  background: rgba(20, 142, 166, 0.08);
+  border-radius: 2px;
+}
+
+/* Screen Reader Only Utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -23,6 +23,8 @@ import { Badge } from '../components/ui/Badge';
 import { SatelliteHeroAnimation } from '../components/SatelliteHeroAnimation';
 import { AstrodynamicsVisualizer } from '../components/AstrodynamicsVisualizer';
 import { ArchitecturalDossierExplorer } from '../components/ArchitecturalDossierExplorer';
+import { CustomSatelliteCommissioningBlueprint } from '../components/CustomSatelliteCommissioningBlueprint';
+import { useAuth } from '../context/AuthContext';
 import { useLenisScroll } from '../hooks/useLenisScroll';
 import { api } from '../services/api';
 import { CatalogStats } from '../types/models';
@@ -33,6 +35,7 @@ gsap.registerPlugin(ScrollTrigger);
 const getAssetUrl = (assetPath: string) => `${import.meta.env.BASE_URL}${assetPath.replace(/^\//, '')}`;
 
 export const HomePage: React.FC = () => {
+  const { user } = useAuth();
   const [stats, setStats] = useState<CatalogStats | null>(null);
   const [activeStep, setActiveStep] = useState<number>(1);
   const navigate = useNavigate();
@@ -464,31 +467,40 @@ export const HomePage: React.FC = () => {
                 <Button
                   variant="primary"
                   size="lg"
-                  onClick={() => navigate('/workspace')}
+                  onClick={() => navigate(user ? '/workspace' : '/signin')}
                   icon={<Lock size={16} />}
                 >
-                  Sign In to Workspace
+                  {user ? 'Open Mission Workspace' : 'Sign In to Workspace'}
                 </Button>
               </div>
             </div>
 
-            {/* Right: Ground Station Antennas Illustration & Data Source Callouts */}
+            {/* Right: Single White Archival Card with Custom Satellite Commissioning Blueprint + DATA SOURCES */}
             <div className="private-chapter-visual">
-              <div className="ground-station-card">
-                <img
-                  src={getAssetUrl('assets/ground_station_dishes.png')}
-                  alt="Deep-space communication dish ground station antennas"
-                  className="ground-station-img"
-                />
+              <div className="sec04-white-card">
+                <CustomSatelliteCommissioningBlueprint />
 
-                <div className="data-sources-callout mono">
-                  <span className="sources-title">DATA SOURCES</span>
-                  <ul className="sources-list">
-                    <li>• Public TLE archives</li>
-                    <li>• Space-track data</li>
-                    <li>• Open orbital datasets</li>
-                    <li>• Research-grade models</li>
-                  </ul>
+                {/* Reference Data Sources Footer */}
+                <div className="sec04-datasources-footer mono">
+                  <span className="ds-eyebrow">DATA SOURCES</span>
+                  <div className="ds-grid">
+                    <div className="ds-item">
+                      <span className="ds-bullet">•</span>
+                      <span>Public TLE archives</span>
+                    </div>
+                    <div className="ds-item">
+                      <span className="ds-bullet">•</span>
+                      <span>Space-track data</span>
+                    </div>
+                    <div className="ds-item">
+                      <span className="ds-bullet">•</span>
+                      <span>Open orbital datasets</span>
+                    </div>
+                    <div className="ds-item">
+                      <span className="ds-bullet">•</span>
+                      <span>Research-grade models</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
