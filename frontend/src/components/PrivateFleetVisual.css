@@ -1,0 +1,153 @@
+.private-fleet-visual-container {
+  width: 100%;
+  max-width: 540px;
+  background-color: var(--color-aerospace-navy);
+  border: 1px solid var(--color-aerospace-navy-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(11, 20, 34, 0.25);
+  color: var(--color-warm-white);
+}
+
+.fleet-hud-masthead {
+  padding: 1rem 1.25rem;
+  background-color: var(--color-aerospace-navy-surface);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hud-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hud-kicker {
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--color-signal-cyan);
+  font-weight: 700;
+}
+
+.hud-org-id {
+  font-size: 0.65rem;
+  color: var(--color-mineral-blue-light);
+  letter-spacing: 0.04em;
+}
+
+.hud-badge-secure {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  background-color: rgba(57, 189, 213, 0.15);
+  border: 1px solid rgba(57, 189, 213, 0.4);
+  color: var(--color-signal-cyan);
+  border-radius: var(--radius-xs);
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.fleet-hud-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hud-asset-card {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xs);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hud-asset-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+}
+
+.hud-asset-id {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-warm-white);
+  letter-spacing: 0.04em;
+}
+
+.hud-status-tag {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-xs);
+}
+
+.hud-status-tag.ok {
+  background-color: rgba(45, 138, 78, 0.2);
+  color: #48BB78;
+  border: 1px solid rgba(45, 138, 78, 0.4);
+}
+
+.hud-status-tag.alert {
+  background-color: rgba(217, 130, 43, 0.2);
+  color: #ED8936;
+  border: 1px solid rgba(217, 130, 43, 0.4);
+}
+
+.hud-telemetry-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+}
+
+.hud-data-label {
+  color: var(--color-mineral-blue-light);
+  min-width: 75px;
+}
+
+.hud-data-val {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.hud-system-status {
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.hud-status-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  color: var(--color-mineral-blue-light);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.green {
+  background-color: #48BB78;
+  box-shadow: 0 0 6px rgba(72, 187, 120, 0.6);
+}
+
+.status-dot.amber {
+  background-color: #ECC94B;
+  box-shadow: 0 0 6px rgba(236, 201, 75, 0.6);
+}
+
+.text-amber {
+  color: #ECC94B;
+}

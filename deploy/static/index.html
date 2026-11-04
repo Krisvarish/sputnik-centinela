@@ -1,114 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sputnik Centinela — Orbital Intelligence & Trajectory Analysis</title>
-  <meta name="description" content="Physics-grounded satellite trajectory forecasting, conformal uncertainty intervals, and orbit-change maneuver intelligence.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/app.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%23354F60%22/><circle cx=%2250%22 cy=%2250%22 r=%2226%22 fill=%22%23E5DED0%22/><path d=%22M20 50 A30 18 0 0 1 80 50%22 stroke=%22%23B66F50%22 stroke-width=%225%22 fill=%22none%22/><circle cx=%2274%22 cy=%2243%22 r=%225%22 fill=%22%23B66F50%22/></svg>">
-</head>
-<body>
-
-  <!-- Scroll Progress Indicator -->
-  <div id="scroll-progress-bar" class="scroll-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-
-  <!-- Architectural Instrument Masthead -->
-  <header class="masthead-instrument" role="banner">
-    <div class="masthead-inner">
-      <a class="masthead-brand" href="#/observatory" aria-label="Sputnik Centinela Platform Home">
-        <div class="masthead-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="9.5"></circle>
-            <ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-28 12 12)"></ellipse>
-            <circle cx="17.5" cy="8" r="1.6" fill="currentColor"></circle>
-          </svg>
-        </div>
-        <div class="masthead-identity">
-          <span class="masthead-name font-editorial">Sputnik Centinela</span>
-          <span class="masthead-tag mono">ORBITAL SURVEILLANCE &amp; PREDICTION</span>
-        </div>
-      </a>
-
-      <!-- Instrument Modes -->
-      <nav class="masthead-nav" aria-label="Instrument Mode Selector">
-        <ul class="instrument-mode-tabs" role="menubar">
-          <li role="none">
-            <button class="mode-tab-btn active" data-route="observatory" role="menuitem">
-              <span class="tab-index mono">01</span> Mission Control
-            </button>
-          </li>
-          <li role="none">
-            <button class="mode-tab-btn" data-route="laboratory" role="menuitem">
-              <span class="tab-index mono">02</span> Satellite Explorer
-            </button>
-          </li>
-          <li role="none">
-            <button class="mode-tab-btn" data-route="maneuvers" role="menuitem">
-              <span class="tab-index mono">03</span> Maneuver Atlas
-            </button>
-          </li>
-          <li role="none">
-            <button class="mode-tab-btn" data-route="connect" role="menuitem">
-              <span class="tab-index mono">04</span> Connect Satellite
-            </button>
-          </li>
-          <li role="none">
-            <button class="mode-tab-btn" data-route="fleet" role="menuitem">
-              <span class="tab-index mono">05</span> My Fleet <span class="nav-counter mono" id="fleet-count-badge">2</span>
-            </button>
-          </li>
-          <li role="none">
-            <button class="mode-tab-btn" data-route="monograph" role="menuitem">
-              <span class="tab-index mono">06</span> Monograph
-            </button>
-          </li>
-        </ul>
-      </nav>
-
-      <!-- Geodetic Status Pill -->
-      <div class="masthead-geodetic-hud">
-        <span class="hud-status-dot" aria-hidden="true"></span>
-        <span class="mono hud-text">445 TRACKED · WGS-72</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Dynamic Application Container -->
-  <main class="app-main" id="app-route-container" role="main" tabindex="-1">
-    <!-- Populated dynamically by app.js router -->
-  </main>
-
-  <!-- Global Footer & Scientific Colophon -->
-  <footer class="footer-global" role="contentinfo">
-    <div class="footer-content">
-      <div class="footer-colophon">
-        <div class="footer-title font-editorial">Sputnik Centinela</div>
-        <div class="footer-desc">
-          Physics-grounded satellite surveillance, empirical conformal uncertainty calibration, and orbit-change intelligence.
-        </div>
-        <div class="footer-meta mono">
-          WGS-72 Brouwer formulation · 90% empirical split-conformal calibration · 120-day detection window
-        </div>
-      </div>
-      <div class="footer-disclaimer">
-        <div class="disclaimer-badge">Scientific Research Platform</div>
-        <p>
-          Derived from public Space-Track general perturbation element sets. Approximations are explicitly calibrated; this system is not certified for operational collision avoidance or flight safety operations.
-        </p>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Vendor Stack: Three.js (WebGL), Lenis (Smooth Scroll), GSAP + ScrollTrigger (Motion) -->
-  <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/vendor/lenis.min.js"></script>
-  <script src="/static/vendor/gsap.min.js"></script>
-  <script src="/static/vendor/ScrollTrigger.min.js"></script>
-  <!-- Application Script -->
-  <script src="/static/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sputnik Centinela — Orbital Intelligence & Trajectory Analysis</title>
+    <meta name="description" content="Physics-grounded satellite trajectory forecasting, conformal uncertainty intervals, and orbit-change maneuver intelligence." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%230B1422%22/><circle cx=%2250%22 cy=%2250%22 r=%2226%22 fill=%22%23E5DED0%22/><path d=%22M20 50 A30 18 0 0 1 80 50%22 stroke=%22%2339BDD5%22 stroke-width=%225%22 fill=%22none%22/><circle cx=%2274%22 cy=%2243%22 r=%225%22 fill=%22%2339BDD5%22/></svg>" />
+    <script type="module" crossorigin src="/static/assets/index-NbinLzFu.js"></script>
+    <link rel="stylesheet" crossorigin href="/static/assets/index-BsWOD2xm.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>

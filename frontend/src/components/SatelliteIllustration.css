@@ -1,0 +1,227 @@
+.satellite-illustration-container {
+  width: 100%;
+  max-width: 680px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  animation: sat-container-enter 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sat-container-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.satellite-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 16px 36px rgba(11, 20, 34, 0.12));
+}
+
+/* Primary Keplerian Orbit Arc Telemetry Drift */
+.sat-orbit-primary {
+  animation: sat-orbit-drift 60s linear infinite;
+}
+
+@keyframes sat-orbit-drift {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -260;
+  }
+}
+
+/* Secondary Plane Gentle Drift */
+.sat-orbit-secondary {
+  animation: sat-secondary-sway 20s ease-in-out infinite alternate;
+  transform-origin: 355px 260px;
+}
+
+@keyframes sat-secondary-sway {
+  0% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(7deg);
+  }
+}
+
+/* Ascending Node Beacon Pulse */
+.sat-node-pulse {
+  transform-origin: 0 0;
+  animation: sat-beacon-ring 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes sat-beacon-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  75% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Spacecraft Bus Subtle Mechanical Sway */
+.sat-bus-assembly {
+  transform-origin: 355px 255px;
+  animation: sat-bus-sway 22s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+  will-change: transform;
+}
+
+@keyframes sat-bus-sway {
+  0% {
+    transform: translate(355px, 255px) rotate(-10.5deg);
+  }
+  50% {
+    transform: translate(357px, 250px) rotate(-9deg);
+  }
+  100% {
+    transform: translate(353px, 258px) rotate(-11.5deg);
+  }
+}
+
+/* Nadir Optical Beam Breathing */
+.sat-nadir-cone {
+  animation: sat-nadir-beam 8s ease-in-out infinite alternate;
+  transform-origin: 0 90px;
+}
+
+@keyframes sat-nadir-beam {
+  0% {
+    opacity: 0.5;
+    transform: scaleX(0.94);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1.06);
+  }
+}
+
+/* Staggered Numbered Technical Callouts Entrance */
+.callout-entry {
+  opacity: 0;
+  animation: sat-callout-fade 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.callout-line {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: sat-line-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.callout-01 { animation-delay: 250ms; }
+.callout-01 .callout-line { animation-delay: 250ms; }
+
+.callout-02 { animation-delay: 380ms; }
+.callout-02 .callout-line { animation-delay: 380ms; }
+
+.callout-03 { animation-delay: 510ms; }
+.callout-03 .callout-line { animation-delay: 510ms; }
+
+.callout-04 { animation-delay: 640ms; }
+.callout-04 .callout-line { animation-delay: 640ms; }
+
+@keyframes sat-callout-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sat-line-draw {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Typography Inside SVG */
+.svg-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+
+.svg-sublabel {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.05em;
+  user-select: none;
+}
+
+.callout-num {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.callout-title {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+
+.callout-desc {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.03em;
+  user-select: none;
+}
+
+@media (max-width: 900px) {
+  .satellite-illustration-container {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 480px) {
+  .satellite-illustration-container {
+    max-width: 100%;
+  }
+  .callout-entry {
+    display: none; /* Keep spacecraft clean on compact viewports */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .satellite-illustration-container,
+  .sat-bus-assembly,
+  .sat-orbit-primary,
+  .sat-orbit-secondary,
+  .sat-node-pulse,
+  .sat-nadir-cone,
+  .callout-entry,
+  .callout-line {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

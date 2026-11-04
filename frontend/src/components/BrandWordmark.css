@@ -1,0 +1,200 @@
+.brand-wordmark-link {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--color-primary-ink);
+  outline: none;
+  user-select: none;
+}
+
+.brand-wordmark-link.wordmark-light .wordmark-latin,
+.brand-wordmark-link.wordmark-light .wordmark-cyrillic {
+  color: var(--color-warm-white);
+}
+
+.brand-wordmark-link.wordmark-light .wordmark-centinela {
+  color: rgba(251, 249, 244, 0.7);
+}
+
+.brand-wordmark-link.wordmark-light .wordmark-subtag {
+  color: var(--color-signal-cyan);
+}
+
+.brand-wordmark-link:focus-visible {
+  outline: 2px solid var(--color-signal-cyan);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.wordmark-container {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  position: relative;
+}
+
+/* Lockup gap between Sputnik and Centinela */
+.wordmark-sputnik-wrapper {
+  display: inline-block;
+  position: relative;
+  margin-right: 0.28em;
+}
+
+.wordmark-latin {
+  display: inline-block;
+  position: relative;
+  color: var(--color-primary-ink);
+  white-space: nowrap;
+  font-feature-settings: "kern", "liga";
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.wordmark-cyrillic {
+  display: inline-block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-primary-ink);
+  white-space: nowrap;
+  font-feature-settings: "kern", "liga";
+  letter-spacing: -0.05em;
+  font-size: 0.88em;
+  line-height: 1.15;
+  transform-origin: left baseline;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.wordmark-latin.fade-in {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.wordmark-latin.fade-out {
+  opacity: 0;
+  transform: scale(0.98);
+  filter: blur(0.4px);
+  pointer-events: none;
+}
+
+.wordmark-cyrillic.fade-in {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.wordmark-cyrillic.fade-out {
+  opacity: 0;
+  transform: scale(0.98);
+  filter: blur(0.4px);
+  pointer-events: none;
+}
+
+.wordmark-centinela {
+  color: var(--color-secondary-ink);
+  font-weight: 400;
+  font-style: italic;
+  transition: color 240ms ease, text-shadow 240ms ease;
+}
+
+.wordmark-subtag {
+  font-size: 0.62rem;
+  color: var(--color-mineral-blue);
+  letter-spacing: 0.12em;
+  margin-top: 2px;
+}
+
+/* =========================================================================
+   DATAMOSH GLITCH EFFECT ON WORDMARK
+   Subtle RGB channel shift, scanline slicing, and digital telemetry glitch
+   ========================================================================= */
+
+.is-datamoshing .wordmark-latin.fade-in,
+.is-datamoshing .wordmark-cyrillic.fade-in {
+  animation: wordmark-datamosh 0.4s steps(3, end) forwards;
+}
+
+.is-datamoshing .wordmark-centinela {
+  animation: centinela-datamosh 0.4s steps(3, end) forwards;
+}
+
+@keyframes wordmark-datamosh {
+  0% {
+    text-shadow: none;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  20% {
+    text-shadow: -1.5px 0 var(--color-signal-cyan, #39BDD5), 1.5px 0 #E05624;
+    transform: translate(-1px, 0);
+    clip-path: inset(15% 0 45% 0);
+  }
+  45% {
+    text-shadow: 2px 0 var(--color-signal-cyan, #39BDD5), -1.5px 0 #E05624;
+    transform: translate(1.5px, 0);
+    clip-path: inset(40% 0 10% 0);
+  }
+  70% {
+    text-shadow: -1px 0 var(--color-signal-cyan, #39BDD5), 1px 0 rgba(255, 255, 255, 0.7);
+    transform: translate(-0.5px, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  88% {
+    text-shadow: 0.5px 0 var(--color-signal-cyan, #39BDD5);
+    transform: translate(0, 0);
+  }
+  100% {
+    text-shadow: none;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes centinela-datamosh {
+  0% {
+    text-shadow: none;
+    transform: translate(0, 0);
+  }
+  25% {
+    text-shadow: 1.5px 0 var(--color-signal-cyan, #39BDD5), -1px 0 #E05624;
+    transform: translate(1px, 0);
+  }
+  50% {
+    text-shadow: -1px 0 var(--color-signal-cyan, #39BDD5), 1px 0 rgba(255, 255, 255, 0.6);
+    transform: translate(-0.5px, 0);
+  }
+  75% {
+    text-shadow: 0.5px 0 var(--color-signal-cyan, #39BDD5);
+    transform: translate(0, 0);
+  }
+  100% {
+    text-shadow: none;
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-latin,
+  .wordmark-cyrillic {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .is-datamoshing .wordmark-latin.fade-in,
+  .is-datamoshing .wordmark-cyrillic.fade-in,
+  .is-datamoshing .wordmark-centinela {
+    animation: none !important;
+    text-shadow: none !important;
+    clip-path: none !important;
+  }
+}

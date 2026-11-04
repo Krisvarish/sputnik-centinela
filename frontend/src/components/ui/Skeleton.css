@@ -1,0 +1,26 @@
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    rgba(229, 222, 208, 0.6) 25%,
+    rgba(243, 239, 230, 0.9) 37%,
+    rgba(229, 222, 208, 0.6) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-box {
+    animation: none;
+    background: rgba(229, 222, 208, 0.8);
+  }
+}

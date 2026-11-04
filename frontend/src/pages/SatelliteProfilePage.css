@@ -1,0 +1,428 @@
+/* =========================================================================
+   SATELLITE PROFILE DOSSIER — CONCEPT BOARD ART DIRECTION
+   North Star Reference: Middle-Right Satellite Profile Panel
+   ========================================================================= */
+
+.profile-page-wrapper {
+  background-color: var(--color-paper);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-main {
+  flex: 1;
+  padding: 2.5rem 0 5rem;
+}
+
+.profile-layout-container {
+  width: 92%;
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  position: relative;
+}
+
+.profile-central-area {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Back Nav Bar */
+.profile-back-bar {
+  margin-bottom: 1.25rem;
+}
+
+.back-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--color-secondary-ink);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.back-nav-link:hover {
+  color: var(--color-primary-ink);
+}
+
+/* Dossier Masthead */
+.profile-dossier-masthead {
+  border-bottom: 1px solid rgba(41, 43, 39, 0.15);
+  padding-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.dossier-id-row {
+  margin-bottom: 0.5rem;
+}
+
+.dossier-norad-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-mineral-blue);
+}
+
+.dossier-title-and-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.dossier-name-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dossier-sat-name {
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-primary-ink);
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.dossier-pill-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.badge-icon {
+  margin-right: 3px;
+}
+
+.tag-pill {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-sandstone);
+  border: 1px solid rgba(41, 43, 39, 0.15);
+  color: var(--color-primary-ink);
+}
+
+.dossier-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.track-fleet-btn {
+  background-color: var(--color-primary-ink) !important;
+  color: var(--color-warm-white) !important;
+  border-radius: var(--radius-full) !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--color-primary-ink) !important;
+}
+
+.track-fleet-btn:hover {
+  background-color: #111413 !important;
+}
+
+/* Dossier Navigation Tabs */
+.dossier-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.15);
+  margin-bottom: 2.25rem;
+  overflow-x: auto;
+}
+
+.dossier-tab-btn {
+  background: transparent;
+  border: none;
+  padding: 0.75rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-secondary-ink);
+  cursor: pointer;
+  position: relative;
+  transition: color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.dossier-tab-btn:hover {
+  color: var(--color-primary-ink);
+}
+
+.dossier-tab-btn.active {
+  color: var(--color-primary-ink);
+  font-weight: 600;
+}
+
+.dossier-tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-signal-cyan);
+}
+
+/* Overview Two-Column Grid */
+.overview-two-col-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.overview-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.key-info-card {
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+}
+
+.card-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-mineral-blue);
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
+  padding-bottom: 0.5rem;
+}
+
+.key-info-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.key-info-table tr {
+  border-bottom: 1px solid rgba(41, 43, 39, 0.06);
+}
+
+.key-info-table tr:last-child {
+  border-bottom: none;
+}
+
+.ki-key {
+  padding: 0.6rem 0;
+  font-size: 0.78rem;
+  color: var(--color-secondary-ink);
+  width: 40%;
+}
+
+.ki-val {
+  padding: 0.6rem 0;
+  font-size: 0.8125rem;
+  color: var(--color-primary-ink);
+  text-align: right;
+}
+
+/* Satellite Photo Card */
+.satellite-photo-card {
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem;
+  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sat-photo-img {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: var(--radius-xs);
+  display: block;
+}
+
+/* Right Column: Globe & Telemetry */
+.overview-visual-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.globe-telemetry-card {
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+}
+
+.globe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-mineral-blue);
+  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.globe-graphic-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 0;
+}
+
+.globe-img {
+  width: 180px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 18px rgba(41, 43, 39, 0.1));
+}
+
+.quick-telemetry-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(41, 43, 39, 0.08);
+  text-align: center;
+}
+
+.q-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.qm-label {
+  font-size: 0.7rem;
+  color: var(--color-secondary-ink);
+}
+
+.qm-val {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+}
+
+/* Sections for History, Forecast, Maneuvers, Sources */
+.profile-section {
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 2rem;
+  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+}
+
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.1);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--color-primary-ink);
+  margin: 0;
+}
+
+.section-notes,
+.section-count-tag {
+  font-size: 0.75rem;
+  color: var(--color-secondary-ink);
+}
+
+/* Maneuvers Table */
+.events-table-card {
+  overflow-x: auto;
+}
+
+.profile-events-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.profile-events-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-sandstone-light);
+  color: var(--color-secondary-ink);
+  font-size: 0.72rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.1);
+}
+
+.profile-events-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.07);
+}
+
+.inspect-event-btn {
+  background: transparent;
+  border: 1px solid rgba(41, 43, 39, 0.18);
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.inspect-event-btn:hover {
+  background-color: var(--color-primary-ink);
+  color: var(--color-warm-white);
+}
+
+/* Provenance Grid */
+.provenance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.provenance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  background-color: rgba(41, 43, 39, 0.03);
+  border-radius: var(--radius-xs);
+}
+
+.p-key {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-mineral-blue);
+  letter-spacing: 0.06em;
+}
+
+.p-val {
+  font-size: 0.8125rem;
+  color: var(--color-primary-ink);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .overview-two-col-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .provenance-grid {
+    grid-template-columns: 1fr;
+  }
+}

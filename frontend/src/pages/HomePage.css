@@ -1,0 +1,736 @@
+/* =========================================================================
+   SPUTNIK CENTINELA — HOMEPAGE ART-DIRECTED STYLESHEET
+   North Star Reference: a_wide_high_resolution_multi_panel_ui_ux_concept.png
+   ========================================================================= */
+
+.homepage-wrapper {
+  position: relative;
+  background-color: var(--color-paper);
+  color: var(--color-primary-ink);
+  overflow-x: clip;
+  width: 100%;
+}
+
+.section-container {
+  width: 92%;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+#hero-chapter,
+#science-chapter,
+#public-chapter,
+#private-chapter,
+#operations-chapter {
+  scroll-margin-top: calc(var(--header-height, 76px) + 8px);
+}
+
+/* =========================================================================
+   CHAPTER 01 — CINEMATIC NAVY HERO
+   ========================================================================= */
+
+.cinematic-hero-section {
+  position: relative;
+  background-color: var(--color-aerospace-navy);
+  color: var(--color-warm-white);
+  min-height: clamp(740px, 90vh, 900px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3.5rem 0 3rem;
+  overflow: hidden;
+}
+
+.hero-cosmic-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.deep-space-stars {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(1px 1px at 25px 35px, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 140px 90px, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(1px 1px at 260px 220px, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 420px 80px, rgba(57, 189, 213, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 680px 180px, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 840px 60px, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 1120px 260px, rgba(57, 189, 213, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 1340px 140px, rgba(255, 255, 255, 0.8), transparent);
+  background-size: 550px 350px;
+  opacity: 0.55;
+}
+
+.orbital-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+.hero-content-container {
+  position: relative;
+  z-index: 2;
+  width: 92%;
+  max-width: 1360px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+/* Hero Left Column */
+.hero-editorial-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-eyebrow-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--color-signal-cyan);
+  margin-bottom: 1.25rem;
+}
+
+.eyebrow-cross {
+  font-weight: 600;
+  color: var(--color-warm-white);
+}
+
+.eyebrow-label {
+  font-weight: 600;
+}
+
+.hero-regimes-faint {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.7rem;
+  margin-left: 0.5rem;
+}
+
+.hero-editorial-headline {
+  font-size: clamp(2.8rem, 4.8vw, 4.4rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #FBF9F4;
+  margin: 0 0 1.5rem;
+}
+
+.hero-narrative-lead {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: rgba(251, 249, 244, 0.78);
+  max-width: 520px;
+  margin: 0 0 2.25rem;
+}
+
+.hero-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 3.5rem;
+  flex-wrap: wrap;
+}
+
+.hero-btn-explore {
+  background-color: #FBF9F4 !important;
+  color: #0B1422 !important;
+  border-radius: var(--radius-full) !important;
+  font-weight: 600 !important;
+  border: 1px solid #FBF9F4 !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3) !important;
+}
+
+.hero-btn-explore:hover {
+  background-color: #E5DED0 !important;
+}
+
+.hero-btn-workspace {
+  border-radius: var(--radius-full) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #FBF9F4 !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.hero-btn-workspace:hover {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Verified Metrics Strip */
+.hero-verified-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.strip-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.strip-number {
+  font-size: 2.1rem;
+  font-weight: 500;
+  color: #FBF9F4;
+  line-height: 1.1;
+  margin-bottom: 0.35rem;
+}
+
+.strip-label {
+  font-size: 0.8125rem;
+  color: rgba(251, 249, 244, 0.65);
+  line-height: 1.35;
+}
+
+.strip-footnote {
+  display: block;
+  font-size: 0.6875rem;
+  color: rgba(251, 249, 244, 0.4);
+  margin-top: 0.25rem;
+}
+
+/* Hero Right Column: Spacecraft Stage */
+.hero-spacecraft-col {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.satellite-visual-stage {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+}
+
+.hero-satellite-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.6));
+  position: relative;
+  z-index: 2;
+  border-radius: var(--radius-sm);
+  mask-image: linear-gradient(to right, transparent 0%, black 14%, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 14%, black 100%);
+}
+
+.hero-orbit-svg {
+  position: absolute;
+  inset: -10% -10%;
+  width: 120%;
+  height: 120%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Telemetry HUD Box */
+.hero-telemetry-hud {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 3;
+  background-color: rgba(11, 20, 34, 0.82);
+  border: 1px solid rgba(57, 189, 213, 0.35);
+  backdrop-filter: blur(8px);
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.hud-coord-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.72rem;
+}
+
+.hud-label {
+  color: var(--color-mineral-blue);
+  letter-spacing: 0.05em;
+}
+
+.hud-val {
+  color: var(--color-signal-cyan);
+  font-weight: 600;
+}
+
+.hud-target-reticle {
+  font-size: 0.85rem;
+  color: var(--color-signal-cyan);
+  text-align: right;
+  margin-top: 0.25rem;
+  opacity: 0.8;
+}
+
+/* Scroll Cue */
+.hero-scroll-cue {
+  position: relative;
+  z-index: 2;
+  margin: 1.5rem auto 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: rgba(251, 249, 244, 0.55);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.hero-scroll-cue:hover {
+  color: var(--color-signal-cyan);
+  transform: translateY(2px);
+}
+
+/* =========================================================================
+   CHAPTER 02 — SCIENCE IN PRACTICE
+   ========================================================================= */
+
+.science-chapter-section {
+  position: relative;
+  background-color: var(--color-paper);
+  color: var(--color-primary-ink);
+  padding: 6rem 0;
+}
+
+.chapter-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 2rem;
+}
+
+.chapter-kicker-tag {
+  color: var(--color-primary-ink);
+  font-weight: 600;
+}
+
+.chapter-kicker-line {
+  flex: 1;
+  height: 1px;
+  background-color: rgba(41, 43, 39, 0.15);
+}
+
+.chapter-kicker-meta {
+  color: var(--color-secondary-ink);
+  font-size: 0.7rem;
+}
+
+.kicker-dark .chapter-kicker-tag {
+  color: var(--color-warm-white);
+}
+
+.line-dark {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.kicker-dark .chapter-kicker-meta {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.science-heading-block {
+  max-width: 720px;
+  margin-bottom: 3.5rem;
+}
+
+.science-headline {
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--color-primary-ink);
+  margin: 0 0 1rem;
+}
+
+.science-lead-text {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-secondary-ink);
+  margin: 0 0 1.5rem;
+}
+
+.science-action-row {
+  display: flex;
+}
+
+/* Natural Flow Grid */
+.science-flow-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.science-steps-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.science-step-card {
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem 1.75rem;
+  transition: all var(--transition-normal);
+  cursor: pointer;
+  outline: none;
+}
+
+.science-step-card:hover {
+  border-color: rgba(41, 43, 39, 0.28);
+  transform: translateX(4px);
+}
+
+.science-step-card:focus-visible {
+  outline: 2px solid var(--color-signal-cyan);
+  outline-offset: 2px;
+}
+
+.science-step-card.is-active {
+  border-left: 3px solid var(--color-signal-cyan);
+  box-shadow: 0 6px 20px rgba(41, 43, 39, 0.06);
+  background-color: #FFFFFF;
+}
+
+.step-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-mineral-blue);
+  margin-bottom: 0.5rem;
+}
+
+.step-num {
+  color: var(--color-signal-cyan);
+  font-weight: 700;
+}
+
+.step-heading {
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--color-primary-ink);
+  margin: 0 0 0.5rem;
+}
+
+.step-prose {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-secondary-ink);
+  margin: 0;
+}
+
+/* Earth Orbits Diagram */
+.science-diagram-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.earth-orbits-stage {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem;
+  box-shadow: 0 8px 24px rgba(41, 43, 39, 0.04);
+}
+
+.earth-orbits-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* =========================================================================
+   CHAPTER 03 — EXPLORE & ANALYSE (Navy Chapter Wipe)
+   ========================================================================= */
+
+.public-chapter-section {
+  position: relative;
+  background-color: var(--color-aerospace-navy);
+  color: var(--color-warm-white);
+  padding: 6rem 0;
+}
+
+.public-chapter-grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.chapter-headline {
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin: 0 0 1.25rem;
+}
+
+.public-chapter-text .chapter-headline {
+  color: #FBF9F4;
+}
+
+.chapter-lead-text {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  margin: 0 0 2rem;
+}
+
+.public-chapter-text .chapter-lead-text {
+  color: rgba(251, 249, 244, 0.75);
+}
+
+.btn-open-catalog {
+  background-color: var(--color-signal-cyan) !important;
+  color: #0B1422 !important;
+  border-radius: var(--radius-full) !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--color-signal-cyan) !important;
+}
+
+.btn-open-catalog:hover {
+  background-color: #279EB5 !important;
+}
+
+/* Left-Column Capability Spec Pillars */
+.sec03-left-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  margin-top: 2.25rem;
+}
+
+.sec03-pillar-num {
+  font-size: 0.5625rem;
+  color: var(--color-signal-cyan);
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.sec03-pillar-title {
+  font-size: 1.0625rem;
+  color: #f1f5f9;
+  margin-bottom: 3px;
+  line-height: 1.2;
+}
+
+.sec03-pillar-sub {
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: #647890;
+}
+
+/* Section 03 Visual Container */
+.public-chapter-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+/* =========================================================================
+   CHAPTER 04 — MY SATELLITES (Warm Archival Chapter)
+   ========================================================================= */
+
+.private-chapter-section {
+  position: relative;
+  background-color: var(--color-sandstone);
+  color: var(--color-primary-ink);
+  padding: 6rem 0;
+}
+
+.private-chapter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.private-chapter-text .chapter-headline {
+  color: var(--color-primary-ink);
+}
+
+.private-chapter-text .chapter-lead-text {
+  color: var(--color-secondary-ink);
+}
+
+.private-chapter-visual {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sec04-white-card {
+  position: relative;
+  background-color: #faf8f3;
+  border: 1px solid #ded8ca;
+  border-radius: var(--radius-sm);
+  padding: 18px 18px 20px;
+  box-shadow: 0 20px 50px rgba(24, 30, 36, 0.07), 0 4px 12px rgba(24, 30, 36, 0.03);
+  max-width: 520px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Bottom REFERENCE DATA SOURCES Footer inside the White Card */
+.sec04-datasources-footer {
+  border-top: 1px solid #e4dfd3;
+  padding-top: 14px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.ds-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #b4532a;
+  margin-bottom: 10px;
+}
+
+.ds-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 24px;
+  font-size: 10px;
+  color: #4a4842;
+}
+
+.ds-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ds-bullet {
+  color: #7c776d;
+}
+
+/* =========================================================================
+   CHAPTER 05 — OPERATIONS TEASER
+   ========================================================================= */
+
+.operations-teaser-section {
+  position: relative;
+  background-color: var(--color-paper);
+  padding: 5rem 0 6rem;
+}
+
+.operations-card {
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.15);
+  border-radius: var(--radius-sm);
+  padding: 3rem 3.5rem;
+  max-width: 960px;
+  margin: 0 auto;
+  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.03);
+}
+
+.operations-tag {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--color-mineral-blue);
+  margin-bottom: 0.75rem;
+}
+
+.operations-headline {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-primary-ink);
+  margin: 0 0 1rem;
+}
+
+.operations-lead {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-secondary-ink);
+  max-width: 760px;
+  margin: 0 0 2rem;
+}
+
+.operations-btn-row {
+  display: flex;
+}
+
+/* =========================================================================
+   RESPONSIVE LAYOUTS
+   ========================================================================= */
+
+@media (max-width: 1024px) {
+  .hero-content-container,
+  .science-flow-grid,
+  .public-chapter-grid,
+  .private-chapter-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .hero-spacecraft-col {
+    order: 1;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .cinematic-hero-section {
+    padding: 2.5rem 0;
+  }
+
+  .earth-orbits-stage {
+    padding: 0.875rem;
+    max-width: 100%;
+  }
+
+  .hero-verified-strip {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .sources-list {
+    grid-template-columns: 1fr;
+  }
+
+  .operations-card {
+    padding: 2rem 1.75rem;
+  }
+
+  .sec03-left-pillars {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .ds-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

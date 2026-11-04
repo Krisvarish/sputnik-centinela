@@ -1,0 +1,33 @@
+.error-state-card {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background-color: #fff4f4;
+  border: 1px solid rgba(209, 52, 56, 0.35);
+  border-left: 4px solid var(--color-status-danger);
+  border-radius: var(--radius-sm);
+  margin: 1.25rem 0;
+}
+
+.error-state-icon {
+  color: var(--color-status-danger);
+  flex-shrink: 0;
+}
+
+.error-state-body {
+  flex: 1;
+}
+
+.error-state-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #8c1c20;
+  margin-bottom: 0.25rem;
+}
+
+.error-state-message {
+  font-size: 0.8125rem;
+  color: #5c181a;
+  word-break: break-word;
+}

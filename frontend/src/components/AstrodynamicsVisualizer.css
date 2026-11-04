@@ -1,0 +1,50 @@
+/* ==========================================================================
+   ASTRODYNAMICS VISUALIZER — SECTION 02 ARCHIVAL CANVAS COMPONENT
+   ========================================================================== */
+
+.astrodynamics-stage-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.astrodynamics-canvas-inner {
+  width: 100%;
+  aspect-ratio: 360 / 230;
+  background-color: #f0eade;
+  border: 1px solid #dbd3c2;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.astrodynamics-pixel-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.astrodynamics-pixel-canvas:focus-visible {
+  outline: 2px solid var(--color-signal-cyan, #148ea6);
+  outline-offset: -2px;
+}
+
+.astrodynamics-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

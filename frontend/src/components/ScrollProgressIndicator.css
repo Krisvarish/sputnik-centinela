@@ -1,0 +1,81 @@
+/* =========================================================================
+   SPUTNIK CENTINELA — MINIMAL SCROLL PROGRESS INDICATOR
+   Thin 2px Sputnik signal cyan bar immediately below sticky header
+   With interactive chapter navigation segments
+   ========================================================================= */
+
+.scroll-progress-indicator {
+  position: fixed;
+  top: var(--header-height, 76px);
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 99;
+  background-color: rgba(57, 189, 213, 0.15);
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.scroll-progress-indicator-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-signal-cyan, #39BDD5);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.scroll-progress-segments {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  display: flex;
+  pointer-events: auto;
+}
+
+.scroll-progress-segment-btn {
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-right: 1px solid rgba(57, 189, 213, 0.2);
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  position: relative;
+  transition: background-color 150ms ease;
+}
+
+.scroll-progress-segment-btn:last-child {
+  border-right: none;
+}
+
+.scroll-progress-segment-btn:hover {
+  background-color: rgba(57, 189, 213, 0.3);
+}
+
+.scroll-progress-segment-btn:focus-visible {
+  background-color: rgba(57, 189, 213, 0.45);
+  outline: 2px solid var(--color-signal-cyan);
+  outline-offset: 1px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

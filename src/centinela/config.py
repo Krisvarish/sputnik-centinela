@@ -69,8 +69,8 @@ class Settings:
     SUPABASE_JWT_PUBLIC_KEY: str = os.environ.get("SUPABASE_JWT_PUBLIC_KEY", "")
     SUPABASE_JWKS_URL: str = os.environ.get("SUPABASE_JWKS_URL", "")
     SUPABASE_USE_JWKS: bool = os.environ.get("SUPABASE_USE_JWKS", "false").lower() in ("true", "1", "yes")
-    # Auto-enable JWKS if SUPABASE_JWKS_URL is explicitly set
-    if not SUPABASE_USE_JWKS and SUPABASE_JWKS_URL:
+    # Auto-enable JWKS if SUPABASE_JWKS_URL is explicitly set and SUPABASE_USE_JWKS was not explicitly provided in env
+    if "SUPABASE_USE_JWKS" not in os.environ and SUPABASE_JWKS_URL:
         SUPABASE_USE_JWKS = True
     # Auto-derive default Supabase JWKS endpoint if enabled and URL not provided
     if SUPABASE_USE_JWKS and not SUPABASE_JWKS_URL and SUPABASE_URL:
