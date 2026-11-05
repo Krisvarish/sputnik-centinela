@@ -12,7 +12,7 @@
 }
 
 .public-header.header-theme-dark {
-  background-color: rgba(11, 20, 34, 0.88);
+  background-color: var(--color-aerospace-navy, #0B1422);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 

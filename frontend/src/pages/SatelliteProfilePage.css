@@ -174,15 +174,26 @@
 /* Overview Two-Column Grid */
 .overview-two-col-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 2.5rem;
-  align-items: start;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 2rem;
+  align-items: stretch;
 }
 
 .overview-info-col {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.overview-visual-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.overview-visual-col > * {
+  height: 100%;
 }
 
 .key-info-card {
@@ -426,3 +437,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 640px) {
+  .key-info-card {
+    padding: 1rem;
+  }
+
+  .dossier-nav-tabs {
+    gap: 1.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .profile-layout-container {
+    width: 95%;
+  }
+}
+

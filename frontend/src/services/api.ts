@@ -148,8 +148,21 @@ class ApiClient {
     return await this.request(`/api/v1/satellites/${id}/anomalies?window_days=${windowDays}`);
   }
 
-  async getSatelliteTrajectory(id: string): Promise<any> {
-    return await this.request(`/api/v1/satellites/${id}/trajectory`);
+  async getSatelliteTrajectory(
+    id: string,
+    options?: { start?: string; duration_seconds?: number; samples?: number }
+  ): Promise<any> {
+    const params = new URLSearchParams();
+    if (options?.start) params.append('start', options.start);
+    if (options?.duration_seconds) params.append('duration_seconds', String(options.duration_seconds));
+    if (options?.samples) params.append('samples', String(options.samples));
+    const qs = params.toString();
+    return await this.request(`/api/v1/satellites/${id}/trajectory${qs ? `?${qs}` : ''}`);
+  }
+
+  async getSatelliteState(id: string, at?: string): Promise<any> {
+    const qs = at ? `?at=${encodeURIComponent(at)}` : '';
+    return await this.request(`/api/v1/satellites/${id}/state${qs}`);
   }
 
   async fetchEvents(params: {

@@ -1,0 +1,141 @@
+/* =========================================================================
+   WGS-72 TEME STATE VECTOR PANEL
+   Archival high-density state-vector and ephemeris provenance readout
+   Replaces static satellite photograph beneath Key Information table
+   ========================================================================= */
+
+.teme-state-panel {
+  background-color: var(--color-warm-white, #faf8f3);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-left: 3px solid var(--color-signal-cyan, #1595ad);
+  border-radius: var(--radius-sm, 4px);
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.teme-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
+  padding-bottom: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.teme-panel-title {
+  color: var(--color-mineral-blue, #64748b);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.teme-semi-tag {
+  color: var(--color-signal-cyan, #1595ad);
+  font-weight: 600;
+}
+
+.teme-vector-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.teme-vec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.76rem;
+  padding: 0.2rem 0;
+}
+
+.teme-vec-lbl {
+  color: var(--color-secondary-ink, #6e6a61);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.teme-vec-val {
+  color: var(--color-primary-ink, #181e24);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.teme-vec-val.cyan {
+  color: var(--color-signal-cyan, #1595ad);
+}
+
+.teme-provenance-strip {
+  margin-top: 0.25rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(41, 43, 39, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  color: var(--color-secondary-ink, #6e6a61);
+}
+
+.teme-prov-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.teme-prov-k {
+  color: var(--color-secondary-ink, #6e6a61);
+}
+
+.teme-prov-v {
+  color: var(--color-primary-ink, #181e24);
+  font-weight: 500;
+}
+
+.teme-prov-v.stale-warning {
+  color: #b4532a;
+  font-weight: 600;
+}
+
+.teme-prov-v.nominal {
+  color: #1595ad;
+  font-weight: 600;
+}
+
+.teme-prov-footnote {
+  margin-top: 0.2rem;
+  font-size: 0.625rem;
+  color: #7b838c;
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .teme-state-panel {
+    padding: 1rem;
+  }
+  .teme-vec-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+  .teme-vec-val {
+    text-align: left;
+    font-size: 0.72rem;
+    word-break: break-all;
+  }
+  .teme-prov-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+}
+

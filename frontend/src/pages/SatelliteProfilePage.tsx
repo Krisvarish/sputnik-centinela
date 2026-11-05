@@ -20,6 +20,8 @@ import { PublicFooter } from '../components/PublicFooter';
 import { OrbitalHistoryChart } from '../components/OrbitalHistoryChart';
 import { ConformalForecastChart } from '../components/ConformalForecastChart';
 import { ContextInspector } from '../components/ContextInspector';
+import { OrbitalOrientationVisualizer } from '../components/OrbitalOrientationVisualizer';
+import { TemeStateVectorPanel } from '../components/TemeStateVectorPanel';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -27,6 +29,7 @@ import { ErrorState } from '../components/ui/ErrorState';
 import { api } from '../services/api';
 import { useFleet } from '../context/FleetContext';
 import { SatelliteDetail, AnomalyEvent } from '../types/models';
+import { normalizeSatellite } from '../types/normalizedSatellite';
 import './SatelliteProfilePage.css';
 
 const RE_KM = 6378.135;
@@ -68,12 +71,17 @@ export const SatelliteProfilePage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(false);
   const [selectedEvent, setSelectedEvent] = useState<AnomalyEvent | null>(null);
+  const [orbitalPhase, setOrbitalPhase] = useState<number>(0);
+  const [sgp4LiveState, setSgp4LiveState] = useState<any | null>(null);
 
   useEffect(() => {
     if (!id) return;
     let isMounted = true;
     setIsLoading(true);
     setError(null);
+    setSatellite(null);
+    setSelectedEvent(null);
+    setSgp4LiveState(null);
 
     api
       .getSatelliteDetail(id)
@@ -137,21 +145,16 @@ export const SatelliteProfilePage: React.FC = () => {
     );
   }
 
-  const noradStr = String(satellite.norad_id);
+  const vm = normalizeSatellite(satellite);
+  const noradStr = vm.noradId;
   const watchlisted = isWatchlisted(noradStr);
-  const { type, operator } = deduceOperatorAndType(satellite.name);
-  const periodStr = calculatePeriodMin(satellite.last_a_km);
-  const altitudeKm =
-    satellite.last_alt_km !== null && satellite.last_alt_km !== undefined
-      ? satellite.last_alt_km
-      : satellite.last_a_km - RE_KM;
 
   const regimeVariant =
-    satellite.regime === 'LEO'
+    vm.regime === 'LEO'
       ? 'regime-leo'
-      : satellite.regime === 'MEO'
+      : vm.regime === 'MEO'
       ? 'regime-meo'
-      : satellite.regime === 'GEO'
+      : vm.regime === 'GEO'
       ? 'regime-geo'
       : 'neutral';
 
@@ -172,20 +175,20 @@ export const SatelliteProfilePage: React.FC = () => {
             {/* Spacecraft Dossier Header (Matching Concept Board) */}
             <header className="profile-dossier-masthead">
               <div className="dossier-id-row">
-                <span className="dossier-norad-badge mono">NORAD {satellite.norad_id}</span>
+                <span className="dossier-norad-badge mono">NORAD {vm.noradId}</span>
               </div>
 
               <div className="dossier-title-and-actions">
                 <div className="dossier-name-block">
-                  <h1 className="dossier-sat-name font-editorial">{satellite.name}</h1>
+                  <h1 className="dossier-sat-name font-editorial">{vm.name}</h1>
                   <div className="dossier-pill-tags">
                     <Badge variant={regimeVariant}>
-                      <Orbit size={11} className="badge-icon" /> {satellite.regime}
+                      <Orbit size={11} className="badge-icon" /> {vm.regime}
                     </Badge>
-                    <span className="tag-pill mono">{type.toUpperCase()}</span>
-                    <span className="tag-pill mono">{operator.toUpperCase()}</span>
-                    <Badge variant={satellite.status === 'ok' ? 'ok' : 'unsupported'}>
-                      {satellite.status.toUpperCase()}
+                    <span className="tag-pill mono">{vm.type.toUpperCase()}</span>
+                    <span className="tag-pill mono">{vm.operator.toUpperCase()}</span>
+                    <Badge variant={vm.status === 'ok' ? 'ok' : 'unsupported'}>
+                      {vm.status.toUpperCase()}
                     </Badge>
                   </div>
                 </div>
@@ -194,7 +197,7 @@ export const SatelliteProfilePage: React.FC = () => {
                   <Button
                     variant={watchlisted ? 'secondary' : 'primary'}
                     size="md"
-                    onClick={() => toggleWatchlist(noradStr, satellite.name)}
+                    onClick={() => toggleWatchlist(noradStr, vm.name)}
                     icon={<Star size={15} fill={watchlisted ? 'var(--color-signal-cyan)' : 'none'} />}
                     className="track-fleet-btn"
                   >
@@ -245,7 +248,7 @@ export const SatelliteProfilePage: React.FC = () => {
                 className={`dossier-tab-btn mono ${activeTab === 'maneuvers' ? 'active' : ''}`}
                 onClick={() => setActiveTab('maneuvers')}
               >
-                Maneuvers ({satellite.events?.length || 0})
+                Maneuvers ({vm.events?.length || 0})
               </button>
               <button
                 role="tab"
@@ -257,11 +260,11 @@ export const SatelliteProfilePage: React.FC = () => {
               </button>
             </nav>
 
-            {/* Tab 1: OVERVIEW COMPOSITION (Matching Concept Board middle-right panel) */}
+            {/* Tab 1: OVERVIEW COMPOSITION (Data-Driven Architecture) */}
             {activeTab === 'overview' && (
               <div className="dossier-tab-pane overview-pane">
                 <div className="overview-two-col-grid">
-                  {/* Left Column: Key Information Table + Satellite Image Card */}
+                  {/* Left Column: Key Information Table + WGS-72 TEME State Vector Panel */}
                   <div className="overview-info-col">
                     <div className="key-info-card">
                       <span className="card-kicker mono">Key Information</span>
@@ -269,87 +272,72 @@ export const SatelliteProfilePage: React.FC = () => {
                         <tbody>
                           <tr>
                             <td className="ki-key">NORAD ID</td>
-                            <td className="ki-val">{satellite.norad_id}</td>
+                            <td className="ki-val">{vm.noradId}</td>
                           </tr>
                           <tr>
                             <td className="ki-key">Name</td>
-                            <td className="ki-val font-editorial">{satellite.name}</td>
+                            <td className="ki-val font-editorial">{vm.name}</td>
                           </tr>
                           <tr>
                             <td className="ki-key">Type</td>
-                            <td className="ki-val">{type}</td>
+                            <td className="ki-val">{vm.type}</td>
                           </tr>
                           <tr>
                             <td className="ki-key">Operator</td>
-                            <td className="ki-val">{operator}</td>
+                            <td className="ki-val">{vm.operator}</td>
                           </tr>
                           <tr>
                             <td className="ki-key">Epoch / Observation</td>
-                            <td className="ki-val">{satellite.last_obs || satellite.as_of || '2026-10-03'}</td>
+                            <td className="ki-val">{vm.elementEpoch || 'Not available'}</td>
                           </tr>
                           <tr>
                             <td className="ki-key">Inclination</td>
                             <td className="ki-val">
-                              {satellite.last_inc_deg !== null ? `${satellite.last_inc_deg.toFixed(2)}°` : '—'}
+                              {vm.incDeg !== null ? `${vm.incDeg.toFixed(2)}°` : 'Not available'}
                             </td>
                           </tr>
                           <tr>
                             <td className="ki-key">Period</td>
-                            <td className="ki-val">{periodStr}</td>
+                            <td className="ki-val">{vm.periodStr}</td>
                           </tr>
                           <tr>
                             <td className="ki-key">Regime</td>
-                            <td className="ki-val text-cyan font-bold">{satellite.regime}</td>
+                            <td className="ki-val text-cyan font-bold">{vm.regime}</td>
                           </tr>
                         </tbody>
                       </table>
                     </div>
 
-                    {/* Satellite Photo Card from concept board */}
-                    <div className="satellite-photo-card">
-                      <img
-                        src={getAssetUrl('assets/profile_satellite_photo.png')}
-                        alt={`${satellite.name} remote-sensing orbital bus rendering`}
-                        className="sat-photo-img"
-                      />
-                    </div>
+                    {/* WGS-72 TEME State Vector & Ephemeris Provenance Readout */}
+                    <TemeStateVectorPanel
+                      noradId={vm.noradId}
+                      name={vm.name}
+                      regime={vm.regime}
+                      a_km={vm.aKm}
+                      alt_km={vm.altKm}
+                      inc_deg={vm.incDeg}
+                      period_min={vm.periodMin}
+                      epoch={vm.elementEpoch}
+                      stale={vm.isStale}
+                      ageDays={vm.epochAgeDays}
+                      timeRad={orbitalPhase}
+                      liveState={sgp4LiveState}
+                    />
                   </div>
 
-                  {/* Right Column: Wireframe Geodetic Globe & Quick Telemetry HUD */}
+                  {/* Right Column: Dynamic Data-Driven Orbital Orientation Visualizer */}
                   <div className="overview-visual-col">
-                    <div className="globe-telemetry-card">
-                      <div className="globe-header mono">
-                        <span>ORBITAL ORIENTATION</span>
-                        <span className="text-cyan">WGS-72 TEME</span>
-                      </div>
-
-                      <div className="globe-graphic-stage">
-                        <img
-                          src={getAssetUrl('assets/profile_orbit_globe.png')}
-                          alt="Geodetic Earth globe with orbital trajectory ring"
-                          className="globe-img"
-                        />
-                      </div>
-
-                      <div className="quick-telemetry-metrics mono">
-                        <div className="q-metric-item">
-                          <span className="qm-label">Altitude</span>
-                          <span className="qm-val text-cyan">
-                            {altitudeKm !== null ? `${altitudeKm.toFixed(1)} km` : '—'}
-                          </span>
-                        </div>
-                        <div className="q-metric-item">
-                          <span className="qm-label">Inclination</span>
-                          <span className="qm-val">
-                            {satellite.last_inc_deg !== null ? `${satellite.last_inc_deg.toFixed(2)}°` : '—'}
-                          </span>
-                        </div>
-                        <div className="q-metric-item">
-                          <span className="qm-label">Period</span>
-                          <span className="qm-val">{periodStr}</span>
-                        </div>
-                      </div>
-                    </div>
+                    <OrbitalOrientationVisualizer
+                      noradId={vm.noradId}
+                      name={vm.name}
+                      regime={vm.regime}
+                      a_km={vm.aKm}
+                      alt_km={vm.altKm}
+                      inc_deg={vm.incDeg}
+                      period_min={vm.periodMin}
+                      onPhaseUpdate={setOrbitalPhase}
+                      onStateUpdate={setSgp4LiveState}
+                    />
                   </div>
                 </div>
               </div>
@@ -377,10 +365,13 @@ export const SatelliteProfilePage: React.FC = () => {
                     <span className="section-notes mono">90% Marginal Coverage Intervals (+1d, +7d, +14d, +30d)</span>
                   </div>
                   <ConformalForecastChart
-                    forecasts={satellite.forecast}
-                    lastObsDate={satellite.last_obs || satellite.as_of}
-                    notes={satellite.notes}
-                    supported={satellite.status === 'ok'}
+                    forecasts={vm.forecast}
+                    lastObsDate={vm.elementEpoch || undefined}
+                    notes={vm.notes}
+                    supported={vm.status === 'ok'}
+                    ageDays={vm.epochAgeDays}
+                    stale={vm.isStale}
+                    modelVersion={vm.modelVersion}
                   />
                 </section>
               </div>
@@ -393,11 +384,11 @@ export const SatelliteProfilePage: React.FC = () => {
                   <div className="section-title-row">
                     <h2 className="section-title font-editorial">Detected Maneuver Events</h2>
                     <span className="section-count-tag mono">
-                      {satellite.events.length} EVENTS IN SURVEILLANCE WINDOW
+                      {vm.events.length} EVENTS IN SURVEILLANCE WINDOW
                     </span>
                   </div>
 
-                  {satellite.events.length === 0 ? (
+                  {vm.events.length === 0 ? (
                     <div className="events-empty-card mono">
                       No verified orbital maneuvers detected within the 120-day surveillance window.
                     </div>
@@ -416,7 +407,7 @@ export const SatelliteProfilePage: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {satellite.events.map((ev, i) => (
+                          {vm.events.map((ev, i) => (
                             <tr key={i} className="event-row mono">
                               <td className="event-kind">
                                 <Flame size={14} className="text-cyan" /> {ev.kind.toUpperCase()}
@@ -493,7 +484,7 @@ export const SatelliteProfilePage: React.FC = () => {
           <ContextInspector
             isOpen={inspectorOpen}
             onClose={() => setInspectorOpen(false)}
-            satellite={satellite}
+            satellite={vm}
             selectedEvent={selectedEvent}
           />
         </div>
