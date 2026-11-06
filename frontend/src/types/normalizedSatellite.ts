@@ -19,7 +19,7 @@ export interface NormalizedSatelliteViewModel {
   elementEpoch: string | null;
   ingestTimestamp: string | null;
   epochAgeDays: number | null;
-  freshnessStatus: 'RECENT' | 'STALE' | 'UNKNOWN';
+  freshnessStatus: 'RECENT' | 'STALE' | 'FUTURE' | 'UNKNOWN';
   type: string;
   operator: string;
   events: AnomalyEvent[];
@@ -124,35 +124,63 @@ export function normalizeSatellite(sat: SatelliteDetail | any): NormalizedSatell
   const periodMin = periodSec / 60;
   const periodStr = `${periodMin.toFixed(1)} min`;
 
-  // Epochs and Freshness
-  const elementEpoch = sat.elementEpoch ?? sat.last_obs ?? sat.as_of ?? (latestHist ? latestHist.date : null) ?? null;
-  const ingestTimestamp = sat.ingestTimestamp ?? sat.as_of ?? null;
+  // Epochs and Freshness: prioritize true element epoch from OMM
+  const omm = sat.omm || null;
+  const elementEpoch =
+    sat.elementEpoch ??
+    omm?.epoch ??
+    sat.last_obs ??
+    sat.as_of ??
+    (latestHist ? latestHist.date : null) ??
+    null;
+  const ingestTimestamp =
+    sat.ingestTimestamp ?? omm?.ingested_at_utc ?? sat.as_of ?? null;
 
   let epochAgeDays: number | null = null;
-  const rawAgeDays = sat.epochAgeDays ?? sat.age_days;
-  if (typeof rawAgeDays === 'number') {
-    epochAgeDays = rawAgeDays;
-  } else if (elementEpoch) {
-    const epTime = new Date(elementEpoch).getTime();
+  if (typeof sat.element_age_days === 'number') {
+    epochAgeDays = sat.element_age_days;
+  } else if (typeof sat.epochAgeDays === 'number') {
+    epochAgeDays = sat.epochAgeDays;
+  } else if (omm?.epoch) {
+    // True element epoch from OMM: calculate live age from element epoch
+    const epClean = omm.epoch.replace('Z', '+00:00').replace(' ', 'T');
+    const epTime = new Date(epClean).getTime();
     if (!isNaN(epTime)) {
-      epochAgeDays = Math.max(0, Math.floor((Date.now() - epTime) / (1000 * 60 * 60 * 24)));
+      epochAgeDays = Math.round(((Date.now() - epTime) / (1000 * 60 * 60 * 24)) * 10) / 10;
+    }
+  } else if (typeof sat.age_days === 'number') {
+    // Legacy record without OMM: use declared snapshot age
+    epochAgeDays = sat.age_days;
+  } else if (elementEpoch) {
+    const epClean = elementEpoch.replace('Z', '+00:00').replace(' ', 'T');
+    const epTime = new Date(epClean).getTime();
+    if (!isNaN(epTime)) {
+      epochAgeDays = Math.round(((Date.now() - epTime) / (1000 * 60 * 60 * 24)) * 10) / 10;
     }
   }
 
-  // Freshness definition:
-  // RECENT: epoch is <= 7 days old
+  // Freshness definition (authoritative 7-day threshold):
+  // FUTURE: epoch is in the future (< 0 days)
+  // RECENT: epoch is 0..7 days old
   // STALE: epoch is > 7 days old
-  // UNKNOWN: epoch is missing
-  let freshnessStatus: 'RECENT' | 'STALE' | 'UNKNOWN' = 'UNKNOWN';
-  if (epochAgeDays !== null) {
-    freshnessStatus = epochAgeDays <= 7 ? 'RECENT' : 'STALE';
+  // UNKNOWN: epoch is missing or invalid
+  let freshnessStatus: 'RECENT' | 'STALE' | 'FUTURE' | 'UNKNOWN' = 'UNKNOWN';
+  if (sat.freshness_status && ['RECENT', 'STALE', 'FUTURE', 'UNKNOWN'].includes(sat.freshness_status)) {
+    freshnessStatus = sat.freshness_status;
+  } else if (epochAgeDays !== null) {
+    if (epochAgeDays < 0) {
+      freshnessStatus = 'FUTURE';
+    } else if (epochAgeDays <= 7.0) {
+      freshnessStatus = 'RECENT';
+    } else {
+      freshnessStatus = 'STALE';
+    }
   }
 
-  const isStale = Boolean(sat.stale || sat.isStale) || freshnessStatus === 'STALE';
+  const isStale = freshnessStatus === 'STALE' || Boolean(sat.stale || sat.isStale);
 
   const { type, operator } = deduceOperatorAndType(name);
 
-  const omm = sat.omm || null;
   const raanDeg = typeof omm?.ra_of_asc_node === 'number' ? omm.ra_of_asc_node : (typeof sat.raan_deg === 'number' ? sat.raan_deg : null);
   const argpDeg = typeof omm?.arg_of_pericenter === 'number' ? omm.arg_of_pericenter : (typeof sat.argp_deg === 'number' ? sat.argp_deg : null);
   const meanAnomalyDeg = typeof omm?.mean_anomaly === 'number' ? omm.mean_anomaly : (typeof sat.mean_anomaly_deg === 'number' ? sat.mean_anomaly_deg : null);

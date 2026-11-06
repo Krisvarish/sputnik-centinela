@@ -14,6 +14,7 @@ from centinela.models.orbital_record import OrbitalRecord
 from centinela.models.forecast import ForecastRun, ForecastPoint
 from centinela.models.anomaly import AnomalyEvent
 from centinela.models.base import utcnow
+from centinela.orbital.omm import synthesize_omm_from_elements
 
 _file_cache: Dict[str, Tuple[float, Any]] = {}
 CACHE_TTL = 300.0
@@ -394,6 +395,21 @@ class CatalogService:
                 or (static_rec.get("omm") if static_rec else None)
             )
 
+            # Synthesize valid OMM mean elements if explicit OMM block is absent but physical elements exist
+            if not omm_data and sat.status != "unsupported" and last_a and last_inc is not None:
+                synthesized = synthesize_omm_from_elements(
+                    norad_cat_id=sat.norad_id,
+                    name=sat.name,
+                    a_km=last_a,
+                    inc_deg=last_inc,
+                    ecc=last_ecc,
+                    epoch=last_obs or as_of,
+                    regime=sat.regime,
+                    intl_designator=sat.intl_designator,
+                )
+                if synthesized:
+                    omm_data = synthesized.to_dict()
+
             return {
                 "id": sat.id,
                 "norad_id": str(sat.norad_id),
@@ -423,6 +439,20 @@ class CatalogService:
                 hist = static_rec.get("history", [])
                 if hist and isinstance(hist[-1], dict) and hist[-1].get("inc_deg") is not None:
                     static_rec["last_inc_deg"] = float(hist[-1]["inc_deg"])
+
+            if not static_rec.get("omm") and static_rec.get("status") != "unsupported" and static_rec.get("last_a_km") and static_rec.get("last_inc_deg") is not None:
+                synthesized = synthesize_omm_from_elements(
+                    norad_cat_id=static_rec.get("norad_id", 0),
+                    name=static_rec.get("name", ""),
+                    a_km=static_rec.get("last_a_km"),
+                    inc_deg=static_rec.get("last_inc_deg"),
+                    ecc=static_rec.get("last_ecc"),
+                    epoch=static_rec.get("last_obs") or static_rec.get("as_of"),
+                    regime=static_rec.get("regime"),
+                )
+                if synthesized:
+                    static_rec["omm"] = synthesized.to_dict()
+
             return static_rec
 
         return None

@@ -31,6 +31,16 @@
   color: var(--color-signal-cyan, #1595ad);
 }
 
+.orientation-header .accent-amber {
+  color: var(--color-warning-amber, #d97706);
+  animation: pulse-telemetry-warning 2s infinite ease-in-out;
+}
+
+@keyframes pulse-telemetry-warning {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
 .orientation-canvas-container {
   width: 100%;
   aspect-ratio: 440 / 300;

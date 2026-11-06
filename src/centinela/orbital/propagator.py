@@ -38,20 +38,22 @@ class PropagatedState:
     speed_km_s: float
     radius_km: float
 
-    # Optional Earth-Fixed / Geodetic (ITRF / ECEF)
+    # Optional Earth-Fixed / Geodetic (PEF / ECEF approximation via IAU-82 GMST rotation)
     has_itrf: bool = False
     position_itrf_km: Optional[List[float]] = None
     velocity_itrf_km_s: Optional[List[float]] = None
     latitude_deg: Optional[float] = None  # Geodetic latitude (-90..+90)
     longitude_deg: Optional[float] = None  # Geodetic longitude (-180..+180)
-    altitude_geodetic_km: Optional[float] = None  # Altitude above reference ellipsoid
+    altitude_geodetic_km: Optional[float] = None  # Altitude above WGS-72 reference ellipsoid
+    earth_fixed_frame: str = "PEF (WGS-72 / IAU-82 GMST)"
 
     # Status & Diagnostic
     error_code: int = 0
     is_valid: bool = True
     error_message: Optional[str] = None
-    freshness_status: str = "RECENT"  # RECENT, STALE, UNKNOWN
+    freshness_status: str = "RECENT"  # RECENT, STALE, FUTURE, UNKNOWN
     element_age_days: Optional[float] = None
+    element_set_fingerprint: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -97,10 +99,21 @@ def teme_to_itrf(
     theta_or_dt: Union[float, datetime],
 ) -> Tuple[Tuple[float, float, float], Tuple[float, float, float]]:
     """
-    Transform position and velocity from TEME (Earth-Centered Inertial)
-    to ITRF / ECEF (Earth-Centered Earth-Fixed) via Greenwich rotation R_z(theta).
+    Transform position and velocity from TEME (True Equator, Mean Equinox)
+    to Earth-Centered Earth-Fixed (ECEF) coordinates via Greenwich Mean Sidereal
+    Time rotation R_z(theta_GMST82).
 
-    Velocity includes the transport term: v_ECEF = R_z * v_TEME - (omega_E x r_ECEF).
+    Astrodynamic Frame Distinction (Vallado AIAA 2006-6753 / Option B Disclosure):
+    In formal astrodynamics, a pure R_z(GMST82) rotation transforms TEME to
+    the Pseudo Earth Fixed (PEF) frame. True ITRF requires applying polar
+    motion corrections W(t) and evaluating GMST on UT1 (incorporating EOP delta UT1).
+    Because SGP4 has an inherent analytical accuracy limit of ~0.5-2 km,
+    polar motion (< 15 m) and delta UT1 (< 400 m) are omitted to avoid
+    heavyweight external EOP table dependencies on resource-constrained runtimes.
+    This transformation represents the standard SGP4 Earth-fixed PEF approximation.
+
+    Velocity includes the full kinematic transport term:
+    v_ECEF = R_z * v_TEME - (omega_E x r_ECEF).
     """
     if isinstance(theta_or_dt, datetime):
         theta_gmst_rad = gmst_radians(theta_or_dt)
@@ -183,24 +196,56 @@ class SGP4Propagator:
 
     def __init__(self, omm_record: OMMRecord):
         self.omm = omm_record
+        self.fingerprint = omm_record.element_fingerprint()
         self.sat = Satrec()
-        fields = omm_record.to_sgp4_fields()
-        omm.initialize(self.sat, fields, WGS72)
-
-        # Check deep space
-        period_min = (2.0 * math.pi / self.sat.no_kozai) if self.sat.no_kozai > 0 else 0.0
-        self.is_deep_space = period_min >= 225.0
-        self.model_name = "SDP4 (Deep-Space)" if self.is_deep_space else "SGP4"
+        self.init_error: Optional[str] = None
+        try:
+            fields = omm_record.to_sgp4_fields()
+            omm.initialize(self.sat, fields, WGS72)
+            # Check deep space via Satrec method flag ('d'=deep space, 'n'=near earth) and Kozai period
+            method = getattr(self.sat, "method", None)
+            period_min = (2.0 * math.pi / self.sat.no_kozai) if self.sat.no_kozai > 0 else 0.0
+            self.is_deep_space = (method == "d") or (period_min >= 225.0)
+            self.model_name = "SDP4 (Deep-Space)" if self.is_deep_space else "SGP4"
+        except Exception as ex:
+            self.init_error = str(ex)
+            self.is_deep_space = False
+            self.model_name = "SGP4"
 
     def propagate(self, target_utc: datetime) -> PropagatedState:
         """
         Propagate spacecraft state to explicit target_utc timestamp.
-        Returns validated PropagatedState with TEME & ITRF vectors.
+        Returns validated PropagatedState with TEME & Earth-fixed PEF vectors.
         """
         if target_utc.tzinfo is None:
             target_utc = target_utc.replace(tzinfo=timezone.utc)
         else:
             target_utc = target_utc.astimezone(timezone.utc)
+
+        now_utc = datetime.now(timezone.utc).isoformat()
+
+        if self.init_error:
+            return PropagatedState(
+                norad_id=self.omm.norad_cat_id,
+                object_name=self.omm.object_name,
+                element_epoch_utc=self.omm.epoch,
+                requested_time_utc=target_utc.isoformat(),
+                computed_at_utc=now_utc,
+                propagation_model=self.model_name,
+                gravity_model="WGS-72",
+                frame="TEME",
+                position_teme_km=[0.0, 0.0, 0.0],
+                velocity_teme_km_s=[0.0, 0.0, 0.0],
+                speed_km_s=0.0,
+                radius_km=0.0,
+                is_valid=False,
+                error_code=-1,
+                error_message=f"Initialization failed: {self.init_error}",
+                freshness_status="UNKNOWN",
+                element_age_days=None,
+                element_set_fingerprint=self.fingerprint,
+                earth_fixed_frame="PEF (WGS-72 / IAU-82 GMST)",
+            )
 
         jd, fr = jday(
             target_utc.year,
@@ -213,19 +258,29 @@ class SGP4Propagator:
 
         err_code, r_teme, v_teme = self.sat.sgp4(jd, fr)
 
-        # Calculate epoch age
+        # Calculate epoch age strictly from element epoch
         age_days: Optional[float] = None
         freshness = "UNKNOWN"
-        if self.omm.epoch:
+        epoch_str = (self.omm.epoch or "").strip()
+        if epoch_str:
             try:
-                ep_clean = self.omm.epoch.replace("Z", "+00:00")
+                ep_clean = epoch_str.replace("Z", "+00:00").replace(" ", "T")
                 ep_dt = datetime.fromisoformat(ep_clean)
                 if ep_dt.tzinfo is None:
                     ep_dt = ep_dt.replace(tzinfo=timezone.utc)
+                else:
+                    ep_dt = ep_dt.astimezone(timezone.utc)
+
                 age_days = (target_utc - ep_dt).total_seconds() / 86400.0
-                freshness = "RECENT" if age_days <= 7.0 else "STALE"
+                if age_days < -0.001:
+                    freshness = "FUTURE"
+                elif age_days <= 7.0:
+                    freshness = "RECENT"
+                else:
+                    freshness = "STALE"
             except Exception:
-                pass
+                age_days = None
+                freshness = "UNKNOWN"
 
         now_utc = datetime.now(timezone.utc).isoformat()
 
@@ -255,13 +310,15 @@ class SGP4Propagator:
                 error_code=err_code,
                 error_message=err_msgs.get(err_code, f"SGP4 error {err_code}"),
                 freshness_status=freshness,
-                element_age_days=age_days,
+                element_age_days=round(age_days, 2) if age_days is not None else None,
+                element_set_fingerprint=self.fingerprint,
+                earth_fixed_frame="PEF (WGS-72 / IAU-82 GMST)",
             )
 
         radius = math.hypot(r_teme[0], r_teme[1], r_teme[2])
         speed = math.hypot(v_teme[0], v_teme[1], v_teme[2])
 
-        # Coordinate Frame transformation: TEME -> ITRF
+        # Coordinate Frame transformation: TEME -> Earth-Fixed (PEF via IAU-82 GMST)
         theta_gmst = gmst_radians(jd, fr)
         r_itrf, v_itrf = teme_to_itrf(r_teme, v_teme, theta_gmst)
         lat_deg, lon_deg, alt_geodetic = ecef_to_geodetic(r_itrf[0], r_itrf[1], r_itrf[2])
@@ -289,6 +346,8 @@ class SGP4Propagator:
             is_valid=True,
             freshness_status=freshness,
             element_age_days=round(age_days, 2) if age_days is not None else None,
+            element_set_fingerprint=self.fingerprint,
+            earth_fixed_frame="PEF (WGS-72 / IAU-82 GMST)",
         )
 
     # Alias for convenience
@@ -345,7 +404,8 @@ class TrajectoryService:
         else:
             omm_rec = omm_data
 
-        key = f"{omm_rec.norad_cat_id}:{omm_rec.epoch}"
+        fp = omm_rec.element_fingerprint()
+        key = f"{omm_rec.norad_cat_id}:{fp}"
         with self._lock:
             if key not in self._propagators:
                 self._propagators[key] = SGP4Propagator(omm_rec)
@@ -377,9 +437,7 @@ class TrajectoryService:
             omm_rec = omm_data
 
         prop = self.get_or_create_propagator(omm_rec)
-        start = start_utc or datetime.now(timezone.utc)
-        if start.tzinfo is None:
-            start = start.replace(tzinfo=timezone.utc)
+        fp = omm_rec.element_fingerprint()
 
         # Default duration to 1 orbital period if not specified
         if duration_seconds is None or duration_seconds <= 0:
@@ -388,9 +446,20 @@ class TrajectoryService:
             else:
                 duration_seconds = 5400.0  # 90 minutes fallback
 
-        # Quantize start time to 30-second bucket for caching stability
-        bucket_sec = int(start.timestamp() // 30) * 30
-        cache_key = f"{omm_rec.norad_cat_id}:{omm_rec.epoch}:{bucket_sec}:{int(duration_seconds)}:{samples}"
+        samples = max(30, min(720, samples))
+        duration_seconds = max(60.0, min(86400.0 * 2, duration_seconds))
+
+        # Explicit vs live playback start time handling
+        if start_utc is not None:
+            start = start_utc.astimezone(timezone.utc) if start_utc.tzinfo else start_utc.replace(tzinfo=timezone.utc)
+            # Exact caching key for explicitly requested timestamps
+            cache_key = f"{fp}:exact:{start.isoformat()}:{int(duration_seconds)}:{samples}"
+        else:
+            # Live simulation: canonicalize start time to 30s bucket boundary so samples match reported start
+            now_ts = datetime.now(timezone.utc).timestamp()
+            bucket_sec = int(now_ts // 30) * 30
+            start = datetime.fromtimestamp(bucket_sec, tz=timezone.utc)
+            cache_key = f"{fp}:bucket:{bucket_sec}:{int(duration_seconds)}:{samples}"
 
         with self._lock:
             if cache_key in self._trajectory_cache:
@@ -398,10 +467,14 @@ class TrajectoryService:
 
         sample_list = prop.generate_trajectory(start, duration_seconds, samples)
 
+        # Evaluate freshness status at trajectory start
+        st0 = prop.propagate(start)
+
         response = {
             "norad_id": omm_rec.norad_cat_id,
             "object_name": omm_rec.object_name,
             "element_epoch_utc": omm_rec.epoch,
+            "element_set_fingerprint": fp,
             "start_time_utc": start.isoformat(),
             "duration_seconds": duration_seconds,
             "samples_count": len(sample_list),
@@ -409,6 +482,9 @@ class TrajectoryService:
             "propagation_model": prop.model_name,
             "gravity_model": "WGS-72",
             "frame": "TEME",
+            "earth_fixed_frame": "PEF (WGS-72 / IAU-82 GMST)",
+            "freshness_status": st0.freshness_status,
+            "element_age_days": st0.element_age_days,
             "samples": sample_list,
         }
 
@@ -419,6 +495,12 @@ class TrajectoryService:
             self._trajectory_cache[cache_key] = response
 
         return response
+
+    def clear_cache(self) -> None:
+        """Thread-safe cache invalidation for propagators and trajectory arcs."""
+        with self._lock:
+            self._propagators.clear()
+            self._trajectory_cache.clear()
 
 
 trajectory_service = TrajectoryService()

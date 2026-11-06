@@ -14,6 +14,7 @@ from centinela.models.user import UserProfile
 
 from datetime import datetime, timezone
 from centinela.orbital.propagator import trajectory_service
+from centinela.orbital.omm import synthesize_omm_from_elements
 
 router = APIRouter(prefix="/satellites", tags=["Satellite Intelligence"])
 
@@ -144,6 +145,18 @@ def get_satellite_state(
     """Retrieve timestamped SGP4/SDP4 propagated position and velocity in TEME and ITRF."""
     sat = resolve_satellite(id, db, user)
     omm_data = sat.get("omm")
+    if not omm_data and sat.get("status") != "unsupported" and sat.get("last_a_km") and sat.get("last_inc_deg") is not None:
+        synthesized = synthesize_omm_from_elements(
+            norad_cat_id=sat.get("norad_id", id),
+            name=sat.get("name", ""),
+            a_km=sat.get("last_a_km"),
+            inc_deg=sat.get("last_inc_deg"),
+            ecc=sat.get("last_ecc"),
+            epoch=sat.get("last_obs") or sat.get("as_of"),
+            regime=sat.get("regime"),
+        )
+        if synthesized:
+            omm_data = synthesized.to_dict()
 
     target_dt = None
     if at:
@@ -186,6 +199,18 @@ def get_satellite_trajectory(
     """Retrieve SGP4 propagated orbit arc trajectory samples in TEME & ITRF coordinates."""
     sat = resolve_satellite(id, db, user)
     omm_data = sat.get("omm")
+    if not omm_data and sat.get("status") != "unsupported" and sat.get("last_a_km") and sat.get("last_inc_deg") is not None:
+        synthesized = synthesize_omm_from_elements(
+            norad_cat_id=sat.get("norad_id", id),
+            name=sat.get("name", ""),
+            a_km=sat.get("last_a_km"),
+            inc_deg=sat.get("last_inc_deg"),
+            ecc=sat.get("last_ecc"),
+            epoch=sat.get("last_obs") or sat.get("as_of"),
+            regime=sat.get("regime"),
+        )
+        if synthesized:
+            omm_data = synthesized.to_dict()
 
     start_dt = None
     if start:

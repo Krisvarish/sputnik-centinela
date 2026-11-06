@@ -324,6 +324,7 @@
   border-top: 1px solid rgba(44, 181, 212, 0.12);
   font-size: 8px;
   color: #556982;
+  gap: 14px;
 }
 
 .sheet-tle-strip .tle-mono {
@@ -331,12 +332,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 68%;
+  flex: 1;
+  min-width: 0;
 }
 
 .sheet-tle-strip .coverage-mono {
   color: #2cb5d4;
   white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.sheet-tle-strip .coverage-mono.data-void {
+  color: #f59e0b;
 }
 
 /* Specimen Transition Fade */
@@ -349,6 +357,159 @@
 
 .specimen-content-wrapper.fading {
   opacity: 0.4;
+}
+
+/* ==========================================================================
+   CAD BLUEPRINT MICRO-ANIMATIONS & DATAMOSHING STYLES
+   ========================================================================== */
+
+/* Starlink CAD Animations */
+.cad-solar-shimmer {
+  animation: cadSolarShimmerAnim 3s infinite ease-in-out;
+}
+
+@keyframes cadSolarShimmerAnim {
+  0% { transform: translateX(0); opacity: 0.2; }
+  50% { transform: translateX(110px); opacity: 0.85; }
+  100% { transform: translateX(110px); opacity: 0; }
+}
+
+.cad-thruster-plume {
+  transform-origin: 254px 53px;
+  animation: cadPlumePulse 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes cadPlumePulse {
+  0% { opacity: 0.45; transform: scaleX(0.92); }
+  100% { opacity: 0.95; transform: scaleX(1.08); }
+}
+
+.cad-plume-particle {
+  animation: cadParticleJitter 0.5s infinite alternate ease-in-out;
+}
+.cad-plume-particle.p-1 { animation-delay: 0.1s; }
+.cad-plume-particle.p-2 { animation-delay: 0.25s; }
+.cad-plume-particle.p-3 { animation-delay: 0.4s; }
+
+@keyframes cadParticleJitter {
+  0% { transform: translate(0, 0); opacity: 0.4; }
+  100% { transform: translate(3px, -1px); opacity: 1; }
+}
+
+.cad-phased-array-beam {
+  animation: cadPhasedBeamPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes cadPhasedBeamPulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.75; }
+}
+
+/* ISS CAD Animations */
+.iss-docking-beacon {
+  animation: issBeaconPulse 1s infinite alternate ease-in-out;
+}
+
+@keyframes issBeaconPulse {
+  0% { opacity: 0.3; r: 2px; }
+  100% { opacity: 1; r: 3.5px; }
+}
+
+.iss-reboost-plume {
+  animation: issReboostGlow 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes issReboostGlow {
+  0% { opacity: 0.3; transform: scaleY(0.9); }
+  100% { opacity: 0.85; transform: scaleY(1.1); }
+}
+
+/* Cosmos-2558 CAD Animations */
+.cosmos-optical-cone {
+  animation: cosmosOpticalPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes cosmosOpticalPulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.85; }
+}
+
+.cosmos-laser-axis {
+  animation: cosmosLaserFlash 0.9s infinite alternate ease-in-out;
+}
+
+@keyframes cosmosLaserFlash {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.95; }
+}
+
+.cosmos-reticle-spin {
+  transform-origin: 165px 72px;
+  animation: cosmosReticleRotate 8s linear infinite;
+}
+
+@keyframes cosmosReticleRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Datamosh Insufficient Telemetry Animations */
+.datamosh-orbit-ring {
+  animation: datamoshOrbitJitter 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes datamoshOrbitJitter {
+  0% { opacity: 0.3; transform: scale(0.99); }
+  100% { opacity: 0.6; transform: scale(1.01); }
+}
+
+.datamosh-block {
+  animation: datamoshBlockShift 0.35s infinite steps(2, start);
+}
+.datamosh-block.d-blk-1 { animation-delay: 0.05s; }
+.datamosh-block.d-blk-2 { animation-delay: 0.12s; }
+.datamosh-block.d-blk-3 { animation-delay: 0.2s; }
+.datamosh-block.d-blk-4 { animation-delay: 0.15s; }
+.datamosh-block.d-blk-5 { animation-delay: 0.28s; }
+
+@keyframes datamoshBlockShift {
+  0% { transform: translate(0, 0); opacity: 0.5; }
+  25% { transform: translate(-6px, 1px); opacity: 0.85; }
+  50% { transform: translate(8px, -2px); opacity: 0.3; }
+  75% { transform: translate(-3px, -1px); opacity: 0.9; }
+  100% { transform: translate(4px, 2px); opacity: 0.6; }
+}
+
+.datamosh-scanline {
+  animation: datamoshScanlineSweep 1.8s infinite linear;
+}
+.datamosh-scanline.s-1 { animation-delay: 0s; }
+.datamosh-scanline.s-2 { animation-delay: 0.6s; }
+.datamosh-scanline.s-3 { animation-delay: 1.2s; }
+
+@keyframes datamoshScanlineSweep {
+  0% { transform: translateY(-40px); opacity: 0; }
+  30% { opacity: 0.8; }
+  70% { opacity: 0.8; }
+  100% { transform: translateY(60px); opacity: 0; }
+}
+
+.datamosh-warning-box {
+  animation: datamoshBoxGlow 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes datamoshBoxGlow {
+  0% { stroke: rgba(180, 83, 42, 0.6); }
+  100% { stroke: rgba(239, 68, 68, 0.95); }
+}
+
+.datamosh-text-blink {
+  animation: datamoshTextBlinkAnim 0.7s infinite alternate ease-in-out;
+}
+
+@keyframes datamoshTextBlinkAnim {
+  0% { fill: #f59e0b; opacity: 0.7; }
+  100% { fill: #ef4444; opacity: 1; }
 }
 
 /* ==========================================================================

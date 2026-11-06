@@ -34,6 +34,7 @@ export interface DossierSpecimen {
   nowY: number;
   tle: string;
   cov: string;
+  isDataVoid?: boolean;
 }
 
 export const DOSSIER_SPECIMENS: DossierSpecimen[] = [
@@ -126,5 +127,34 @@ export const DOSSIER_SPECIMENS: DossierSpecimen[] = [
     nowY: 22,
     tle: 'TLE // 1 53807U 22089A 26308.77120411 .00004190 00000-0 81204-4 0 9992',
     cov: 'EMPIRICAL COVERAGE: 89.9%',
+  },
+  {
+    id: 'beidou-38774',
+    tabLabel: '#4 38774 · BEIDOU-14',
+    norad: '38774',
+    name: 'BEIDOU 14',
+    regime: 'MEO',
+    inc: '56.5°',
+    period: '773.1 min',
+    storyTitle: 'ORBITAL STORY // NAVIGATION SPACECRAFT',
+    storyDesc: 'Navigation & Timing constellation satellite. Complete SGP4/OMM mean elements are currently unverified in public telemetry feeds.',
+    sheetMetaPrefix: 'DOSSIER SPECIMEN // ',
+    sheetMetaDesignator: '2012-050A',
+    sheetMetaSuffix: ' · INSUFFICIENT TELEMETRY DATA',
+    statusPill: 'UNVERIFIED · DATA VOID',
+    alt: '21,526 KM',
+    drag: 'UNAVAILABLE',
+    burn: 'UNKNOWN',
+    ci: 'INSUFFICIENT DATA',
+    burnBadge: '⚠️ INSUFFICIENT TELEMETRY',
+    yTop: '27,904 km',
+    yBot: '21,500 km',
+    curve: '0,42 90,42 180,42 270,42 365,42',
+    forecastLine: '365,42 460,42',
+    forecastFan: '365,42 460,25 460,60 365,42',
+    nowY: 42,
+    tle: 'STATUS // TELEMETRY LINK LOSS · OMM GP RECORD VOID · SGP4 SUSPENDED',
+    cov: 'EMPIRICAL COVERAGE: INSUFFICIENT DATA',
+    isDataVoid: true,
   },
 ];

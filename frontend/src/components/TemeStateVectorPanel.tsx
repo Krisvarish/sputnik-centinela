@@ -26,8 +26,10 @@ export interface TemeStateVectorPanelProps {
   inc_deg: number | null;
   period_min: number;
   epoch?: string | null;
+  ingestTimestamp?: string | null;
   stale?: boolean;
   ageDays?: number | null;
+  freshnessStatus?: 'RECENT' | 'STALE' | 'FUTURE' | 'UNKNOWN';
   timeRad?: number; // Optional fallback orbital phase angle (rad)
   liveState?: LiveSgp4State | null; // Real SGP4 propagated state from visualizer
   propagationAvailable?: boolean;
@@ -41,8 +43,10 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
   inc_deg,
   period_min,
   epoch,
+  ingestTimestamp,
   stale,
   ageDays,
+  freshnessStatus,
   timeRad = 0,
   liveState,
   propagationAvailable = true,
@@ -60,7 +64,8 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
     })}`;
   };
 
-  const isStale = Boolean(stale || (ageDays !== null && ageDays !== undefined && ageDays > 7));
+  const isStale = freshnessStatus === 'STALE' || Boolean(stale || (ageDays !== null && ageDays !== undefined && ageDays > 7));
+  const isFuture = freshnessStatus === 'FUTURE' || Boolean(ageDays !== null && ageDays !== undefined && ageDays < 0);
 
   // Determine active coordinates: prefer live SGP4 state if available
   let xTeme: number;
@@ -83,7 +88,7 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
     if (liveState.lat !== undefined && liveState.lon !== undefined) {
       const latDir = liveState.lat >= 0 ? 'N' : 'S';
       const lonDir = liveState.lon >= 0 ? 'E' : 'W';
-      latText = `${Math.abs(liveState.lat).toFixed(2)}° ${latDir}, ${Math.abs(liveState.lon).toFixed(2)}° ${lonDir} (ITRF)`;
+      latText = `${Math.abs(liveState.lat).toFixed(2)}° ${latDir}, ${Math.abs(liveState.lon).toFixed(2)}° ${lonDir} (PEF/WGS-72)`;
     } else {
       const subLatDeg = Math.asin(Math.max(-1, Math.min(1, zTeme / safeA))) * (180 / Math.PI);
       const latDir = subLatDeg >= 0 ? 'N' : 'S';
@@ -118,7 +123,7 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
       <div className="teme-panel-header">
         <span className="teme-panel-title">
           <Compass size={13} className="text-cyan" />
-          <span>WGS-72 TEME STATE VECTOR {isPropagatedSgp4 ? '· SGP4' : ''}</span>
+          <span>WGS-72 TEME STATE VECTOR {isPropagatedSgp4 ? '· SGP4 PROPAGATED' : ''}</span>
         </span>
         <span className="teme-semi-tag">
           a = {safeA.toFixed(1)} KM ({(safeA / R_E).toFixed(2)} R_E)
@@ -170,6 +175,10 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
           <span className="teme-prov-v">TEME (True Equator, Mean Equinox)</span>
         </div>
         <div className="teme-prov-row">
+          <span className="teme-prov-k">Earth-Fixed Frame:</span>
+          <span className="teme-prov-v">PEF (WGS-72 / IAU-82 GMST)</span>
+        </div>
+        <div className="teme-prov-row">
           <span className="teme-prov-k">Propagator Engine:</span>
           <span className="teme-prov-v text-cyan">{modelLabel}</span>
         </div>
@@ -179,10 +188,18 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
         </div>
         <div className="teme-prov-row">
           <span className="teme-prov-k">Data Freshness:</span>
-          <span className={`teme-prov-v ${isStale ? 'stale-warning' : 'nominal'}`}>
+          <span className={`teme-prov-v ${isStale || isFuture ? 'stale-warning' : 'nominal'}`}>
             {isStale ? (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                 <AlertTriangle size={11} /> Stale ({ageDays !== null && ageDays !== undefined ? `${ageDays}d` : '>7d'} age)
+              </span>
+            ) : isFuture ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                <AlertTriangle size={11} /> Future-Dated Epoch ({typeof ageDays === 'number' ? `${Math.abs(ageDays)}d` : ''})
+              </span>
+            ) : freshnessStatus === 'UNKNOWN' ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                <AlertTriangle size={11} /> Unknown Epoch Age
               </span>
             ) : (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
@@ -190,6 +207,10 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
               </span>
             )}
           </span>
+        </div>
+        <div className="teme-prov-row">
+          <span className="teme-prov-k">Last Ingested:</span>
+          <span className="teme-prov-v">{ingestTimestamp || 'Not recorded'}</span>
         </div>
         {liveState?.time && (
           <div className="teme-prov-row">
@@ -199,7 +220,7 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
         )}
         <div className="teme-prov-footnote">
           {isPropagatedSgp4
-            ? '* Propagated via Vallado SGP4/SDP4 in WGS-72 TEME inertial frame with IAU-82 ITRF Earth-fixed transformation.'
+            ? '* Propagated via Vallado SGP4/SDP4 in WGS-72 TEME inertial frame with IAU-82 Greenwich rotation (PEF Earth-fixed approximation; polar motion EOP omitted).'
             : (hasInc
               ? `* Mean kinematics derived from Brouwer semi-major axis (i = ${inc_deg!.toFixed(2)}°).`
               : `* Inclination unlisted in source record; neutral equatorial reference plane assumed.`)}

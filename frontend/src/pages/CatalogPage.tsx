@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  Radio,
 } from 'lucide-react';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
@@ -20,6 +21,7 @@ import { Button } from '../components/ui/Button';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
+import { OrbitalOrientationVisualizer } from '../components/OrbitalOrientationVisualizer';
 import { api } from '../services/api';
 import { useFleet } from '../context/FleetContext';
 import { CatalogSatelliteSummary, CatalogStats } from '../types/models';
@@ -77,6 +79,7 @@ export const CatalogPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
+  const [previewSat, setPreviewSat] = useState<CatalogSatelliteSummary | null>(null);
 
   // Sync state to URL params
   const updateUrlParams = useCallback(
@@ -442,13 +445,42 @@ export const CatalogPage: React.FC = () => {
                             </td>
 
                             <td className="td-action">
-                              <Link
-                                to={`/satellite/${sat.norad_id}`}
-                                className="dossier-link-btn mono"
-                                aria-label={`View ${sat.name} dossier`}
-                              >
-                                Details &rarr;
-                              </Link>
+                              <div className="table-actions-group">
+                                <button
+                                  type="button"
+                                  className={`quick-orbit-btn mono ${previewSat?.norad_id === sat.norad_id ? 'active' : ''}`}
+                                  onClick={() => {
+                                    if (previewSat?.norad_id === sat.norad_id) {
+                                      setPreviewSat(null);
+                                    } else {
+                                      setPreviewSat(sat);
+                                      api.getSatelliteDetail(String(sat.norad_id))
+                                        .then((detail: any) => {
+                                          if (detail) {
+                                            setPreviewSat((prev: any) =>
+                                              prev && String(prev.norad_id) === String(sat.norad_id)
+                                                ? { ...prev, ...detail }
+                                                : prev
+                                            );
+                                          }
+                                        })
+                                        .catch(() => {});
+                                    }
+                                  }}
+                                  title={`Inspect 3D orbit & telemetry for ${sat.name}`}
+                                  aria-label={`Inspect orbit and telemetry for ${sat.name}`}
+                                >
+                                  <Radio size={11} className="orbit-icon" />
+                                  <span>{previewSat?.norad_id === sat.norad_id ? 'Close' : 'Orbit'}</span>
+                                </button>
+                                <Link
+                                  to={`/satellite/${sat.norad_id}`}
+                                  className="dossier-link-btn mono"
+                                  aria-label={`View ${sat.name} dossier`}
+                                >
+                                  Details &rarr;
+                                </Link>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -508,6 +540,81 @@ export const CatalogPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Adaptive Satellite Orbit & Telemetry Inspection Drawer */}
+        {previewSat && (
+          <div className="catalog-drawer-backdrop" onClick={() => setPreviewSat(null)}>
+            <aside
+              className="catalog-preview-drawer"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Orbit preview for ${previewSat.name}`}
+            >
+              <div className="drawer-header">
+                <div className="drawer-title-group">
+                  <span className="drawer-eyebrow mono">NORAD {previewSat.norad_id} // LIVE SATELLITE INSPECTION</span>
+                  <h2 className="drawer-sat-name font-editorial">{previewSat.name}</h2>
+                  <div className="drawer-tags-row">
+                    <Badge variant={
+                      previewSat.regime === 'LEO'
+                        ? 'regime-leo'
+                        : previewSat.regime === 'MEO'
+                        ? 'regime-meo'
+                        : previewSat.regime === 'GEO'
+                        ? 'regime-geo'
+                        : 'neutral'
+                    }>{previewSat.regime}</Badge>
+                    <span className="drawer-op-hint mono">
+                      {deduceSatelliteTypeAndOperator(previewSat.name).operator}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="drawer-close-btn"
+                  onClick={() => setPreviewSat(null)}
+                  aria-label="Close orbital inspection drawer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="drawer-visualizer-body">
+                <OrbitalOrientationVisualizer
+                  noradId={previewSat.norad_id}
+                  name={previewSat.name}
+                  regime={previewSat.regime}
+                  status={previewSat.status}
+                  a_km={previewSat.last_a_km ?? (
+                    previewSat.regime === 'GEO' ? 42164 :
+                    previewSat.regime === 'MEO' ? 26558 : 6878
+                  )}
+                  alt_km={previewSat.last_alt_km ?? (
+                    previewSat.regime === 'GEO' ? 35786 :
+                    previewSat.regime === 'MEO' ? 20180 : 500
+                  )}
+                  inc_deg={previewSat.last_inc_deg ?? null}
+                  period_min={
+                    parseFloat(calculatePeriodMin(previewSat.last_a_km)) || (
+                      previewSat.regime === 'GEO' ? 1436.1 :
+                      previewSat.regime === 'MEO' ? 718.0 : 94.6
+                    )
+                  }
+                />
+              </div>
+
+              <div className="drawer-footer-actions">
+                <Link
+                  to={`/satellite/${previewSat.norad_id}`}
+                  className="drawer-dossier-btn mono"
+                >
+                  Open Full Analytical Dossier &rarr;
+                </Link>
+              </div>
+            </aside>
+          </div>
+        )}
       </main>
 
       <PublicFooter />

@@ -318,8 +318,10 @@ export const SatelliteProfilePage: React.FC = () => {
                       inc_deg={vm.incDeg}
                       period_min={vm.periodMin}
                       epoch={vm.elementEpoch}
+                      ingestTimestamp={vm.ingestTimestamp}
                       stale={vm.isStale}
                       ageDays={vm.epochAgeDays}
+                      freshnessStatus={vm.freshnessStatus}
                       timeRad={orbitalPhase}
                       liveState={sgp4LiveState}
                     />
@@ -331,6 +333,7 @@ export const SatelliteProfilePage: React.FC = () => {
                       noradId={vm.noradId}
                       name={vm.name}
                       regime={vm.regime}
+                      status={vm.status}
                       a_km={vm.aKm}
                       alt_km={vm.altKm}
                       inc_deg={vm.incDeg}
