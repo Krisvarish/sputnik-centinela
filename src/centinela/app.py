@@ -21,9 +21,7 @@ from centinela.services.catalog_service import catalog_service
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: ensure tables are created
     Base.metadata.create_all(bind=engine)
-    # Seed initial public catalog if database is empty
     db = SessionLocal()
     try:
         catalog_service.seed_from_static_files(db)
@@ -32,7 +30,6 @@ async def lifespan(app: FastAPI):
     finally:
         db.close()
     yield
-    # Shutdown logic if any
 
 
 def create_app() -> FastAPI:
@@ -56,20 +53,16 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Request logging & correlation middleware
     app.add_middleware(RequestLoggingMiddleware)
 
-    # Mount routers
     app.include_router(health_router)
     app.include_router(api_v1_router)
     app.include_router(legacy_router)
 
-    # Mount static assets
     static_dir = settings.REPO_ROOT / "deploy" / "static"
     if static_dir.exists():
         app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
-    # Serve existing frontend without visual changes
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def home():
         index_path = static_dir / "index.html"

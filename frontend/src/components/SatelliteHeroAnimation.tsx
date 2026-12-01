@@ -505,9 +505,7 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
       const satPos = projectOrbit(orbitA, orbitB, satTheta);
       const satDistToEarth = Math.hypot(satPos.x - earthCX, satPos.y - earthCY);
 
-      // ======================================================================
-      // PASS 1: BACKGROUND (BEHIND EARTH, z < 0)
-      // ======================================================================
+      // Pass 1: Background (behind Earth, z < 0)
 
       // Back half of SSO polar orbit (behind Earth)
       for (let i = 0; i < 120; i += 2) {
@@ -549,9 +547,7 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
         }
       }
 
-      // ======================================================================
-      // PASS 2: EARTH GLOBE & STRUCTURAL RETICLES
-      // ======================================================================
+      // Pass 2: Earth globe & reticles
       targetCtx.drawImage(
         imgs.globe,
         0,
@@ -574,9 +570,7 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
       pxRect(targetCtx, earthCX, earthCY - 54, 1, 3, 'rgba(57, 189, 212, 0.4)');
       pxRect(targetCtx, earthCX, earthCY + 51, 1, 3, 'rgba(57, 189, 212, 0.4)');
 
-      // ======================================================================
-      // PASS 3: FOREGROUND (IN FRONT OF EARTH, z >= 0)
-      // ======================================================================
+      // Pass 3: Foreground (in front of Earth, z >= 0)
 
       // Front half of SSO polar orbit (in front of Earth)
       for (let i = 0; i < 120; i += 2) {

@@ -161,7 +161,6 @@ export const SatelliteProfilePage: React.FC = () => {
       <main key={id} className="profile-main page-route-enter" role="main">
         <div className="profile-layout-container">
           <div className="profile-central-area">
-            {/* Back Breadcrumb */}
             <div className="profile-back-bar mono">
               <Link to="/catalog" className="back-nav-link">
                 <ArrowLeft size={14} /> Satellite Catalogue
@@ -170,7 +169,6 @@ export const SatelliteProfilePage: React.FC = () => {
               <span>NORAD {vm.noradId}</span>
             </div>
 
-            {/* Spacecraft Dossier Header */}
             <header className="profile-dossier-masthead">
               <div className="dossier-title-and-actions">
                 <div className="dossier-name-block">
@@ -201,7 +199,6 @@ export const SatelliteProfilePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 4-Cell Archival Telemetry Ledger */}
               <div className="dossier-ledger-strip mono" aria-label="Spacecraft Summary Telemetry">
                 <div className="dl-cell">
                   <span className="dl-label">MEAN ALTITUDE</span>
@@ -228,7 +225,6 @@ export const SatelliteProfilePage: React.FC = () => {
               </div>
             </header>
 
-            {/* Dossier Navigation Tabs (Pill Capsule Matching Fleet Console) */}
             <div className="dossier-tabs-wrap">
               <nav className="dossier-nav-tabs" role="tablist" aria-label="Spacecraft dossier sections">
                 <button
@@ -279,11 +275,10 @@ export const SatelliteProfilePage: React.FC = () => {
               </nav>
             </div>
 
-            {/* Tab 1: OVERVIEW COMPOSITION (Data-Driven Architecture) */}
+            {/* Overview tab */}
             {activeTab === 'overview' && (
               <div key="overview" className="dossier-tab-pane overview-pane section-panel-enter">
                 <div className="overview-two-col-grid">
-                  {/* Left Column: Key Information Table + WGS-72 TEME State Vector Panel */}
                   <div className="overview-info-col">
                     <div className="key-info-card">
                       <span className="card-kicker mono">Key Information</span>
@@ -327,7 +322,6 @@ export const SatelliteProfilePage: React.FC = () => {
                       </table>
                     </div>
 
-                    {/* WGS-72 TEME State Vector & Ephemeris Provenance Readout */}
                     <TemeStateVectorPanel
                       noradId={vm.noradId}
                       name={vm.name}
@@ -346,7 +340,6 @@ export const SatelliteProfilePage: React.FC = () => {
                     />
                   </div>
 
-                  {/* Right Column: Dynamic Data-Driven Orbital Orientation Visualizer */}
                   <div className="overview-visual-col">
                     <OrbitalOrientationVisualizer
                       noradId={vm.noradId}
@@ -365,7 +358,7 @@ export const SatelliteProfilePage: React.FC = () => {
               </div>
             )}
 
-            {/* Tab 2: ORBITAL HISTORY */}
+            {/* Orbital history tab */}
             {activeTab === 'history' && (
               <div key="history" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Observed Ephemeris History">
@@ -378,7 +371,7 @@ export const SatelliteProfilePage: React.FC = () => {
               </div>
             )}
 
-            {/* Tab 3: CONFORMAL FORECAST */}
+            {/* Conformal forecast tab */}
             {activeTab === 'forecast' && (
               <div key="forecast" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Trajectory Forecasts">
@@ -399,7 +392,7 @@ export const SatelliteProfilePage: React.FC = () => {
               </div>
             )}
 
-            {/* Tab 4: MANEUVERS */}
+            {/* Maneuvers tab */}
             {activeTab === 'maneuvers' && (
               <div key="maneuvers" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Detected Maneuver Events">
@@ -506,7 +499,7 @@ export const SatelliteProfilePage: React.FC = () => {
               </div>
             )}
 
-            {/* Tab 5: DATA SOURCES */}
+            {/* Data sources tab */}
             {activeTab === 'sources' && (
               <div key="sources" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Data Provenance & Scientific Methodology">

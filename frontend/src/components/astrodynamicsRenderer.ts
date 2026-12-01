@@ -165,9 +165,7 @@ export function drawEditorialCallout(
   drawEditorialCalloutText(c, ex, ey, numStr, titleStr, line1, line2);
 }
 
-// ==========================================================================
-// SCENE 1: "1 OBSERVATION" — WELL-STRUCTURED HORIZON PASS & AUTHENTIC GAP
-// ==========================================================================
+// Scene 1: Observation & gap preservation
 export function renderScene1Observation(
   c: CanvasRenderingContext2D,
   t: number,
@@ -385,9 +383,7 @@ export function renderScene1Observation(
   );
 }
 
-// ==========================================================================
-// SCENE 2: "2 PROPAGATION" — TRUE 3D OCCLUSION BEHIND EARTH & J2 PRECESSION
-// ==========================================================================
+// Scene 2: 3D propagation & J2 precession
 const VIEW_ELEV = 0.46;
 const COS_EL = Math.cos(VIEW_ELEV);
 const SIN_EL = Math.sin(VIEW_ELEV);
@@ -490,9 +486,7 @@ export function renderScene2Propagation(
     pxLine(c, cx, cy, satPt.x, satPt.y, APAL.teal, 1);
   };
 
-  // ========================================================================
-  // LAYER 1 (BACK, z < 0): Drawn BEFORE Earth so Earth naturally occludes it
-  // ========================================================================
+  // Layer 1 (back, z < 0): drawn before Earth so Earth naturally occludes it
   for (const pl of planes) {
     let prevPt: { x: number; y: number; z: number } | null = null;
     for (let i = 0; i <= 150; i++) {
@@ -521,9 +515,7 @@ export function renderScene2Propagation(
     drawEditorialCalloutLeader(c, nLast.x, nLast.y, 214, 38);
   }
 
-  // ========================================================================
-  // LAYER 2 (MIDDLE, z = 0): SOLID OPAQUE 3D EARTH GLOBE & POLAR AXIS
-  // ========================================================================
+  // Layer 2 (middle, z = 0): solid Earth globe & polar axis
   const nPole = projectECI3D(cx, cy, 0, 0, earthR + 22);
   const sPole = projectECI3D(cx, cy, 0, 0, -(earthR + 18));
   pxLine(c, cx, cy - earthR, nPole.x, nPole.y, APAL.inkMid, 1);
@@ -552,9 +544,7 @@ export function renderScene2Propagation(
     pxRect(c, bPt.x, bPt.y, 2, 2, i % 3 === 0 ? APAL.amber : APAL.teal);
   }
 
-  // ========================================================================
-  // LAYER 3 (FRONT, z >= 0): Drawn IN FRONT OF Earth
-  // ========================================================================
+  // Layer 3 (front, z >= 0): drawn in front of Earth
   drawKeplerSectorLayer(false);
 
   for (const pl of planes) {
@@ -609,9 +599,7 @@ export function renderScene2Propagation(
   );
 }
 
-// ==========================================================================
-// SCENE 3: "3 ANALYSIS" — TACTICAL ORBITAL BIFURCATION & 90% CONFORMAL ZOOM
-// ==========================================================================
+// Scene 3: Orbital bifurcation & 90% conformal uncertainty cone
 export function renderScene3Analysis(
   c: CanvasRenderingContext2D,
   t: number,

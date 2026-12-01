@@ -516,7 +516,7 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
       ctx.restore();
 
       if (hasUsableOrbit) {
-        // --- SGP4 PROPAGATED PATH & ADVANCED PROCEDURAL SPACECRAFT KINEMATICS ---
+        // SGP4 propagated path & spacecraft kinematics
         const totalSamples = samples.length;
 
         // Frame-rate independent calibrated playback: full orbit traversal in ~24s
@@ -716,7 +716,7 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
         ctx.fillText(`ALT: ${satAlt.toFixed(1)} KM · ${simLabel}`, W - 12, 29);
         ctx.restore();
       } else {
-        // --- INSUFFICIENT DATA / TELEMETRY VOID: HIGH-FIDELITY DIGITAL P-FRAME DATAMOSH ---
+        // Insufficient telemetry fallback: datamosh placeholder
         renderDatamoshInsufficientData(ctx, W, H, gx, gy, gRadius, maxAllowedPx, curRegime, curNoradId, curName, t, prefersReducedMotion);
       }
 

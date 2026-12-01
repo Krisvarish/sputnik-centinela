@@ -166,7 +166,7 @@ def main():
                     (f"{best['fs']:>8} {best['lam']:>5.2f} {best['skill']:>10.3f} {best['lo']:>11.3f} -> {cl} {'YES' if ship else 'NO':>8}"
                      if best["model"] is not None else
                      f"{'-':>8} {0.0:>5.2f} {'-':>10} {'-':>11} -> {cl} {'NO':>8}"))
-        # ---- test (touched once)
+        # Test evaluation (touched once)
         e_base_t = te["resid"].abs().values
         if ship:
             cols = feat_sets[best["fs"]]

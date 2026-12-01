@@ -30,7 +30,6 @@ MAX_GAP_DAYS = 20       # ... and no gap longer than this
 STABLE_REGIME_FRAC = 0.9
 
 
-# ---------------------------------------------------------------- loading ----
 def load_raw_csv(path):
     df = pd.read_csv(path)
     ren = {"first_derivative": "ndot", "bstar_drag": "bstar"}
@@ -54,7 +53,6 @@ def load_raw_csv(path):
     return df
 
 
-# ------------------------------------------------------------------- QA ------
 def sanity_filter(df):
     ok = (
         df["datetime"].notna()
@@ -105,7 +103,6 @@ def clean_one(df):
     return df[~bad].reset_index(drop=True), int(bad.sum())
 
 
-# --------------------------------------------------------- physical state ----
 def to_state(df):
     a = op.mean_sma_km(df["mean_motion"], df["eccentricity"], df["inclination"])
     ecx, ecy = op.ecc_vector(df["eccentricity"], df["arg_perigee"])
@@ -138,7 +135,6 @@ def daily_resample(state):
     return s
 
 
-# -------------------------------------------------------------- catalog ------
 def summarize(norad, name, daily, n_spikes):
     if len(daily) == 0:
         return dict(norad_id=norad, name=name, n_days=0, usable=False,

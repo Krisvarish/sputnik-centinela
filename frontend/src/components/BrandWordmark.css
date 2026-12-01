@@ -114,10 +114,7 @@
   margin-top: 2px;
 }
 
-/* =========================================================================
-   DATAMOSH GLITCH EFFECT ON WORDMARK
-   Subtle RGB channel shift, scanline slicing, and digital telemetry glitch
-   ========================================================================= */
+/* Wordmark datamosh glitch effect */
 
 .is-datamoshing .wordmark-latin.fade-in,
 .is-datamoshing .wordmark-cyrillic.fade-in {

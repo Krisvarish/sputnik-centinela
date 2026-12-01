@@ -28,12 +28,10 @@ def resolve_satellite(
     Resolve satellite by ID (either public catalog NORAD ID/UUID or private spacecraft UUID).
     Enforces authorization if private.
     """
-    # 1. Check public catalog first
     cat_sat = catalog_service.get_satellite_detail(db, satellite_id)
     if cat_sat:
         return cat_sat
 
-    # 2. Check private spacecraft
     sc = db.query(Spacecraft).filter(Spacecraft.id == satellite_id).first()
     if sc:
         if not user:

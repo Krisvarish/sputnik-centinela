@@ -164,7 +164,6 @@ async def upload_spacecraft_historical_data(
             detail="Background worker processing is disabled on this tier. Orbital data imports cannot be queued.",
         )
 
-    # 1. Read file bytes with limit check
     content = await file.read()
     file_size = len(content)
 
@@ -176,11 +175,9 @@ async def upload_spacecraft_historical_data(
             detail=f"File exceeds maximum upload limit of {settings.MAX_UPLOAD_SIZE_BYTES // (1024*1024)} MB",
         )
 
-    # 2. Upload to private storage
     storage_key = storage_service.generate_storage_key(sc.org_id, sc.id, file.filename or "upload.txt")
     storage_service.upload_file_bytes(storage_key, content, content_type=file.content_type or "text/plain")
 
-    # 3. Create DataImport record
     data_import = DataImport(
         org_id=sc.org_id,
         spacecraft_id=sc.id,
@@ -194,7 +191,6 @@ async def upload_spacecraft_historical_data(
     db.commit()
     db.refresh(data_import)
 
-    # 4. Enqueue durable background processing job
     job = job_queue.enqueue(
         db,
         job_type="import_validation",

@@ -620,7 +620,7 @@ export const MyFleetPage: React.FC = () => {
           <ErrorState title="Fleet Retrieval Error" message={error} />
         ) : (
           <div key={activeTab} className="section-panel-enter">
-            {/* TAB 1: OVERVIEW */}
+            {/* Overview tab */}
             {activeTab === 'overview' && (
               fleetSatellites.length === 0 ? (
                 <EmptyState
@@ -744,7 +744,7 @@ export const MyFleetPage: React.FC = () => {
               )
             )}
 
-            {/* TAB 2: SPACECRAFT */}
+            {/* Spacecraft tab */}
             {activeTab === 'spacecraft' && (
               fleetSatellites.length === 0 ? (
                 <EmptyState
@@ -804,7 +804,7 @@ export const MyFleetPage: React.FC = () => {
               )
             )}
 
-            {/* TAB 3: EVENTS */}
+            {/* Events tab */}
             {activeTab === 'events' && (
               <section className="overview-section-panel" aria-label="Fleet Maneuver Events">
                 <header className="panel-header-bar">
@@ -859,7 +859,7 @@ export const MyFleetPage: React.FC = () => {
               </section>
             )}
 
-            {/* TAB 4: IMPORTS */}
+            {/* Imports tab */}
             {activeTab === 'imports' && (
               <div className="fleet-imports-stack">
                 <div className="tier-limitation-banner mono" role="region" aria-label="Ingestion Worker Status">

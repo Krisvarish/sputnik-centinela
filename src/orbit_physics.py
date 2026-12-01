@@ -7,7 +7,7 @@ use; using the same constants makes our Kozai->Brouwer conversion match SGP4.
 """
 import numpy as np
 
-# --- WGS-72 (SGP4) constants -------------------------------------------------
+# WGS-72 (SGP4) constants
 MU = 398600.8            # km^3 / s^2
 RE = 6378.135            # km
 J2 = 0.001082616
@@ -64,7 +64,7 @@ def ecc_vector(ecc, argp_deg):
     return e * np.cos(w), e * np.sin(w)
 
 
-# --- tangential-burn physics (vis-viva) & Hohmann transfer ------------------
+# Tangential-burn physics (vis-viva) & Hohmann transfer
 def circ_speed_ms(a_km):
     """Circular orbital speed in m/s: v_c = sqrt(mu / a) * 1000."""
     return np.sqrt(MU / np.asarray(a_km, dtype=float)) * 1000.0
@@ -105,7 +105,7 @@ def hohmann_transfer_dv_ms(r1_km, r2_km, mu=MU):
     return (np.abs(dv1) + np.abs(dv2)) * 1000.0
 
 
-# --- regime classification ---------------------------------------------------
+# Regime classification
 LEO, MEO, GEO, OTHER = "LEO", "MEO", "GEO", "OTHER"
 FORECAST_REGIMES = (LEO, MEO, GEO)
 

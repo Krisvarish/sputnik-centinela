@@ -1,7 +1,4 @@
-/* =========================================================================
-   SPUTNIK CENTINELA — HOMEPAGE ART-DIRECTED STYLESHEET
-   North Star Reference: a_wide_high_resolution_multi_panel_ui_ux_concept.png
-   ========================================================================= */
+/* Homepage stylesheet */
 
 .homepage-wrapper {
   position: relative;
@@ -25,9 +22,7 @@
   scroll-margin-top: calc(var(--header-height, 76px) + 8px);
 }
 
-/* =========================================================================
-   CHAPTER 01 — CINEMATIC NAVY HERO
-   ========================================================================= */
+/* Chapter 01: Hero */
 
 .cinematic-hero-section {
   position: relative;
@@ -282,29 +277,7 @@
   opacity: 0.8;
 }
 
-/* Scroll Cue */
-.hero-scroll-cue {
-  position: relative;
-  z-index: 2;
-  margin: 1.5rem auto 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  color: rgba(251, 249, 244, 0.55);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  transition: color var(--transition-fast), transform var(--transition-fast);
-}
-
-.hero-scroll-cue:hover {
-  color: var(--color-signal-cyan);
-  transform: translateY(2px);
-}
-
-/* =========================================================================
-   CHAPTER 02 — SCIENCE IN PRACTICE
-   ========================================================================= */
+/* Chapter 02: Science in practice */
 
 .science-chapter-section {
   position: relative;
@@ -471,9 +444,7 @@
   display: block;
 }
 
-/* =========================================================================
-   CHAPTER 03 — EXPLORE & ANALYSE (Navy Chapter Wipe)
-   ========================================================================= */
+/* Chapter 03: Explore & Analyse */
 
 .public-chapter-section {
   position: relative;
@@ -575,9 +546,7 @@
   width: 100%;
 }
 
-/* =========================================================================
-   CHAPTER 04 — MY SATELLITES (Warm Archival Chapter)
-   ========================================================================= */
+/* Chapter 04: My Satellites */
 
 .private-chapter-section {
   position: relative;
@@ -690,9 +659,7 @@
   color: #7c776d;
 }
 
-/* =========================================================================
-   CHAPTER 05 — OPERATIONS TEASER
-   ========================================================================= */
+/* Chapter 05: Operations */
 
 .operations-teaser-section {
   position: relative;
@@ -746,9 +713,7 @@
   flex-shrink: 0;
 }
 
-/* =========================================================================
-   RESPONSIVE LAYOUTS
-   ========================================================================= */
+/* Responsive layouts */
 
 @media (max-width: 1024px) {
   .hero-content-container,

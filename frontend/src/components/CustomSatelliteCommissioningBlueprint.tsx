@@ -231,9 +231,7 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // ========================================================================
-      // LEFT ZONE (x = 10..170): CUSTOM SPACECRAFT CAD SCHEMATIC & SPECS
-      // ========================================================================
+      // Left zone (x = 10..170): spacecraft schematic & specs
       ctx.font = '600 9px "JetBrains Mono", monospace';
       ctx.fillStyle = '#16283a';
       ctx.textAlign = 'left';
@@ -400,9 +398,7 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // ========================================================================
-      // RIGHT ZONE (x = 188..390): LIVE ORBIT & TELEMETRY LOCK
-      // ========================================================================
+      // Right zone (x = 188..390): live orbit & telemetry lock
       ctx.font = '600 9px "JetBrains Mono", monospace';
       ctx.fillStyle = '#16283a';
       ctx.textAlign = 'left';

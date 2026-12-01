@@ -89,9 +89,7 @@ export const ScientificArchitectureDiagram: React.FC<ScientificArchitectureDiagr
         <rect width="680" height="400" fill="url(#arch-grid)" />
         <rect width="680" height="400" stroke="rgba(41, 43, 39, 0.12)" strokeWidth="1" fill="none" />
 
-        {/* =====================================================================
-            STAGE 1: Earth Geoid & Primary Coordinate Frame
-            ===================================================================== */}
+        {/* Stage 1: Earth Geoid & Primary Coordinate Frame */}
         <g className="geoid-reference" transform="translate(130, 210)">
           {/* Earth WGS-72 Ellipsoid */}
           <circle cx="0" cy="0" r="64" fill="url(#earth-geoid-grad)" stroke="var(--color-signal-cyan)" strokeWidth="1.5" />
@@ -106,9 +104,7 @@ export const ScientificArchitectureDiagram: React.FC<ScientificArchitectureDiagr
           <text x="0" y="-84" textAnchor="middle" className="mono svg-micro" fill="var(--color-secondary-ink)">+Z POLAR AXIS</text>
         </g>
 
-        {/* =====================================================================
-            STAGE 1 SUBSYSTEM: Observation Ingestion & Gap Preservation
-            ===================================================================== */}
+        {/* Stage 1 Subsystem: Observation Ingestion & Gap Preservation */}
         <g className={`subsystem-stage stage-observation ${activeBeat === 1 ? 'is-active' : ''}`}>
           {/* Ingestion Flight Arc */}
           <path
@@ -145,9 +141,7 @@ export const ScientificArchitectureDiagram: React.FC<ScientificArchitectureDiagr
           </g>
         </g>
 
-        {/* =====================================================================
-            STAGE 2 SUBSYSTEM: Analytical Physics Propagation (J2 Drift)
-            ===================================================================== */}
+        {/* Stage 2 Subsystem: Analytical Physics Propagation (J2 Drift) */}
         <g className={`subsystem-stage stage-physics ${activeBeat === 2 ? 'is-active' : ''}`}>
           {/* Brouwer Mean Orbital Ellipse Continuation */}
           <path
@@ -181,9 +175,7 @@ export const ScientificArchitectureDiagram: React.FC<ScientificArchitectureDiagr
           <text x="395" y="228" textAnchor="middle" className="mono svg-node-lbl text-cyan" fill="var(--color-signal-cyan)">EPOCH t_k</text>
         </g>
 
-        {/* =====================================================================
-            STAGE 3 SUBSYSTEM: Conformal Uncertainty Calibration & Forecasts
-            ===================================================================== */}
+        {/* Stage 3 Subsystem: Conformal Uncertainty Calibration & Forecasts */}
         <g className={`subsystem-stage stage-conformal ${activeBeat === 3 ? 'is-active' : ''}`}>
           {/* Conformal 90% Confidence Envelope Cone */}
           <polygon

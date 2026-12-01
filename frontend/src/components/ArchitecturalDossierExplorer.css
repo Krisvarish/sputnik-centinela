@@ -1,7 +1,4 @@
-/* ==========================================================================
-   ARCHITECTURAL DOSSIER SPECIMEN EXPLORER (SECTION 03)
-   Pure Architectural CAD Blueprint + Exploded Dossier Specimen
-   ========================================================================== */
+/* Architectural dossier specimen explorer (Section 03) */
 
 .sec03-stage-right {
   position: relative;
@@ -362,9 +359,7 @@
   opacity: 0.4;
 }
 
-/* ==========================================================================
-   CAD BLUEPRINT MICRO-ANIMATIONS & DATAMOSHING STYLES
-   ========================================================================== */
+/* CAD blueprint micro-animations & datamosh effects */
 
 /* Starlink CAD Animations */
 .cad-solar-shimmer {
@@ -515,9 +510,7 @@
   100% { fill: #ef4444; opacity: 1; }
 }
 
-/* ==========================================================================
-   RESPONSIVE BREAKPOINTS
-   ========================================================================== */
+/* Responsive breakpoints */
 
 @media (max-width: 1080px) {
   .sec03-exploded-stage {

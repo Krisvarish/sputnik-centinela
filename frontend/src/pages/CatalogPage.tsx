@@ -83,7 +83,6 @@ export const CatalogPage: React.FC = () => {
   const requestSeqRef = useRef(0);
   const activeAbortRef = useRef<AbortController | null>(null);
 
-  // Sync state to URL params
   const updateUrlParams = useCallback(
     (q: string, regime: string, operator: string, events: boolean, sort: string, dir: string, page: number) => {
       const params: Record<string, string> = {};
@@ -111,7 +110,6 @@ export const CatalogPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch catalog summary stats once on mount
   useEffect(() => {
     api.fetchStats().then(setStats).catch(() => null);
   }, []);
@@ -159,7 +157,6 @@ export const CatalogPage: React.FC = () => {
     updateUrlParams(searchQuery, selectedRegime, selectedOperator, onlyEvents, sortBy, sortDir, currentPage);
   }, [searchQuery, selectedRegime, selectedOperator, onlyEvents, sortBy, sortDir, currentPage, updateUrlParams]);
 
-  // Client-side operator filtering
   const filteredSatellites = useMemo(() => {
     if (selectedOperator === 'ALL') return satellites;
     return satellites.filter((sat) => {
@@ -168,7 +165,6 @@ export const CatalogPage: React.FC = () => {
     });
   }, [satellites, selectedOperator]);
 
-  // Pagination calculation
   const totalItems = filteredSatellites.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
   const paginatedSatellites = useMemo(() => {
@@ -243,7 +239,6 @@ export const CatalogPage: React.FC = () => {
             </div>
           </header>
 
-          {/* Mobile Filter Toggle */}
           <div className="mobile-filter-bar">
             <button
               className="mobile-filter-toggle-btn mono"
@@ -254,9 +249,7 @@ export const CatalogPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Two-Column Concept Board Layout: Left Filter Rail + Right Table */}
           <div className="catalog-split-layout">
-            {/* Left Filter Rail */}
             <aside
               className={`catalog-filter-rail ${mobileFiltersOpen ? 'mobile-open' : ''}`}
               aria-label="Catalogue Filters"
@@ -272,7 +265,6 @@ export const CatalogPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Orbit Regime Filter Group */}
               <div className="filter-group">
                 <span className="filter-group-title mono">Orbit regime</span>
                 <div className="filter-options-list">
@@ -299,7 +291,6 @@ export const CatalogPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Operator Filter Group */}
               <div className="filter-group">
                 <span className="filter-group-title mono">Operator / Constellation</span>
                 <div className="filter-options-list">
@@ -327,7 +318,6 @@ export const CatalogPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Maneuvers Checkbox */}
               <div className="filter-group">
                 <span className="filter-group-title mono">Maneuver Activity</span>
                 <label className="filter-checkbox-label mono">
@@ -343,7 +333,6 @@ export const CatalogPage: React.FC = () => {
                 </label>
               </div>
 
-              {/* Reset Action */}
               <div className="filter-reset-action">
                 <button className="reset-filters-btn mono" onClick={handleResetFilters}>
                   <RotateCcw size={13} />
@@ -352,9 +341,7 @@ export const CatalogPage: React.FC = () => {
               </div>
             </aside>
 
-            {/* Right Data Table Panel */}
             <div className="catalog-content-panel">
-              {/* Search Bar & Sort Row */}
               <div className="catalog-toolbar-row">
                 <div className="search-bar-wrapper">
                   <Search size={16} className="search-icon" aria-hidden="true" />
@@ -403,7 +390,6 @@ export const CatalogPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Table / Results State */}
               {isLoading ? (
                 <div className="catalog-table-card">
                   <div className="loading-rows-wrapper">

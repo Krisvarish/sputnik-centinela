@@ -285,7 +285,6 @@ class CatalogService:
     @staticmethod
     def get_satellite_detail(db: Session, identifier: str) -> Optional[Dict[str, Any]]:
         """Retrieve full satellite record prioritizing database over static files."""
-        # 1. Query database first by norad_id or UUID
         query = db.query(CatalogSatellite)
         if identifier.isdigit():
             sat = query.filter(CatalogSatellite.norad_id == int(identifier)).first()
@@ -299,9 +298,7 @@ class CatalogService:
                 if "dv_ms" in e and e["dv_ms"] is not None:
                     e["dv_ms"] = abs(float(e["dv_ms"]))
 
-        # If satellite exists in DB, prioritize DB as system of record
         if sat:
-            # Build history from DB orbital records if present; fallback to static history
             db_records = sat.orbital_records
             if db_records:
                 history = [

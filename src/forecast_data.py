@@ -50,7 +50,7 @@ def day_num(dates):
     return ((pd.to_datetime(dates) - _EPOCH0).dt.days).values.astype(int)
 
 
-# ----------------------------------------------------------- robust fits ----
+# Robust fits
 def theil_sen_slope(t, x):
     n = len(t)
     if n not in _tri:
@@ -67,7 +67,7 @@ def robust_level(t, x, slope, t0):
     return float(np.median(x - slope * (t - t0)))
 
 
-# --------------------------------------------------------------- splits -----
+# Splits
 def assign_groups(cat, seed=0):
     """Family-aware, regime-stratified assignment of satellites to groups."""
     rng = np.random.default_rng(seed)
@@ -110,7 +110,7 @@ def role_for(group, origin, b):
     return None
 
 
-# -------------------------------------------------------------- per-sat -----
+# Per-satellite features
 def origin_record(t, vals, bstar, ecc, idx):
     """
     Baselines + ML features at origin index `idx`, using ONLY data up to and

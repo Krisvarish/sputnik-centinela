@@ -17,7 +17,7 @@ MU_KM3_S2 = op.MU  # 398600.8 km^3/s^2
 
 @dataclass
 class OMMRecord:
-    # 1. Object Identity
+    # Object identity
     object_name: str
     object_id: str
     norad_cat_id: int
@@ -28,7 +28,7 @@ class OMMRecord:
     launch_date: Optional[str] = None
     decay_date: Optional[str] = None
 
-    # 2. OMM / Source Metadata
+    # OMM & source metadata
     ccsds_omm_vers: str = "3.0"
     comment: Optional[str] = None
     originator: Optional[str] = None
@@ -44,7 +44,7 @@ class OMMRecord:
     source_format: str = "OMM_JSON"  # OMM_JSON, OMM_CSV, TLE
     ingested_at_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-    # 3. Mean Orbital Elements & Drag Parameters
+    # Mean orbital elements & drag
     mean_motion: float = 0.0  # revolutions per day
     eccentricity: float = 0.0  # dimensionless
     inclination: float = 0.0  # degrees
@@ -56,7 +56,7 @@ class OMMRecord:
     mean_motion_ddot: float = 0.0  # rev/day^3
     ephemeris_type: int = 0
 
-    # 4. Derived Quantities (WGS-72 Brouwer)
+    # Derived quantities (WGS-72 Brouwer)
     semimajor_axis_km: Optional[float] = None  # Brouwer SMA
     altitude_km: Optional[float] = None  # Mean altitude above WGS-72 geoid (a - R_E)
     period_min: Optional[float] = None  # Derived Keplerian period in minutes

@@ -111,7 +111,6 @@ def write_history_csv(records, path):
     return len(records)
 
 
-# ----------------------------------------------------------------- plan ------
 def plan(args):
     import json
     if os.path.exists(LATEST_CACHE) and not args.refresh:
@@ -170,7 +169,6 @@ def plan(args):
           f"13 s/request ~ {n * 13 / 3600:.1f} h.")
 
 
-# ---------------------------------------------------------------- fetch ------
 def fetch(args):
     os.makedirs(RAW_DIR, exist_ok=True)
     plan_df = pd.read_csv(args.plan)

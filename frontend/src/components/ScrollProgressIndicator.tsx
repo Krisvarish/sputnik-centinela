@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const CHAPTERS = [
   { id: 'hero-chapter', label: 'Earth Orbital Archive' },
+  { id: 'science-chapter', label: 'Science in Practice' },
   { id: 'public-chapter', label: 'Explore & Analyse' },
   { id: 'private-chapter', label: 'My Satellites' },
   { id: 'operations-chapter', label: 'Mission Operations' },

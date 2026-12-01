@@ -1,7 +1,4 @@
-/* ==========================================================================
-   CUSTOM SATELLITE COMMISSIONING BLUEPRINT (SECTION 04)
-   Warm Archival Blueprint Plate + Interactive Parametric Orbit Preview
-   ========================================================================== */
+/* Custom satellite commissioning blueprint (Section 04) */
 
 .sec04-blueprint-container {
   width: 100%;
@@ -29,11 +26,7 @@
   image-rendering: crisp-edges;
 }
 
-/* ==========================================================================
-   ACCESSIBLE OVERLAY RANGE INPUTS
-   Positioned precisely over Zone B parameter bars for full keyboard & screen reader
-   accessibility without adding bulky nested cards or visual clutter.
-   ========================================================================== */
+/* Accessible range sliders overlaid on Zone B parameter bars */
 
 .sec04-accessible-overlay {
   position: absolute;

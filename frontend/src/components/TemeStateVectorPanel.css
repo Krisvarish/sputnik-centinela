@@ -1,8 +1,4 @@
-/* =========================================================================
-   WGS-72 TEME STATE VECTOR PANEL
-   Archival high-density state-vector and ephemeris provenance readout
-   Replaces static satellite photograph beneath Key Information table
-   ========================================================================= */
+/* WGS-72 TEME state vector panel */
 
 .teme-state-panel {
   background-color: var(--color-warm-white, #faf8f3);

@@ -1,7 +1,4 @@
-/* =========================================================================
-   ORBITAL ORIENTATION VISUALIZER (WGS-72 TEME)
-   Archival interactive 3D Earth and orbital orientation stage
-   ========================================================================= */
+/* Orbital orientation visualizer (WGS-72 TEME) */
 
 .orbital-orientation-card {
   background-color: var(--color-warm-white, #faf8f3);

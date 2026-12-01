@@ -67,7 +67,7 @@ class ApiClient {
     return await response.json();
   }
 
-  // --- Public Catalog & Stats ------------------------------------------------
+  // Public catalog & stats
 
   async fetchStats(): Promise<CatalogStats> {
     try {
@@ -201,7 +201,7 @@ class ApiClient {
     });
   }
 
-  // --- Authenticated Workspace Endpoints -------------------------------------
+  // Authenticated workspace endpoints
 
   async getFleet(orgId?: string): Promise<FleetItem[]> {
     const query = orgId ? `?org_id=${encodeURIComponent(orgId)}` : '';

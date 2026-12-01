@@ -34,7 +34,6 @@ def readiness_check(db: Session = Depends(get_db)):
     """Readiness probe: validates database connectivity, storage, and models."""
     checks: Dict[str, Any] = {}
 
-    # 1. Database check
     db_ok = False
     try:
         db.execute(text("SELECT 1"))
@@ -43,7 +42,6 @@ def readiness_check(db: Session = Depends(get_db)):
     except Exception as ex:
         checks["database"] = f"error: {str(ex)}"
 
-    # 2. Storage check
     storage_ok = False
     try:
         settings.STORAGE_LOCAL_DIR.mkdir(parents=True, exist_ok=True)
@@ -55,7 +53,6 @@ def readiness_check(db: Session = Depends(get_db)):
     except Exception as ex:
         checks["storage"] = f"error: {str(ex)}"
 
-    # 3. Scientific Models check
     models_ok = False
     try:
         from centinela.forecasting.engine import get_forecaster

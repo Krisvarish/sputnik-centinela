@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Lock,
-  ChevronDown,
   CheckCircle2,
   Database,
   Layers,
@@ -20,6 +19,7 @@ import { ScrollProgressIndicator } from '../components/ScrollProgressIndicator';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { SatelliteHeroAnimation } from '../components/SatelliteHeroAnimation';
+import { AstrodynamicsVisualizer } from '../components/AstrodynamicsVisualizer';
 import { ArchitecturalDossierExplorer } from '../components/ArchitecturalDossierExplorer';
 import { CustomSatelliteCommissioningBlueprint } from '../components/CustomSatelliteCommissioningBlueprint';
 import { useAuth } from '../context/AuthContext';
@@ -36,6 +36,7 @@ const getAssetUrl = (assetPath: string) => `${import.meta.env.BASE_URL}${assetPa
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
   const [stats, setStats] = useState<CatalogStats | null>(null);
+  const [activeStep, setActiveStep] = useState<number>(1);
   const navigate = useNavigate();
   const pageContainerRef = useRef<HTMLDivElement>(null);
   const heroSatRef = useRef<HTMLDivElement>(null);
@@ -65,10 +66,7 @@ export const HomePage: React.FC = () => {
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // =====================================================================
-        // SECTION 01 — HERO CHOREOGRAPHY (Initial Load)
-        // =====================================================================
-        // Staggered entrance for hero typography, CTA actions, and metrics
+        // Hero choreography (initial load)
         gsap.from('.hero-stagger-item', {
           y: 20,
           opacity: 0,
@@ -99,9 +97,26 @@ export const HomePage: React.FC = () => {
           });
         }
 
-        // =====================================================================
-        // SECTION 02 — EXPLORE & ANALYSE (DOSSIER EXPLORER)
-        // =====================================================================
+        // Science in practice (methodology)
+        ScrollTrigger.create({
+          trigger: '#science-chapter',
+          start: 'top 85%',
+          once: true,
+          onEnter: () => {
+            gsap.fromTo(
+              '#science-chapter .science-reveal-group',
+              { y: 16, opacity: 0.5 },
+              { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
+            );
+            gsap.fromTo(
+              '#science-chapter .science-step-card',
+              { y: 16, opacity: 0.5 },
+              { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, delay: 0.08, ease: 'power2.out' }
+            );
+          },
+        });
+
+        // Explore & Analyse (Dossier Explorer)
         ScrollTrigger.create({
           trigger: '#public-chapter',
           start: 'top 85%',
@@ -132,9 +147,7 @@ export const HomePage: React.FC = () => {
           },
         });
 
-        // =====================================================================
-        // SECTION 04 — MY SATELLITES (COMMISSIONING BLUEPRINT)
-        // =====================================================================
+        // My Satellites (Commissioning Blueprint)
         ScrollTrigger.create({
           trigger: '#private-chapter',
           start: 'top 85%',
@@ -165,9 +178,7 @@ export const HomePage: React.FC = () => {
           },
         });
 
-        // =====================================================================
-        // SECTION 05 — OPERATIONS TEASER
-        // =====================================================================
+        // Operations teaser
         ScrollTrigger.create({
           trigger: '#operations-chapter',
           start: 'top 88%',
@@ -186,18 +197,6 @@ export const HomePage: React.FC = () => {
     },
     { scope: pageContainerRef }
   );
-
-  const scrollToExplore = () => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo('#public-chapter', { offset: -76 });
-    } else {
-      const el = document.getElementById('public-chapter');
-      if (el) {
-        const top = el.getBoundingClientRect().top + window.scrollY - 76;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      }
-    }
-  };
 
   return (
     <div ref={pageContainerRef} className="homepage-wrapper">
@@ -219,9 +218,7 @@ export const HomePage: React.FC = () => {
         }}
       />
 
-      {/* =========================================================================
-          CHAPTER 01 — EARTH ORBITAL ARCHIVE (Cinematic Navy Hero)
-          ========================================================================= */}
+      {/* Chapter 01: Hero */}
       <section id="hero-chapter" className="cinematic-hero-section" aria-label="Earth Orbital Archive">
         {/* Subtle grid and orbital coordinates */}
         <div className="hero-cosmic-backdrop" aria-hidden="true">
@@ -302,29 +299,130 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Scroll cue leading into Explore & Analyse */}
-        <div
-          className="hero-scroll-cue"
-          onClick={scrollToExplore}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              scrollToExplore();
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label="Scroll to Explore and Analyse chapter"
-        >
-          <span className="cue-label mono">EXPLORE &amp; ANALYSE</span>
-          <ChevronDown size={14} className="cue-icon" />
+      {/* Chapter 02: Science in Practice */}
+      <section id="science-chapter" className="science-chapter-section" aria-label="Science in Practice">
+        <div className="section-container">
+          <div className="chapter-kicker-row science-reveal-group">
+            <span className="chapter-kicker-tag mono">+ SCIENCE IN PRACTICE</span>
+            <span className="chapter-kicker-line" />
+            <span className="chapter-kicker-meta mono">WGS-72 // BROUWER-LYDDANE MEAN</span>
+          </div>
+
+          <div className="science-heading-block">
+            <h2 className="science-headline font-editorial science-reveal-group">
+              From observations to insight.
+            </h2>
+            <p className="science-lead-text science-reveal-group">
+              We combine multi-source orbital data, high-fidelity propagation, and statistical learning to detect maneuvers, estimate trajectories, and quantify uncertainty.
+            </p>
+            <div className="science-action-row science-reveal-group">
+              <Button
+                variant="outline"
+                size="md"
+                onClick={() => navigate('/science')}
+                icon={<ArrowRight size={16} />}
+              >
+                Methodology
+              </Button>
+            </div>
+          </div>
+
+          <div className="science-flow-grid">
+            <div className="science-steps-col" role="region" aria-label="Methodology stages">
+              <div
+                className={`science-step-card ${activeStep === 1 ? 'is-active' : ''}`}
+                onClick={() => setActiveStep(1)}
+                onMouseEnter={() => setActiveStep(1)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveStep(1);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={activeStep === 1}
+                aria-label="Stage 1: Observation. Continuous TLE, sensor data and public sources."
+              >
+                <div className="step-tag mono">
+                  <span className="step-num">1</span>
+                  <span className="step-title">OBSERVATION</span>
+                </div>
+                <h3 className="step-heading font-editorial">
+                  Continuous TLE, sensor data &amp; public sources
+                </h3>
+                <p className="step-prose">
+                  Ingestion of verified Two-Line Elements (TLE) and Space-Track General Perturbations (GP) ephemerides. Raw osculating state vectors are converted into Brouwer-Lyddane mean orbital elements while strictly preserving unmeasured observation spans as authentic gaps.
+                </p>
+              </div>
+
+              <div
+                className={`science-step-card ${activeStep === 2 ? 'is-active' : ''}`}
+                onClick={() => setActiveStep(2)}
+                onMouseEnter={() => setActiveStep(2)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveStep(2);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={activeStep === 2}
+                aria-label="Stage 2: Propagation. Physics-based analytical orbital models."
+              >
+                <div className="step-tag mono">
+                  <span className="step-num">2</span>
+                  <span className="step-title">PROPAGATION</span>
+                </div>
+                <h3 className="step-heading font-editorial">
+                  Physics-based analytical orbital models
+                </h3>
+                <p className="step-prose">
+                  Calculates Keplerian mean motion and models Earth oblateness (J2) secular nodal precession. This analytical baseline serves as the invariant ground truth against which unexpected station-keeping and orbit-raising maneuvers are detected.
+                </p>
+              </div>
+
+              <div
+                className={`science-step-card ${activeStep === 3 ? 'is-active' : ''}`}
+                onClick={() => setActiveStep(3)}
+                onMouseEnter={() => setActiveStep(3)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveStep(3);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={activeStep === 3}
+                aria-label="Stage 3: Analysis. Residual learning and maneuver detection."
+              >
+                <div className="step-tag mono">
+                  <span className="step-num">3</span>
+                  <span className="step-title">ANALYSIS</span>
+                </div>
+                <h3 className="step-heading font-editorial">
+                  Residual learning &amp; maneuver detection
+                </h3>
+                <p className="step-prose">
+                  Inductive split-conformal prediction intervals guarantee 90% finite-sample marginal coverage. Machine learning residual corrections are deployed strictly where they demonstrate verified empirical skill over physics baselines.
+                </p>
+              </div>
+            </div>
+
+            <div className="science-diagram-col">
+              <div className="earth-orbits-stage">
+                <AstrodynamicsVisualizer activeStep={activeStep as 1 | 2 | 3} />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          CHAPTER 02 — EXPLORE & ANALYSE (Deep Aerospace Navy Public Chapter)
-          ========================================================================= */}
+      {/* Chapter 03: Explore & Analyse */}
       <section id="public-chapter" className="public-chapter-section" aria-label="Explore & Analyse">
         <div className="section-container">
           {/* Chapter Rule */}
@@ -387,9 +485,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* =========================================================================
-          CHAPTER 04 — MY SATELLITES (Warm Archival Workspace Chapter)
-          ========================================================================= */}
+      {/* Chapter 04: My Satellites */}
       <section id="private-chapter" className="private-chapter-section" aria-label="My Satellites">
         <div className="section-container">
           {/* Chapter Rule */}
@@ -470,9 +566,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* =========================================================================
-          CHAPTER 05 — BUILT FOR REAL-WORLD OPERATIONS (Methodology Teaser)
-          ========================================================================= */}
+      {/* Chapter 05: Built for Real-World Operations */}
       <section id="operations-chapter" className="operations-teaser-section" aria-label="Built for Real-World Operations">
         <div className="section-container">
           <div className="chapter-kicker-row">
@@ -505,9 +599,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* =========================================================================
-          FOOTER
-          ========================================================================= */}
       <PublicFooter />
     </div>
   );

@@ -49,7 +49,6 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
     data_import.status = "processing"
     db.commit()
 
-    # 1. Download file content
     try:
         raw_bytes = storage_service.download_file_bytes(data_import.storage_key)
     except Exception as e:
@@ -59,7 +58,6 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
         db.commit()
         return {"success": False, "error": data_import.error_message}
 
-    # 2. Parse file content
     raw_records, detected_format, parse_errors = detect_and_parse_file(
         raw_bytes,
         declared_format=data_import.declared_format
@@ -82,7 +80,6 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
         db.commit()
         return {"success": False, "error": err_msg}
 
-    # 3. Clean and build daily physical series
     daily_df, summary = process_raw_records_to_daily_series(
         raw_records,
         norad_id=spacecraft.norad_id or spacecraft.custom_id,
@@ -90,7 +87,7 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
     )
     summary["errors"].extend(parse_errors)
 
-    # 4. Persist valid orbital records (avoid duplicate timestamps)
+    # Deduplicate against existing orbital record timestamps
     existing_timestamps = {
         r[0] for r in db.query(OrbitalRecord.record_timestamp)
         .filter(OrbitalRecord.spacecraft_id == spacecraft.id)
@@ -127,7 +124,6 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
         db.bulk_save_objects(records_to_add)
         db.commit()
 
-    # 5. Update Spacecraft latest kinematics
     if not daily_df.empty:
         last_row = daily_df.iloc[-1]
         spacecraft.last_a_km = float(last_row["a_km"])
@@ -136,7 +132,6 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
         spacecraft.last_ecc = float(last_row["ecc"])
         spacecraft.last_obs_date = str(last_row["date"])
 
-        # Determine regime
         if len(daily_df) >= 7:
             from centinela.orbital.physics import op
             tail = daily_df.tail(14)
@@ -144,10 +139,8 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
             spacecraft.regime = reg_info["regime"]
             summary["regime_detected"] = spacecraft.regime
 
-    # 6. Detect Events & Maneuvers
     events = detect_orbital_changes(daily_df, regime=spacecraft.regime)
     for ev in events:
-        # Avoid duplicate events on same date
         existing_ev = (
             db.query(AnomalyEvent)
             .filter(
@@ -174,7 +167,6 @@ def handle_import_validation(db: Session, payload: Dict[str, Any]) -> Dict[str, 
             db.add(anomaly)
     db.commit()
 
-    # 7. Generate Forecast Runs
     forecast_result = generate_forecast(daily_df, regime=spacecraft.regime)
     if forecast_result.get("supported"):
         forecast_run = ForecastRun(

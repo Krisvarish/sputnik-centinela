@@ -1,8 +1,4 @@
-/* =========================================================================
-   SPUTNIK CENTINELA — MINIMAL SCROLL PROGRESS INDICATOR
-   Thin 2px Sputnik signal cyan bar immediately below sticky header
-   With interactive chapter navigation segments
-   ========================================================================= */
+/* Thin 2px scroll progress indicator below the sticky header */
 
 .scroll-progress-indicator {
   position: fixed;
