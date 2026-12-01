@@ -9,24 +9,25 @@
   --color-mineral-blue: #6E8793;
   --color-mineral-blue-light: #8FA4AE;
   --color-signal-cyan: #39BDD5;
-  --color-signal-cyan-dim: #258D9F;
+  --color-signal-cyan-dim: #256A78;
   --color-aerospace-navy: #0B1422;
   --color-aerospace-navy-surface: #111B2B;
   --color-aerospace-navy-border: #1E2D44;
   --color-oxide-copper: #B16F4A;
 
   /* Editorial & Archival Engineering Accents */
-  --color-burnished-bronze: #B56338;
-  --color-technical-copper: #C27D38;
+  --color-burnished-bronze: #A66335;
+  --color-technical-copper: #B57338;
   --color-oxidized-patina: #2E6B65;
+  --color-mineral-slate: #475F70;
 
-  /* Semantic Alerts & Regimes */
-  --color-regime-leo: #39BDD5;
-  --color-regime-meo: #D9822B;
-  --color-regime-geo: #9B51E0;
-  --color-status-ok: #2D8A4E;
-  --color-status-warning: #C27D00;
-  --color-status-danger: #D13438;
+  /* Semantic Alerts & Regimes (Warm Archival Palette) */
+  --color-regime-leo: #2E6B65;
+  --color-regime-meo: #A66335;
+  --color-regime-geo: #475F70;
+  --color-status-ok: #2E6B65;
+  --color-status-warning: #A66038;
+  --color-status-danger: #9B3B35;
 
   /* Typography — Editorial Serif, Sans Body, Monospace Data */
   --font-serif: 'Newsreader', 'Lora', Georgia, serif;
@@ -46,14 +47,14 @@
   --color-sidebar-text: #E5DED0;
   --color-sidebar-text-muted: #7E8D9E;
 
-  /* Borders & Radii - Aerospace restrained */
-  --border-subtle: 1px solid rgba(41, 43, 39, 0.12);
-  --border-strong: 1px solid rgba(41, 43, 39, 0.24);
+  /* Borders & Radii - Smooth archival geometry */
+  --border-subtle: 1px solid rgba(41, 43, 39, 0.08);
+  --border-strong: 1px solid rgba(41, 43, 39, 0.16);
   --border-navy: 1px solid rgba(255, 255, 255, 0.12);
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
   --radius-full: 9999px;
 
   /* Motion & Easing Curves */

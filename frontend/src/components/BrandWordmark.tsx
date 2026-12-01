@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { scrollPageToTop } from '../utils/scroll';
 import './BrandWordmark.css';
 
 interface BrandWordmarkProps {
@@ -16,7 +17,16 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isGlitching, setIsGlitching] = useState(false);
   const glitchTimeoutRef = useRef<number | null>(null);
+  const { pathname } = useLocation();
   const variantClass = variant ? `wordmark-${variant}` : '';
+
+  const isHomeRoute = ['/', '/overview', '/observatory', '/discovery'].includes(pathname);
+
+  const handleClick = () => {
+    if (isHomeRoute) {
+      scrollPageToTop('smooth');
+    }
+  };
 
   const triggerDatamosh = () => {
     setIsGlitching(true);
@@ -60,6 +70,7 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
       to="/"
       className={`brand-wordmark-link ${variantClass} ${className}`}
       aria-label="Sputnik Centinela — Orbital Intelligence Platform Home"
+      onClick={handleClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onFocus={handleFocus}

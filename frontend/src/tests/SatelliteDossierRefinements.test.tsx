@@ -3,10 +3,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TemeStateVectorPanel } from '../components/TemeStateVectorPanel';
 import { ConformalForecastChart } from '../components/ConformalForecastChart';
+import { OrbitalHistoryChart } from '../components/OrbitalHistoryChart';
 
-import { ContextInspector } from '../components/ContextInspector';
 import { normalizeSatellite } from '../types/normalizedSatellite';
-import { MemoryRouter } from 'react-router-dom';
 
 describe('Satellite Dossier Refinements', () => {
   describe('TemeStateVectorPanel', () => {
@@ -184,7 +183,7 @@ describe('Satellite Dossier Refinements', () => {
     });
   });
 
-  describe('Normalized Satellite View-Model & ContextInspector', () => {
+  describe('Normalized Satellite View-Model', () => {
     it('normalizes near-equatorial GEO satellite ABS 2 without 53.2° fallback', () => {
       const rawAbs2 = {
         norad_id: '39508',
@@ -208,25 +207,9 @@ describe('Satellite Dossier Refinements', () => {
       expect(vm.periodStr).toBe('1436.2 min');
       expect(vm.freshnessStatus).toBe('STALE');
       expect(vm.epochAgeDays).toBe(34);
-
-      render(
-        <MemoryRouter>
-          <ContextInspector
-            isOpen={true}
-            onClose={() => {}}
-            satellite={vm}
-          />
-        </MemoryRouter>
-      );
-
-      // Verify inclination displays 0.04° and NEVER 53.2°
-      expect(screen.getByText('0.04°')).toBeInTheDocument();
-      expect(screen.queryByText('53.2°')).not.toBeInTheDocument();
-      expect(screen.queryByText('< 1d')).not.toBeInTheDocument();
-      expect(screen.getByText(/34d \(STALE\)/i)).toBeInTheDocument();
     });
 
-    it('displays Not available when inclination is missing, never substituting another satellite', () => {
+    it('preserves null inclination when missing, never substituting another satellite', () => {
       const missingIncSat = {
         norad_id: '99999',
         name: 'CLASSIFIED SPECIMEN',
@@ -240,19 +223,36 @@ describe('Satellite Dossier Refinements', () => {
 
       const vm = normalizeSatellite(missingIncSat);
       expect(vm.incDeg).toBeNull();
+      expect(vm.aKm).toBe(6800.0);
+    });
+  });
 
-      render(
-        <MemoryRouter>
-          <ContextInspector
-            isOpen={true}
-            onClose={() => {}}
-            satellite={vm}
-          />
-        </MemoryRouter>
-      );
+  describe('OrbitalHistoryChart', () => {
+    it('renders summary telemetry ribbon and anchors hover tooltip directly over hovered dot', () => {
+      const sampleHistory = [
+        { date: '2026-09-20', a_km: 6798.135, inc_deg: 51.64 },
+        { date: '2026-09-21', a_km: 6799.635, inc_deg: 51.641 },
+        { date: '2026-09-22', a_km: 6801.135, inc_deg: 51.642 },
+      ];
 
-      expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
-      expect(screen.queryByText('53.2°')).not.toBeInTheDocument();
+      const { container } = render(<OrbitalHistoryChart history={sampleHistory} metric="alt_km" />);
+
+      expect(screen.getByText('MINIMUM')).toBeInTheDocument();
+      expect(screen.getByText('MEAN VALUE')).toBeInTheDocument();
+      expect(screen.getByText('MAXIMUM')).toBeInTheDocument();
+      expect(screen.getByText('NET CHANGE')).toBeInTheDocument();
+
+      const hitCircles = container.querySelectorAll('.chart-point-hit');
+      expect(hitCircles.length).toBe(3);
+
+      fireEvent.mouseEnter(hitCircles[1]);
+      const tooltip = screen.getByRole('tooltip');
+      expect(tooltip).toBeInTheDocument();
+      expect(tooltip).toHaveTextContent('2026-09-21');
+      expect(tooltip).toHaveTextContent('421.50 km');
+      // Tooltip must be dynamically anchored over the hovered point rather than fixed top-right corner
+      expect(tooltip.style.left).toMatch(/%$/);
+      expect(tooltip.style.top).toMatch(/px$/);
     });
   });
 });

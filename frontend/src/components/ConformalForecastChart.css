@@ -1,9 +1,9 @@
 .conformal-forecast-card {
   background-color: var(--color-warm-white, #faf8f3);
   border: 1px solid rgba(41, 43, 39, 0.12);
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--radius-lg, 12px);
   padding: 1.75rem;
-  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.03);
   margin-bottom: 1.5rem;
 }
 
@@ -39,10 +39,10 @@
 }
 
 .forecast-subtext {
-  font-size: 0.76rem;
+  font-size: 0.84rem;
   color: var(--color-secondary-ink, #6e6a61);
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .chart-metric-selector {
@@ -63,7 +63,7 @@
 .metric-toggle-btn {
   background: transparent;
   border: none;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--color-secondary-ink, #6e6a61);
   padding: 0.35rem 0.85rem;
@@ -80,10 +80,10 @@
 }
 
 .metric-toggle-explainer {
-  font-size: 0.6875rem;
+  font-size: 0.78rem;
   color: var(--color-mineral-blue, #64748b);
   text-align: right;
-  max-width: 320px;
+  max-width: 340px;
 }
 
 /* Stale Data Alert Banner */
@@ -97,7 +97,7 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 0.75rem;
+  font-size: 0.84rem;
   color: #8c3b16;
 }
 
@@ -111,17 +111,18 @@
 .horizon-panel {
   background-color: var(--color-sandstone, #f3efe6);
   border: 1px solid rgba(41, 43, 39, 0.12);
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--radius-md, 8px);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
-  transition: border-color var(--transition-fast, 150ms ease);
+  transition: border-color var(--transition-fast, 150ms ease), box-shadow var(--transition-fast, 150ms ease);
 }
 
 .horizon-panel:hover {
   border-color: rgba(41, 43, 39, 0.25);
+  box-shadow: 0 4px 14px rgba(24, 24, 20, 0.04);
 }
 
 .horizon-badge-row {
@@ -133,16 +134,16 @@
 }
 
 .horizon-tag {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--color-primary-ink, #181e24);
 }
 
 .horizon-ml-badge {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.15rem 0.4rem;
+  padding: 0.16rem 0.45rem;
   background-color: var(--color-aerospace-navy, #0b1422);
   color: var(--color-signal-cyan, #1595ad);
   border-radius: var(--radius-xs, 2px);
@@ -185,7 +186,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--color-secondary-ink, #6e6a61);
 }
 
@@ -229,13 +230,13 @@
 .conformal-bounds-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--color-secondary-ink, #6e6a61);
   font-variant-numeric: tabular-nums;
 }
 
 .conformal-interval-unavailable {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: #7b838c;
   padding: 0.4rem 0;
   font-style: italic;
@@ -250,12 +251,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
 }
 
 .derived-title {
   color: var(--color-mineral-blue, #64748b);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.05em;
   font-weight: 600;
 }
@@ -269,7 +270,7 @@
 }
 
 .derived-bounds {
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   color: var(--color-secondary-ink, #6e6a61);
   font-variant-numeric: tabular-nums;
 }
@@ -279,13 +280,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   padding-top: 0.5rem;
   border-top: 1px solid rgba(41, 43, 39, 0.1);
 }
 
 .horizon-correction-meta {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   color: var(--color-signal-cyan, #1595ad);
   font-weight: 600;
   margin-top: -0.25rem;
@@ -301,7 +302,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: var(--color-secondary-ink, #6e6a61);
 }
 

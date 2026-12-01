@@ -29,23 +29,23 @@
 }
 
 .auth-kicker {
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
   color: var(--color-mineral-blue);
   font-weight: 600;
 }
 
 .auth-title {
-  font-size: 2rem;
+  font-size: 1.95rem;
   font-weight: 600;
   color: var(--color-primary-ink);
   margin: 0.35rem 0 0.5rem;
 }
 
 .auth-subtitle {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--color-secondary-ink);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .auth-error-banner {
@@ -89,9 +89,9 @@
 }
 
 .auth-label {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   color: var(--color-secondary-ink);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
 .auth-input-wrapper {

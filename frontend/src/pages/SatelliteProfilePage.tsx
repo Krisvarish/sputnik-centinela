@@ -8,8 +8,6 @@ import {
   Calendar,
   Layers,
   ShieldAlert,
-  PanelRightOpen,
-  PanelRightClose,
   Compass,
   FileText,
   Clock,
@@ -19,7 +17,6 @@ import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
 import { OrbitalHistoryChart } from '../components/OrbitalHistoryChart';
 import { ConformalForecastChart } from '../components/ConformalForecastChart';
-import { ContextInspector } from '../components/ContextInspector';
 import { OrbitalOrientationVisualizer } from '../components/OrbitalOrientationVisualizer';
 import { TemeStateVectorPanel } from '../components/TemeStateVectorPanel';
 import { Badge } from '../components/ui/Badge';
@@ -69,8 +66,7 @@ export const SatelliteProfilePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<DossierTab>('overview');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [inspectorOpen, setInspectorOpen] = useState<boolean>(false);
-  const [selectedEvent, setSelectedEvent] = useState<AnomalyEvent | null>(null);
+  const [expandedEventIdx, setExpandedEventIdx] = useState<number | null>(null);
   const [orbitalPhase, setOrbitalPhase] = useState<number>(0);
   const [sgp4LiveState, setSgp4LiveState] = useState<any | null>(null);
 
@@ -80,7 +76,7 @@ export const SatelliteProfilePage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     setSatellite(null);
-    setSelectedEvent(null);
+    setExpandedEventIdx(null);
     setSgp4LiveState(null);
 
     api
@@ -162,24 +158,23 @@ export const SatelliteProfilePage: React.FC = () => {
     <div className="profile-page-wrapper">
       <PublicHeader theme="paper" />
 
-      <main className="profile-main" role="main">
+      <main key={id} className="profile-main page-route-enter" role="main">
         <div className="profile-layout-container">
           <div className="profile-central-area">
-            {/* Back link */}
-            <div className="profile-back-bar">
-              <Link to="/catalog" className="back-nav-link mono">
-                <ArrowLeft size={15} /> Back to catalogue
+            {/* Back Breadcrumb */}
+            <div className="profile-back-bar mono">
+              <Link to="/catalog" className="back-nav-link">
+                <ArrowLeft size={14} /> Satellite Catalogue
               </Link>
+              <span className="crumb-sep">/</span>
+              <span>NORAD {vm.noradId}</span>
             </div>
 
-            {/* Spacecraft Dossier Header (Matching Concept Board) */}
+            {/* Spacecraft Dossier Header */}
             <header className="profile-dossier-masthead">
-              <div className="dossier-id-row">
-                <span className="dossier-norad-badge mono">NORAD {vm.noradId}</span>
-              </div>
-
               <div className="dossier-title-and-actions">
                 <div className="dossier-name-block">
+                  <span className="dossier-norad-badge mono">SPACECRAFT DOSSIER · NORAD {vm.noradId}</span>
                   <h1 className="dossier-sat-name font-editorial">{vm.name}</h1>
                   <div className="dossier-pill-tags">
                     <Badge variant={regimeVariant}>
@@ -203,66 +198,90 @@ export const SatelliteProfilePage: React.FC = () => {
                   >
                     {watchlisted ? 'In Watchlist' : '+ Track / Add to Watchlist'}
                   </Button>
+                </div>
+              </div>
 
-                  <Button
-                    variant="outline"
-                    size="md"
-                    onClick={() => setInspectorOpen(!inspectorOpen)}
-                    icon={inspectorOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
-                  >
-                    {inspectorOpen ? 'Hide Inspector' : 'Inspector'}
-                  </Button>
+              {/* 4-Cell Archival Telemetry Ledger */}
+              <div className="dossier-ledger-strip mono" aria-label="Spacecraft Summary Telemetry">
+                <div className="dl-cell">
+                  <span className="dl-label">MEAN ALTITUDE</span>
+                  <span className="dl-value text-cyan">{vm.altKm.toFixed(1)} km</span>
+                  <span className="dl-sub">{vm.regime} orbital regime</span>
+                </div>
+                <div className="dl-cell">
+                  <span className="dl-label">INCLINATION</span>
+                  <span className="dl-value">
+                    {vm.incDeg !== null ? `${vm.incDeg.toFixed(2)}°` : 'Unlisted'}
+                  </span>
+                  <span className="dl-sub">{vm.type}</span>
+                </div>
+                <div className="dl-cell">
+                  <span className="dl-label">ORBITAL PERIOD</span>
+                  <span className="dl-value">{vm.periodStr}</span>
+                  <span className="dl-sub">a = {vm.aKm.toFixed(1)} km</span>
+                </div>
+                <div className="dl-cell">
+                  <span className="dl-label">LATEST EPOCH</span>
+                  <span className="dl-value">{vm.elementEpoch || 'Unlisted'}</span>
+                  <span className="dl-sub">{vm.events?.length || 0} detected maneuvers</span>
                 </div>
               </div>
             </header>
 
-            {/* Dossier Tabs (Overview, Orbital History, Forecast, Maneuvers, Data Sources) */}
-            <nav className="dossier-nav-tabs" role="tablist" aria-label="Spacecraft dossier sections">
-              <button
-                role="tab"
-                aria-selected={activeTab === 'overview'}
-                className={`dossier-tab-btn mono ${activeTab === 'overview' ? 'active' : ''}`}
-                onClick={() => setActiveTab('overview')}
-              >
-                Overview
-              </button>
-              <button
-                role="tab"
-                aria-selected={activeTab === 'history'}
-                className={`dossier-tab-btn mono ${activeTab === 'history' ? 'active' : ''}`}
-                onClick={() => setActiveTab('history')}
-              >
-                Orbital History
-              </button>
-              <button
-                role="tab"
-                aria-selected={activeTab === 'forecast'}
-                className={`dossier-tab-btn mono ${activeTab === 'forecast' ? 'active' : ''}`}
-                onClick={() => setActiveTab('forecast')}
-              >
-                Forecast
-              </button>
-              <button
-                role="tab"
-                aria-selected={activeTab === 'maneuvers'}
-                className={`dossier-tab-btn mono ${activeTab === 'maneuvers' ? 'active' : ''}`}
-                onClick={() => setActiveTab('maneuvers')}
-              >
-                Maneuvers ({vm.events?.length || 0})
-              </button>
-              <button
-                role="tab"
-                aria-selected={activeTab === 'sources'}
-                className={`dossier-tab-btn mono ${activeTab === 'sources' ? 'active' : ''}`}
-                onClick={() => setActiveTab('sources')}
-              >
-                Data Sources
-              </button>
-            </nav>
+            {/* Dossier Navigation Tabs (Pill Capsule Matching Fleet Console) */}
+            <div className="dossier-tabs-wrap">
+              <nav className="dossier-nav-tabs" role="tablist" aria-label="Spacecraft dossier sections">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'overview'}
+                  className={`dossier-tab-btn mono ${activeTab === 'overview' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('overview')}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'history'}
+                  className={`dossier-tab-btn mono ${activeTab === 'history' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('history')}
+                >
+                  Orbital History
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'forecast'}
+                  className={`dossier-tab-btn mono ${activeTab === 'forecast' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('forecast')}
+                >
+                  Forecast
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'maneuvers'}
+                  className={`dossier-tab-btn mono ${activeTab === 'maneuvers' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('maneuvers')}
+                >
+                  Maneuvers ({vm.events?.length || 0})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'sources'}
+                  className={`dossier-tab-btn mono ${activeTab === 'sources' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('sources')}
+                >
+                  Data Sources
+                </button>
+              </nav>
+            </div>
 
             {/* Tab 1: OVERVIEW COMPOSITION (Data-Driven Architecture) */}
             {activeTab === 'overview' && (
-              <div className="dossier-tab-pane overview-pane">
+              <div key="overview" className="dossier-tab-pane overview-pane section-panel-enter">
                 <div className="overview-two-col-grid">
                   {/* Left Column: Key Information Table + WGS-72 TEME State Vector Panel */}
                   <div className="overview-info-col">
@@ -348,7 +367,7 @@ export const SatelliteProfilePage: React.FC = () => {
 
             {/* Tab 2: ORBITAL HISTORY */}
             {activeTab === 'history' && (
-              <div className="dossier-tab-pane">
+              <div key="history" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Observed Ephemeris History">
                   <div className="section-title-row">
                     <h2 className="section-title font-editorial">Observed Ephemeris History</h2>
@@ -361,7 +380,7 @@ export const SatelliteProfilePage: React.FC = () => {
 
             {/* Tab 3: CONFORMAL FORECAST */}
             {activeTab === 'forecast' && (
-              <div className="dossier-tab-pane">
+              <div key="forecast" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Trajectory Forecasts">
                   <div className="section-title-row">
                     <h2 className="section-title font-editorial">Multi-Horizon Conformal Forecasts</h2>
@@ -382,7 +401,7 @@ export const SatelliteProfilePage: React.FC = () => {
 
             {/* Tab 4: MANEUVERS */}
             {activeTab === 'maneuvers' && (
-              <div className="dossier-tab-pane">
+              <div key="maneuvers" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Detected Maneuver Events">
                   <div className="section-title-row">
                     <h2 className="section-title font-editorial">Detected Maneuver Events</h2>
@@ -410,35 +429,75 @@ export const SatelliteProfilePage: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {vm.events.map((ev, i) => (
-                            <tr key={i} className="event-row mono">
-                              <td className="event-kind">
-                                <Flame size={14} className="text-cyan" /> {ev.kind.toUpperCase()}
-                              </td>
-                              <td>{ev.date}</td>
-                              <td className={ev.delta_a_km >= 0 ? 'text-ok' : 'text-danger'}>
-                                {ev.delta_a_km > 0 ? '+' : ''}{ev.delta_a_km.toFixed(2)} km
-                              </td>
-                              <td>{ev.dv_ms.toFixed(2)} m/s</td>
-                              <td>z = {ev.z.toFixed(1)}</td>
-                              <td>
-                                <Badge variant={ev.confirmed ? 'ok' : 'warning'}>
-                                  {ev.confirmed ? 'CONFIRMED' : 'UNCONFIRMED'}
-                                </Badge>
-                              </td>
-                              <td>
-                                <button
-                                  className="inspect-event-btn"
-                                  onClick={() => {
-                                    setSelectedEvent(ev);
-                                    setInspectorOpen(true);
-                                  }}
-                                >
-                                  Details
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
+                          {vm.events.map((ev, i) => {
+                            const isExpanded = expandedEventIdx === i;
+                            return (
+                              <React.Fragment key={i}>
+                                <tr className={`event-row mono ${isExpanded ? 'event-row-expanded' : ''}`}>
+                                  <td className="event-kind">
+                                    <Flame size={14} className="text-cyan" /> {ev.kind.toUpperCase()}
+                                  </td>
+                                  <td>{ev.date}</td>
+                                  <td className={ev.delta_a_km >= 0 ? 'text-ok' : 'text-danger'}>
+                                    {ev.delta_a_km > 0 ? '+' : ''}{ev.delta_a_km.toFixed(2)} km
+                                  </td>
+                                  <td>{ev.dv_ms.toFixed(2)} m/s</td>
+                                  <td>z = {ev.z.toFixed(1)}</td>
+                                  <td>
+                                    <Badge variant={ev.confirmed ? 'ok' : 'warning'}>
+                                      {ev.confirmed ? 'CONFIRMED' : 'UNCONFIRMED'}
+                                    </Badge>
+                                  </td>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      className={`inspect-event-btn ${isExpanded ? 'active' : ''}`}
+                                      aria-expanded={isExpanded}
+                                      onClick={() => setExpandedEventIdx(isExpanded ? null : i)}
+                                    >
+                                      {isExpanded ? 'Hide' : 'Details'}
+                                    </button>
+                                  </td>
+                                </tr>
+                                {isExpanded && (
+                                  <tr className="event-detail-expansion-row mono">
+                                    <td colSpan={7}>
+                                      <div className="event-inline-detail-grid">
+                                        <div className="eid-item">
+                                          <span className="eid-k">DETECTION WINDOW</span>
+                                          <span className="eid-v">
+                                            {ev.prev_obs_date ? `${ev.prev_obs_date} → ${ev.date}` : ev.date}
+                                          </span>
+                                        </div>
+                                        <div className="eid-item">
+                                          <span className="eid-k">INCLINATION SHIFT (Δi)</span>
+                                          <span className="eid-v">
+                                            {ev.delta_inc_deg !== undefined && ev.delta_inc_deg !== 0
+                                              ? `${ev.delta_inc_deg > 0 ? '+' : ''}${ev.delta_inc_deg.toFixed(4)}°`
+                                              : '0.0000°'}
+                                          </span>
+                                        </div>
+                                        <div className="eid-item">
+                                          <span className="eid-k">ESTIMATED Δv</span>
+                                          <span className="eid-v">{Math.abs(ev.dv_ms).toFixed(2)} m/s</span>
+                                        </div>
+                                        <div className="eid-item">
+                                          <span className="eid-k">SIGNIFICANCE</span>
+                                          <span className="eid-v">z = {ev.z.toFixed(2)}</span>
+                                        </div>
+                                        {ev.note && (
+                                          <div className="eid-item eid-item-wide">
+                                            <span className="eid-k">ANALYST NOTE</span>
+                                            <span className="eid-v">{ev.note}</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
@@ -449,7 +508,7 @@ export const SatelliteProfilePage: React.FC = () => {
 
             {/* Tab 5: DATA SOURCES */}
             {activeTab === 'sources' && (
-              <div className="dossier-tab-pane">
+              <div key="sources" className="dossier-tab-pane section-panel-enter">
                 <section className="profile-section" aria-label="Data Provenance & Scientific Methodology">
                   <h2 className="section-title font-editorial">Data Provenance &amp; Coordinate Conventions</h2>
                   <div className="provenance-grid mono">
@@ -482,14 +541,6 @@ export const SatelliteProfilePage: React.FC = () => {
               </div>
             )}
           </div>
-
-          {/* Right Context Inspector */}
-          <ContextInspector
-            isOpen={inspectorOpen}
-            onClose={() => setInspectorOpen(false)}
-            satellite={vm}
-            selectedEvent={selectedEvent}
-          />
         </div>
       </main>
 

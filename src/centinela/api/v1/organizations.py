@@ -3,6 +3,7 @@ Organization & Membership API routes under /api/v1/organizations.
 """
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 import re
 
@@ -125,12 +126,18 @@ def add_organization_member(
     if req.user_id:
         target_user = db.query(UserProfile).filter(UserProfile.id == req.user_id).first()
     elif req.email:
-        target_user = db.query(UserProfile).filter(UserProfile.email == req.email.strip()).first()
+        email_norm = req.email.strip().lower()
+        target_user = (
+            db.query(UserProfile)
+            .filter(func.lower(UserProfile.email) == email_norm)
+            .first()
+        )
         if not target_user:
-            # Provision profile for invited user
+            # Provision an unclaimed invite placeholder reconciled when the user signs in via Supabase
             target_user = UserProfile(
-                email=req.email.strip(),
-                display_name=req.email.split("@")[0],
+                email=email_norm,
+                display_name=email_norm.split("@")[0],
+                preferences={"invited_placeholder": True},
             )
             db.add(target_user)
             db.commit()

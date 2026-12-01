@@ -78,7 +78,7 @@
 }
 
 .node-indicator {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   padding: 0.2rem 0.4rem;
@@ -108,7 +108,7 @@
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-xs);
   white-space: nowrap;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   z-index: 100;

@@ -2,9 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: '/static/',
+  base: command === 'build' ? '/static/' : '/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -29,7 +29,25 @@ export default defineConfig({
   },
   build: {
     outDir: '../deploy/static',
-    emptyOutDir: false,
+    emptyOutDir: true,
     sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router')) {
+            return 'react-vendor';
+          }
+          if (id.includes('node_modules/@supabase')) {
+            return 'supabase-vendor';
+          }
+          if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis') || id.includes('node_modules/@gsap')) {
+            return 'motion-vendor';
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'icons-vendor';
+          }
+        },
+      },
+    },
   },
-});
+}));

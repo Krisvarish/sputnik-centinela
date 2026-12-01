@@ -33,7 +33,7 @@ const StarlinkCadSvg: React.FC = () => (
     <circle cx="268" cy="53" r="1.5" fill="#7dd3fc" className="cad-plume-particle p-1" />
     <circle cx="278" cy="48" r="1.2" fill="#7dd3fc" className="cad-plume-particle p-2" />
     <circle cx="282" cy="58" r="1.4" fill="#7dd3fc" className="cad-plume-particle p-3" />
-    <text x="260" y="35" fill="#2cb5d4" fontSize="7.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">KR-ION PLUME</text>
+    <text x="260" y="35" fill="#2cb5d4" fontSize="9.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">KR-ION PLUME</text>
 
     {/* Side Elevation */}
     <line x1="78" y1="108" x2="210" y2="108" stroke="#2cb5d4" strokeWidth="2" />
@@ -44,9 +44,9 @@ const StarlinkCadSvg: React.FC = () => (
     <line x1="78" y1="22" x2="254" y2="22" stroke="#647890" strokeWidth="0.8" />
     <line x1="78" y1="18" x2="78" y2="26" stroke="#647890" strokeWidth="0.8" />
     <line x1="254" y1="18" x2="254" y2="26" stroke="#647890" strokeWidth="0.8" />
-    <text x="132" y="19" fill="#94a3b8" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">ARRAY SPAN: 8.10m</text>
-    <text x="14" y="111" fill="#647890" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">SIDE ELEV</text>
-    <text x="14" y="42" fill="#647890" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">PLAN VIEW</text>
+    <text x="122" y="18" fill="#94a3b8" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">ARRAY SPAN: 8.10m</text>
+    <text x="10" y="111" fill="#647890" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">SIDE ELEV</text>
+    <text x="10" y="42" fill="#647890" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">PLAN VIEW</text>
   </g>
 );
 
@@ -74,9 +74,9 @@ const IssCadSvg: React.FC = () => (
     <circle cx="165" cy="42" r="2.5" fill="#38bdf8" className="iss-docking-beacon" />
     {/* Animated Progress Aft Reboost Thruster Plume */}
     <polygon points="165,118 152,146 178,146" fill="rgba(234, 179, 8, 0.35)" stroke="#eab308" strokeWidth="1.2" strokeDasharray="2 2" className="iss-reboost-plume" />
-    <text x="182" y="138" fill="#eab308" fontSize="7.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">PROGRESS REBOOST ΔV</text>
+    <text x="182" y="138" fill="#eab308" fontSize="9.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">PROGRESS REBOOST ΔV</text>
     <line x1="72" y1="18" x2="268" y2="18" stroke="#647890" strokeWidth="0.8" />
-    <text x="128" y="15" fill="#94a3b8" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">TRUSS SPAN: 109.0m</text>
+    <text x="120" y="14" fill="#94a3b8" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">TRUSS SPAN: 109.0m</text>
   </g>
 );
 
@@ -100,10 +100,10 @@ const CosmosCadSvg: React.FC = () => (
     {/* Animated Forward Optical Boresight Cone */}
     <polygon points="156,42 136,12 194,12 174,42" fill="rgba(44, 181, 212, 0.22)" stroke="rgba(44, 181, 212, 0.75)" strokeWidth="1.1" strokeDasharray="2 2" className="cosmos-optical-cone" />
     <line x1="165" y1="42" x2="165" y2="12" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="3 2" className="cosmos-laser-axis" />
-    <text x="198" y="24" fill="#2cb5d4" fontSize="7.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">OPTICAL BORESIGHT</text>
+    <text x="198" y="24" fill="#2cb5d4" fontSize="9.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">OPTICAL BORESIGHT</text>
     {/* Co-Orbital Phasing Target Reticle */}
     <circle cx="165" cy="72" r="28" fill="none" stroke="rgba(234, 179, 8, 0.45)" strokeWidth="0.8" strokeDasharray="3 3" className="cosmos-reticle-spin" />
-    <text x="95" y="132" fill="#eab308" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">CO-ORBITAL PHASING PLANE: 97.3° SSO</text>
+    <text x="72" y="134" fill="#eab308" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">CO-ORBITAL PHASING PLANE: 97.3° SSO</text>
   </g>
 );
 
@@ -132,22 +132,22 @@ const DatamoshCadSvg: React.FC = () => (
     <line x1="40" y1="120" x2="380" y2="120" stroke="#2cb5d4" strokeWidth="1" className="datamosh-scanline s-3" />
 
     {/* Central Editorial Warning Callout Box */}
-    <rect x="115" y="48" width="230" height="58" fill="#0c121d" stroke="#b4532a" strokeWidth="1.4" rx="2" className="datamosh-warning-box" />
-    <text x="127" y="65" fill="#f59e0b" fontSize="8" fontWeight="700" fontFamily="'JetBrains Mono', ui-monospace, monospace" className="datamosh-text-blink">
+    <rect x="92" y="44" width="280" height="64" fill="#0c121d" stroke="#b4532a" strokeWidth="1.4" rx="2" className="datamosh-warning-box" />
+    <text x="104" y="64" fill="#f59e0b" fontSize="9.5" fontWeight="700" fontFamily="'JetBrains Mono', ui-monospace, monospace" className="datamosh-text-blink">
       [!] SIGNAL DEGRADED // INSUFFICIENT DATA
     </text>
-    <text x="127" y="79" fill="#e2f1ff" fontSize="7" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+    <text x="104" y="80" fill="#e2f1ff" fontSize="8.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
       EPHEMERIS VOID: SGP4 SYNTHESIS INHIBITED
     </text>
-    <text x="127" y="92" fill="#94a3b8" fontSize="6.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+    <text x="104" y="95" fill="#94a3b8" fontSize="8" fontFamily="'JetBrains Mono', ui-monospace, monospace">
       NORAD 38774 · CCSDS OMM BROUWER RECORD INCOMPLETE
     </text>
 
     {/* Corrupted Hex Telemetry Stream Lines */}
-    <text x="80" y="24" fill="#647890" fontSize="7" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+    <text x="64" y="24" fill="#647890" fontSize="8.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
       ERR: 0x4E_NO_OMM // NULL_VECTOR [FRAME_CORRUPT]
     </text>
-    <text x="270" y="142" fill="#b4532a" fontSize="7" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+    <text x="238" y="142" fill="#b4532a" fontSize="8.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
       CARRIER_LOST // SEARCHING PASS...
     </text>
   </g>
@@ -238,7 +238,6 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
     <div className="sec03-stage-right" id="sec03StageWidget" aria-label="Architectural satellite dossier specimen explorer">
       {/* Top Catalogue Specimen Switcher */}
       <div className="dossier-catalogue-bar">
-        <span>PUBLIC CATALOGUE SPECIMEN // CLICK TO INSPECT</span>
         <div
           role="tablist"
           aria-label="Catalogue specimen selector"
@@ -270,35 +269,37 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
       <div className="sec03-exploded-stage">
         {/* FOREGROUND PLANE: Left-Overlapping SATELLITE DOSSIER Card */}
         <div className="dossier-floating-card" id="dossierCard">
-          <div className="dossier-header">
-            <span>SATELLITE DOSSIER</span>
-            <span className="dossier-live-dot" id="dossierDot" aria-hidden="true" />
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">NORAD ID</span>
-            <span className="dossier-val" id="dosNorad">{activeSpecimen.norad}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">NAME</span>
-            <span className="dossier-val" id="dosName">{activeSpecimen.name}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">REGIME</span>
-            <span className="dossier-val cyan" id="dosRegime">{activeSpecimen.regime}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">INCLINATION</span>
-            <span className="dossier-val" id="dosInc">{activeSpecimen.inc}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">PERIOD</span>
-            <span className="dossier-val" id="dosPeriod">{activeSpecimen.period}</span>
-          </div>
+          <div key={activeSpecimen.id} className="section-panel-enter">
+            <div className="dossier-header">
+              <span>SATELLITE DOSSIER</span>
+              <span className="dossier-live-dot" id="dossierDot" aria-hidden="true" />
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">NORAD ID</span>
+              <span className="dossier-val" id="dosNorad">{activeSpecimen.norad}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">NAME</span>
+              <span className="dossier-val" id="dosName">{activeSpecimen.name}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">REGIME</span>
+              <span className="dossier-val cyan" id="dosRegime">{activeSpecimen.regime}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">INCLINATION</span>
+              <span className="dossier-val" id="dosInc">{activeSpecimen.inc}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">PERIOD</span>
+              <span className="dossier-val" id="dosPeriod">{activeSpecimen.period}</span>
+            </div>
 
-          {/* Satellite Story Summary Badge */}
-          <div className="dossier-story-badge" id="dosStoryBox">
-            <strong>{activeSpecimen.storyTitle}</strong>
-            {activeSpecimen.storyDesc}
+            {/* Satellite Story Summary Badge */}
+            <div className="dossier-story-badge" id="dosStoryBox">
+              <strong>{activeSpecimen.storyTitle}</strong>
+              {activeSpecimen.storyDesc}
+            </div>
           </div>
 
           <button
@@ -386,17 +387,17 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
                   <line x1="0" y1="62" x2="460" y2="62" stroke="rgba(44, 181, 212, 0.08)" strokeWidth="1" />
 
                   {/* Y-Axis Altitude Labels */}
-                  <text id="yAxisTop" x="6" y="16" fill="#556982" fontSize="7" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+                  <text id="yAxisTop" x="6" y="16" fill="#556982" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
                     {activeSpecimen.yTop}
                   </text>
-                  <text id="yAxisBot" x="6" y="76" fill="#556982" fontSize="7" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+                  <text id="yAxisBot" x="6" y="76" fill="#556982" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
                     {activeSpecimen.yBot}
                   </text>
 
                   {/* 7-Day 90% Split-Conformal Forecast Envelope (x = 365..460) */}
                   <polygon id="svgForecastFan" points={activeSpecimen.forecastFan} fill="rgba(44, 181, 212, 0.16)" />
                   <line x1="365" y1="0" x2="365" y2="82" stroke="rgba(44, 181, 212, 0.45)" strokeWidth="1" strokeDasharray="2 2" />
-                  <text x="370" y="11" fill="#2cb5d4" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">7D 90% CI</text>
+                  <text x="370" y="12" fill="#2cb5d4" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">7D 90% CI</text>
 
                   {/* Detected Maneuver Vertical Markers */}
                   {activeSpecimen.b1 && (
@@ -414,9 +415,9 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
                       <text
                         id="svgBurnText1"
                         x={activeSpecimen.b1.x + 4}
-                        y="11"
+                        y="12"
                         fill="#eab308"
-                        fontSize="7.5"
+                        fontSize="9.5"
                         fontFamily="'JetBrains Mono', ui-monospace, monospace"
                       >
                         {activeSpecimen.b1.label}
@@ -448,9 +449,9 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
                       <text
                         id="svgBurnText2"
                         x={activeSpecimen.b2.x + 4}
-                        y="11"
+                        y="12"
                         fill="#eab308"
-                        fontSize="7.5"
+                        fontSize="9.5"
                         fontFamily="'JetBrains Mono', ui-monospace, monospace"
                       >
                         {activeSpecimen.b2.label}

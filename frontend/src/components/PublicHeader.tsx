@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { Menu, X, Satellite, ShieldCheck, User as UserIcon } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { BrandWordmark } from './BrandWordmark';
 import { useAuth } from '../context/AuthContext';
 import { useFleet } from '../context/FleetContext';
+import { scrollPageToTop } from '../utils/scroll';
 import { Button } from './ui/Button';
 import './PublicHeader.css';
 
@@ -15,10 +16,37 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ theme = 'paper' }) =
   const { user } = useAuth();
   const { count: fleetCount } = useFleet();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onScroll = () => {
+      const y = Math.max(
+        window.scrollY || 0,
+        document.documentElement?.scrollTop || 0,
+        document.body?.scrollTop || 0
+      );
+      setIsScrolled(y > 12);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleNavClick = (targetPath: string, closeMobile = false) => {
+    if (closeMobile) setMobileMenuOpen(false);
+    if (pathname === targetPath) {
+      scrollPageToTop('smooth');
+    }
+  };
 
   return (
-    <header className={`public-header header-theme-${theme}`} role="banner">
+    <header
+      className={`public-header header-theme-${theme} ${isScrolled ? 'is-scrolled' : ''}`}
+      role="banner"
+    >
       <div className="header-inner">
         <div className="header-brand-section">
           <BrandWordmark tagline={true} variant={theme === 'dark' ? 'light' : 'dark'} />
@@ -28,27 +56,48 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ theme = 'paper' }) =
         <nav className="header-nav" aria-label="Main Navigation">
           <ul className="nav-links">
             <li>
-              <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <NavLink
+                to="/"
+                end
+                onClick={() => handleNavClick('/')}
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
                 Explore
               </NavLink>
             </li>
             <li>
-              <NavLink to="/catalog" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <NavLink
+                to="/catalog"
+                onClick={() => handleNavClick('/catalog')}
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
                 Catalogue
               </NavLink>
             </li>
             <li>
-              <NavLink to="/events" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <NavLink
+                to="/events"
+                onClick={() => handleNavClick('/events')}
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
                 Maneuvers
               </NavLink>
             </li>
             <li>
-              <NavLink to="/science" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <NavLink
+                to="/science"
+                onClick={() => handleNavClick('/science')}
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
                 Methodology
               </NavLink>
             </li>
             <li>
-              <NavLink to="/workspace/fleet" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <NavLink
+                to="/workspace/fleet"
+                onClick={() => handleNavClick('/workspace/fleet')}
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              >
                 Fleet <span className="fleet-badge mono">{fleetCount}</span>
               </NavLink>
             </li>
@@ -95,27 +144,27 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ theme = 'paper' }) =
         <div className={`mobile-nav-drawer drawer-theme-${theme}`} role="dialog" aria-modal="true">
           <ul className="mobile-links">
             <li>
-              <Link to="/" onClick={() => setMobileMenuOpen(false)}>
+              <Link to="/" onClick={() => handleNavClick('/', true)}>
                 Explore
               </Link>
             </li>
             <li>
-              <Link to="/catalog" onClick={() => setMobileMenuOpen(false)}>
+              <Link to="/catalog" onClick={() => handleNavClick('/catalog', true)}>
                 Satellite Catalogue
               </Link>
             </li>
             <li>
-              <Link to="/events" onClick={() => setMobileMenuOpen(false)}>
+              <Link to="/events" onClick={() => handleNavClick('/events', true)}>
                 Maneuvers
               </Link>
             </li>
             <li>
-              <Link to="/science" onClick={() => setMobileMenuOpen(false)}>
+              <Link to="/science" onClick={() => handleNavClick('/science', true)}>
                 Methodology
               </Link>
             </li>
             <li>
-              <Link to="/workspace/fleet" onClick={() => setMobileMenuOpen(false)}>
+              <Link to="/workspace/fleet" onClick={() => handleNavClick('/workspace/fleet', true)}>
                 Fleet ({fleetCount})
               </Link>
             </li>

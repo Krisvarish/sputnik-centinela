@@ -11,9 +11,11 @@ html, body {
   height: 100%;
   background-color: var(--color-paper);
   color: var(--color-primary-ink);
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.52;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -43,6 +45,26 @@ html, body {
 
 .text-cyan {
   color: var(--color-signal-cyan);
+}
+
+.workspace-container .text-cyan,
+.catalog-page-wrapper .text-cyan,
+.profile-page-wrapper .text-cyan,
+.events-page-wrapper .text-cyan,
+.science-page-wrapper .text-cyan {
+  color: var(--color-signal-cyan-dim);
+}
+
+.text-ok {
+  color: var(--color-status-ok);
+}
+
+.text-warning {
+  color: var(--color-status-warning);
+}
+
+.text-danger {
+  color: var(--color-status-danger);
 }
 
 .text-navy {
@@ -146,12 +168,46 @@ input, select, textarea {
   transform: translateY(0);
 }
 
+/* Page & Section Settle Choreography (matches HomePage power2.out cadence) */
+@keyframes centinelaPageSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes centinelaSectionSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-route-enter {
+  animation: centinelaPageSettle 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.section-panel-enter {
+  animation: centinelaSectionSettle 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-reveal],
-  .scroll-reveal {
+  .scroll-reveal,
+  .page-route-enter,
+  .section-panel-enter {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
     transition-delay: 0ms !important;
+    animation: none !important;
   }
 }

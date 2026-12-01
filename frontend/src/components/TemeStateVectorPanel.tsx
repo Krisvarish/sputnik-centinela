@@ -215,7 +215,7 @@ export const TemeStateVectorPanel: React.FC<TemeStateVectorPanelProps> = ({
         {liveState?.time && (
           <div className="teme-prov-row">
             <span className="teme-prov-k">Simulation UTC:</span>
-            <span className="teme-prov-v" style={{ fontSize: '0.68rem' }}>{liveState.time}</span>
+            <span className="teme-prov-v" style={{ fontSize: '0.78rem' }}>{liveState.time}</span>
           </div>
         )}
         <div className="teme-prov-footnote">

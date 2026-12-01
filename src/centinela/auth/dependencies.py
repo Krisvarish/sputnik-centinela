@@ -2,9 +2,11 @@
 FastAPI authentication & authorization dependencies.
 Enforces multi-tenant isolation, role checks, and token verification.
 """
-from typing import Optional, List
+from typing import Optional, Dict, Any
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from centinela.database import get_db
@@ -12,6 +14,8 @@ from centinela.models.user import UserProfile
 from centinela.models.organization import Organization, OrgMembership
 from centinela.models.spacecraft import Spacecraft
 from centinela.models.data_import import DataImport
+from centinela.models.fleet import FleetItem
+from centinela.models.audit import AuditRecord
 from centinela.auth.jwt import verify_supabase_jwt, TokenVerificationError
 
 security_bearer = HTTPBearer(auto_error=False)
@@ -21,6 +25,101 @@ ROLE_HIERARCHY = {
     "operator": 2,
     "owner": 3,
 }
+
+
+def _resolve_user_from_claims(
+    claims: Dict[str, Any],
+    db: Session,
+    create_if_missing: bool = True,
+) -> Optional[UserProfile]:
+    """
+    Resolve a UserProfile from verified JWT claims.
+    If the email was previously pre-provisioned as an invited placeholder,
+    atomically migrate its memberships/records to the real Supabase `sub` ID.
+    """
+    user_id = claims["sub"]
+    user = db.query(UserProfile).filter(UserProfile.id == user_id).first()
+    if user:
+        return user
+
+    raw_email = claims.get("email")
+    email_norm = raw_email.strip().lower() if isinstance(raw_email, str) and raw_email.strip() else None
+    email_verified = claims.get("email_verified", True)
+
+    if email_norm and email_verified is True:
+        existing_by_email = (
+            db.query(UserProfile)
+            .filter(func.lower(UserProfile.email) == email_norm)
+            .first()
+        )
+        if existing_by_email:
+            prefs = existing_by_email.preferences or {}
+            if prefs.get("invited_placeholder") is True:
+                old_id = existing_by_email.id
+                clean_prefs = {k: v for k, v in prefs.items() if k != "invited_placeholder"}
+                display_name = existing_by_email.display_name or email_norm.split("@")[0]
+
+                # Free the unique email constraint before inserting the real sub-backed profile
+                existing_by_email.email = None
+                db.flush()
+
+                migrated_user = UserProfile(
+                    id=user_id,
+                    email=email_norm,
+                    display_name=display_name,
+                    avatar_url=existing_by_email.avatar_url,
+                    preferences=clean_prefs,
+                )
+                db.add(migrated_user)
+                db.flush()
+
+                db.query(OrgMembership).filter(OrgMembership.user_id == old_id).update(
+                    {"user_id": user_id}, synchronize_session=False
+                )
+                db.query(FleetItem).filter(FleetItem.user_id == old_id).update(
+                    {"user_id": user_id}, synchronize_session=False
+                )
+                db.query(Organization).filter(Organization.created_by == old_id).update(
+                    {"created_by": user_id}, synchronize_session=False
+                )
+                db.query(AuditRecord).filter(AuditRecord.user_id == old_id).update(
+                    {"user_id": user_id}, synchronize_session=False
+                )
+
+                db.delete(existing_by_email)
+                db.commit()
+                db.refresh(migrated_user)
+                return migrated_user
+
+            if create_if_missing:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Account email is already registered to another user ID",
+                )
+            return None
+
+    if not create_if_missing:
+        return None
+
+    user = UserProfile(
+        id=user_id,
+        email=email_norm,
+        display_name=email_norm.split("@")[0] if email_norm else f"User {user_id[:8]}",
+    )
+    try:
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+    except IntegrityError:
+        db.rollback()
+        existing = db.query(UserProfile).filter(UserProfile.id == user_id).first()
+        if existing:
+            return existing
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="User profile provisioning conflict",
+        )
 
 
 def get_current_user(
@@ -48,21 +147,8 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user_id = claims["sub"]
-    email = claims.get("email")
-
-    user = db.query(UserProfile).filter(UserProfile.id == user_id).first()
-    if not user:
-        # Create user profile record for newly authenticated Supabase user
-        user = UserProfile(
-            id=user_id,
-            email=email,
-            display_name=email.split("@")[0] if email else f"User {user_id[:8]}",
-        )
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-
+    user = _resolve_user_from_claims(claims, db, create_if_missing=True)
+    assert user is not None
     return user
 
 
@@ -78,9 +164,7 @@ def get_optional_user(
         return None
     try:
         claims = verify_supabase_jwt(credentials.credentials)
-        user_id = claims["sub"]
-        user = db.query(UserProfile).filter(UserProfile.id == user_id).first()
-        return user
+        return _resolve_user_from_claims(claims, db, create_if_missing=False)
     except Exception:
         return None
 

@@ -364,32 +364,14 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
         pxRect(targetCtx, lx - 6, ly + 4, 3, 2, PAL.cyanBright);
       }
 
-      // Engineering Callouts in Negative Space
-      targetCtx.strokeStyle = 'rgba(57, 189, 212, 0.5)';
-      targetCtx.beginPath();
-      targetCtx.moveTo(satX + 162, satY + 46);
-      targetCtx.lineTo(satX + 176, satY + 32);
-      targetCtx.lineTo(satX + 218, satY + 32);
-      targetCtx.stroke();
-      pxRect(targetCtx, satX + 161, satY + 45, 2, 2, PAL.cyanBright);
-      targetCtx.fillStyle = PAL.cyanBright;
-      targetCtx.font = '6px monospace';
-      targetCtx.fillText('BUS // LOCK', satX + 178, satY + 29);
-
-      targetCtx.strokeStyle = 'rgba(57, 189, 212, 0.5)';
+      // Minimal geometric alignment crosshairs in negative space (no text overlays)
+      targetCtx.strokeStyle = 'rgba(57, 189, 212, 0.45)';
       targetCtx.beginPath();
       targetCtx.arc(226, 224, 6, 0, Math.PI * 2);
       targetCtx.stroke();
       pxRect(targetCtx, 224, 224, 5, 1, PAL.cyan);
       pxRect(targetCtx, 226, 222, 1, 5, PAL.cyan);
-      targetCtx.fillStyle = 'rgba(125, 211, 252, 0.75)';
-      targetCtx.fillText('σ = 0.012 KM', 168, 226);
-
-      // Orbital structural inclination annotation in clean left negative space
-      pxRect(targetCtx, 16, 118, 1, 6, 'rgba(57, 189, 212, 0.5)');
-      targetCtx.fillStyle = 'rgba(125, 211, 252, 0.8)';
-      targetCtx.font = '6px monospace';
-      targetCtx.fillText('LEO // INC 51.6°', 21, 123);
+      pxRect(targetCtx, 16, 118, 1, 7, 'rgba(57, 189, 212, 0.45)');
     };
 
     // Helper to render primary reconnaissance satellite SAT-445
@@ -418,25 +400,6 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
       const bx1 = sx + sw + pad - 1;
       const by1 = sy + sh + pad - 1;
 
-      // Spacecraft telemetry label with contrast backing (drawn first so reticle corners are never occluded)
-      const satLabel = maneuverActive ? 'ΔV MANEUVER // +0.04 KM/S' : 'SAT-445 // 90% CONFORMAL';
-      targetCtx.font = '6px monospace';
-      targetCtx.textBaseline = 'top';
-      const labelW = targetCtx.measureText(satLabel).width;
-      const labelX = Math.max(6, Math.min(W - 6 - labelW, Math.round(satPos.x - labelW / 2)));
-      
-      let labelY = by0 - 10;
-      if (labelY < 7) {
-        labelY = by1 + 5;
-      }
-      labelY = Math.max(6, Math.min(H - 12, labelY));
-
-      // Dark aerospace contrast backing pill positioned cleanly outside reticle frame
-      pxRect(targetCtx, labelX - 2, labelY - 1, Math.round(labelW + 4), 8, 'rgba(7, 13, 23, 0.78)');
-
-      targetCtx.fillStyle = isBackground ? 'rgba(125, 211, 252, 0.75)' : bCol;
-      targetCtx.fillText(satLabel, labelX, labelY);
-
       // Crisp corner targeting reticle brackets: ┌ ┐ └ ┘
       // Top-Left ┌
       pxRect(targetCtx, bx0, by0, arm, 1, bCol);
@@ -464,14 +427,13 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
       }
     };
 
-    // Helper to render secondary fleet satellite FLEET-02 (SSO orbit)
+    // Helper to render secondary fleet satellite (SSO orbit)
     const drawFleetSatellite02 = (
       targetCtx: CanvasRenderingContext2D,
       x: number,
       y: number,
-      z: number,
-      isBackground: boolean,
-      suppressTag = false
+      _z: number,
+      isBackground: boolean
     ) => {
       // Solar array wings (solar cell blue with cyan cell divisions)
       pxRect(targetCtx, x - 7, y - 1, 4, 2, isBackground ? '#1e3a5f' : '#2563eb');
@@ -483,15 +445,6 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
       pxRect(targetCtx, x - 2, y - 2, 4, 4, isBackground ? '#0f172a' : PAL.slateDark);
       pxRect(targetCtx, x - 1, y - 1, 2, 2, isBackground ? PAL.cyan : PAL.cyanBright);
       pxRect(targetCtx, x, y, 1, 1, PAL.pureWhite);
-
-      // Callout tag when in near-field foreground and unsuppressed
-      if (!isBackground && !suppressTag) {
-        pxRect(targetCtx, x + 7, y - 2, 27, 6, 'rgba(7, 13, 23, 0.75)');
-        targetCtx.fillStyle = 'rgba(125, 211, 252, 0.9)';
-        targetCtx.font = '5px monospace';
-        targetCtx.textBaseline = 'top';
-        targetCtx.fillText('FLEET-02', x + 8, y - 1);
-      }
     };
 
     // Act 3: Whole-Earth Orbital Surveillance & Conformal Prediction (with depth sorting)
@@ -576,12 +529,7 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
       // FLEET-02 small satellite if on far side of Earth (z < 0)
       // Drawn before Earth so when passing behind the globe, Earth naturally occludes it
       if (ssoPos.z < 0) {
-        if (ssoDistToEarth >= earthRadius + 6) {
-          drawFleetSatellite02(targetCtx, Math.round(ssoPos.x), Math.round(ssoPos.y), ssoPos.z, true, false);
-        } else {
-          // Eclipsed behind Earth's globe
-          drawFleetSatellite02(targetCtx, Math.round(ssoPos.x), Math.round(ssoPos.y), ssoPos.z, true, true);
-        }
+        drawFleetSatellite02(targetCtx, Math.round(ssoPos.x), Math.round(ssoPos.y), ssoPos.z, true);
       }
 
       // Main SAT-445 satellite if on far side of Earth (z < 0)
@@ -641,7 +589,7 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
 
       // FLEET-02 small satellite if on near side of Earth (z >= 0)
       if (ssoPos.z >= 0) {
-        drawFleetSatellite02(targetCtx, Math.round(ssoPos.x), Math.round(ssoPos.y), ssoPos.z, false, false);
+        drawFleetSatellite02(targetCtx, Math.round(ssoPos.x), Math.round(ssoPos.y), ssoPos.z, false);
       }
 
       // Front half of main orbit + prediction cone & maneuver deviation
@@ -741,15 +689,6 @@ export const SatelliteHeroAnimation: React.FC<SatelliteHeroAnimationProps> = ({
 
         if (intensity > 0.35 && (i + Math.floor(t * 25)) % 5 === 0) {
           pxRect(outCtx, dx, dy, blk.bw, 1, i % 2 === 0 ? PAL.cyanBright : PAL.amberBright);
-          if (i % 3 === 0) {
-            outCtx.fillStyle = PAL.cyanBright;
-            outCtx.font = '7px monospace';
-            outCtx.fillText(
-              blk.asciiChar + '0x' + (i % 16).toString(16).toUpperCase(),
-              dx + 2,
-              dy + 7
-            );
-          }
         }
       }
 

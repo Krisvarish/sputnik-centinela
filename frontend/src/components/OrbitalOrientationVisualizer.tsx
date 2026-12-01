@@ -109,9 +109,43 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
     width: 440,
     height: 300,
     isVisible: true,
+    hasRenderedFirstFrame: false,
     lastStateUpdateMs: 0,
     elapsedSeconds: 0,
   });
+
+  // Keep latest props & trajectory accessible inside the persistent rAF loop
+  // without tearing down and flashing the canvas when API data arrives.
+  const runtimePropsRef = useRef({
+    noradId,
+    name,
+    regime,
+    a_km,
+    alt_km,
+    inc_deg,
+    period_min,
+    status,
+    trajectoryData,
+  });
+  runtimePropsRef.current = {
+    noradId,
+    name,
+    regime,
+    a_km,
+    alt_km,
+    inc_deg,
+    period_min,
+    status,
+    trajectoryData,
+  };
+
+  // Reset kinematic phase cleanly when switching satellites
+  useEffect(() => {
+    animStateRef.current.sampleIndex = 0;
+    animStateRef.current.elapsedSeconds = 0;
+    animStateRef.current.lastStateUpdateMs = 0;
+    animStateRef.current.hasRenderedFirstFrame = false;
+  }, [noradId]);
 
   // Fetch real SGP4 trajectory from backend API on NORAD ID change
   useEffect(() => {
@@ -198,14 +232,23 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
     };
   }, [noradId]);
 
-  // Load archival globe image asset
+  // Load archival globe image asset (handles already-cached images synchronously)
   useEffect(() => {
+    let active = true;
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = `${import.meta.env.BASE_URL}assets/archival_globe.png`;
-    img.onload = () => {
+    const markLoaded = () => {
+      if (!active) return;
       animStateRef.current.globeImg = img;
       animStateRef.current.globeLoaded = true;
+    };
+    img.onload = markLoaded;
+    img.src = `${import.meta.env.BASE_URL}assets/archival_globe.png`;
+    if (img.complete && img.naturalWidth > 0) {
+      markLoaded();
+    }
+    return () => {
+      active = false;
     };
   }, []);
 
@@ -220,40 +263,59 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
     let animationFrameId: number;
     let isMounted = true;
     let lastTimestamp = performance.now();
+    let currentDpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const handleResize = () => {
+    const syncCanvasDimensions = () => {
       if (!container || !canvas) return;
       const rect = container.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.floor(rect.width);
-      const h = Math.floor(rect.height || (rect.width * 300) / 440);
+      const w = Math.max(240, Math.floor(rect.width || container.clientWidth || 440));
+      const h = Math.max(180, Math.floor(rect.height || container.clientHeight || (w * 300) / 440));
 
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      const targetW = Math.round(w * dpr);
+      const targetH = Math.round(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH || currentDpr !== dpr) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        currentDpr = dpr;
+      }
       animStateRef.current.width = w;
       animStateRef.current.height = h;
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
     };
 
     const resizeObserver = new ResizeObserver(() => {
-      handleResize();
+      syncCanvasDimensions();
     });
     resizeObserver.observe(container);
-    handleResize();
+    syncCanvasDimensions();
 
-    const intersectionObserver = new IntersectionObserver((entries) => {
-      if (entries[0]) {
-        animStateRef.current.isVisible = entries[0].isIntersecting;
-      }
-    });
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        // Never freeze on initial 0-height transition frames during client-side navigation
+        if (entry.boundingClientRect.width === 0 || entry.boundingClientRect.height === 0) {
+          animStateRef.current.isVisible = true;
+          return;
+        }
+        const wasVisible = animStateRef.current.isVisible;
+        animStateRef.current.isVisible = entry.isIntersecting;
+        if (!wasVisible && entry.isIntersecting) {
+          lastTimestamp = performance.now();
+        }
+      },
+      { threshold: 0.01 }
+    );
     intersectionObserver.observe(container);
 
     const handleVisibilityChange = () => {
-      animStateRef.current.isVisible = !document.hidden;
+      const nextVisible = !document.hidden;
+      animStateRef.current.isVisible = nextVisible;
+      if (nextVisible) {
+        lastTimestamp = performance.now();
+      }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
@@ -301,13 +363,28 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
     const render = (now: number) => {
       if (!isMounted) return;
 
-      const deltaMs = Math.min(now - lastTimestamp, 100);
+      const deltaMs = Math.min(Math.max(0, now - lastTimestamp), 100);
       lastTimestamp = now;
 
-      if (!animStateRef.current.isVisible) {
+      if (!animStateRef.current.isVisible && animStateRef.current.hasRenderedFirstFrame) {
         animationFrameId = requestAnimationFrame(render);
         return;
       }
+
+      syncCanvasDimensions();
+      ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+      animStateRef.current.hasRenderedFirstFrame = true;
+
+      const {
+        noradId: curNoradId,
+        name: curName,
+        regime: curRegime,
+        a_km: curAKm,
+        inc_deg: curIncDeg,
+        period_min: curPeriodMin,
+        status: curStatus,
+        trajectoryData: curTrajectoryData,
+      } = runtimePropsRef.current;
 
       const dt = deltaMs / 1000;
       animStateRef.current.elapsedSeconds += dt;
@@ -355,9 +432,9 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
       }
       ctx.restore();
 
-      const rawSamples = trajectoryData?.samples || [];
+      const rawSamples = curTrajectoryData?.samples || [];
       const hasRealSgp4 = rawSamples.length > 10;
-      const isDataVoid = status === 'unsupported' || (!hasRealSgp4 && (!a_km || a_km <= R_E || inc_deg === null || isNaN(inc_deg) || regime === 'UNKNOWN'));
+      const isDataVoid = curStatus === 'unsupported' || (!hasRealSgp4 && (!curAKm || curAKm <= R_E || curIncDeg === null || isNaN(curIncDeg) || curRegime === 'UNKNOWN'));
 
       // Generate first-order Keplerian orbit if physical parameters exist but trajectory samples are in-flight or unavailable
       const samples: TrajectorySample[] = hasRealSgp4
@@ -365,8 +442,8 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
         : !isDataVoid
         ? Array.from({ length: 180 }, (_, idx) => {
             const u = (idx / 180) * Math.PI * 2;
-            const incRad = ((inc_deg ?? 0) * Math.PI) / 180;
-            const safeA = a_km > R_E ? a_km : R_E + 500;
+            const incRad = ((curIncDeg ?? 0) * Math.PI) / 180;
+            const safeA = curAKm > R_E ? curAKm : R_E + 500;
             const xOrb = safeA * Math.cos(u);
             const yOrb = safeA * Math.sin(u);
             const xTeme = xOrb;
@@ -380,7 +457,7 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
             const vzTeme = vyOrb * Math.sin(incRad);
             return {
               time: new Date().toISOString(),
-              offset_sec: (idx / 180) * (period_min * 60),
+              offset_sec: (idx / 180) * (curPeriodMin * 60),
               pos_teme: [xTeme, yTeme, zTeme],
               vel_teme: [vxTeme, vyTeme, vzTeme],
               speed_kms: vOrb,
@@ -413,13 +490,13 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.font = '700 9px "JetBrains Mono", monospace';
+      ctx.font = '700 12.5px "JetBrains Mono", monospace';
       ctx.fillStyle = '#16283a';
       ctx.textAlign = 'center';
-      ctx.fillText('N', gx, 12);
-      ctx.fillText('S', gx, H - 4);
-      ctx.fillText('E', W - 14, gy + 3);
-      ctx.fillText('W', 14, gy + 3);
+      ctx.fillText('N', gx, 14);
+      ctx.fillText('S', gx, H - 5);
+      ctx.fillText('E', W - 14, gy + 4);
+      ctx.fillText('W', 14, gy + 4);
 
       // Outer Reference Geostationary Equatorial Belt Ring (GEO: 35,786 km)
       ctx.strokeStyle = 'rgba(22, 40, 58, 0.10)';
@@ -491,11 +568,11 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
 
         // Update live metrics state throttled to ~1 Hz
         const nowMs = performance.now();
-        if (nowMs - st.lastStateUpdateMs >= 800) {
+        if (nowMs - st.lastStateUpdateMs >= 950) {
           st.lastStateUpdateMs = nowMs;
-          const livePeriod = (trajectoryData?.duration_seconds && trajectoryData.duration_seconds > 0)
-            ? trajectoryData.duration_seconds / 60
-            : period_min;
+          const livePeriod = (curTrajectoryData?.duration_seconds && curTrajectoryData.duration_seconds > 0)
+            ? curTrajectoryData.duration_seconds / 60
+            : curPeriodMin;
           setLiveState({
             altKm: satAlt,
             incDeg: liveIncDeg,
@@ -513,9 +590,9 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
               lon: s0.lon,
               alt_km: satAlt,
               speed_kms: satSpeed,
-              propagation_model: trajectoryData?.propagation_model || 'SGP4',
-              freshness_status: trajectoryData?.freshness_status,
-              element_age_days: trajectoryData?.element_age_days,
+              propagation_model: curTrajectoryData?.propagation_model || 'SGP4',
+              freshness_status: curTrajectoryData?.freshness_status,
+              element_age_days: curTrajectoryData?.element_age_days,
             });
           }
         }
@@ -552,14 +629,14 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
             satProj.sy,
             satProj.depth,
             maxAllowedPx,
-            regime,
+            curRegime,
             headingRad,
             t,
             gx,
             gy,
             gRadius,
             false,
-            noradId
+            curNoradId
           );
         }
 
@@ -595,50 +672,52 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
             satProj.sy,
             satProj.depth,
             maxAllowedPx,
-            regime,
+            curRegime,
             headingRad,
             t,
             gx,
             gy,
             gRadius,
             true,
-            noradId
+            curNoradId
           );
         }
 
         // Top Telemetry Header
-        const displayInc = inc_deg !== null && !isNaN(inc_deg) ? inc_deg : liveIncDeg;
-        const displayPeriod = (trajectoryData?.duration_seconds && trajectoryData.duration_seconds > 0)
-          ? trajectoryData.duration_seconds / 60
-          : period_min;
+        const displayInc = curIncDeg !== null && !isNaN(curIncDeg) ? curIncDeg : liveIncDeg;
+        const displayPeriod = (curTrajectoryData?.duration_seconds && curTrajectoryData.duration_seconds > 0)
+          ? curTrajectoryData.duration_seconds / 60
+          : curPeriodMin;
 
         ctx.save();
-        ctx.font = '700 8.5px "JetBrains Mono", monospace';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
         ctx.fillStyle = '#148ea6';
         ctx.textAlign = 'left';
-        ctx.fillText(`${trajectoryData?.propagation_model || 'SGP4'} EPHEMERIS`, 12, 16);
+        ctx.fillText(`${curTrajectoryData?.propagation_model || 'SGP4'} EPHEMERIS`, 12, 16);
 
-        ctx.font = '500 7.5px "JetBrains Mono", monospace';
+        ctx.font = '500 9px "JetBrains Mono", monospace';
         ctx.fillStyle = '#5c6b7a';
         ctx.fillText(
           `INCLINATION: ${displayInc.toFixed(2)}° · T = ${displayPeriod.toFixed(1)}M`,
           12,
-          28
+          29
         );
 
-        const stepSec = (trajectoryData?.duration_seconds || displayPeriod * 60) / Math.max(1, totalSamples - 1);
+        const stepSec = (curTrajectoryData?.duration_seconds || displayPeriod * 60) / Math.max(1, totalSamples - 1);
         const simRate = Math.round((totalSamples / orbitVisualPeriodSec) * stepSec);
         const simLabel = prefersReducedMotion ? 'PAUSED' : `SIM ×${simRate.toLocaleString()}`;
 
         ctx.textAlign = 'right';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
         ctx.fillStyle = '#148ea6';
         ctx.fillText(`V_ORB: ${satSpeed.toFixed(2)} KM/S`, W - 12, 16);
+        ctx.font = '500 9px "JetBrains Mono", monospace';
         ctx.fillStyle = '#5c6b7a';
-        ctx.fillText(`ALT: ${satAlt.toFixed(1)} KM · ${simLabel}`, W - 12, 28);
+        ctx.fillText(`ALT: ${satAlt.toFixed(1)} KM · ${simLabel}`, W - 12, 29);
         ctx.restore();
       } else {
         // --- INSUFFICIENT DATA / TELEMETRY VOID: HIGH-FIDELITY DIGITAL P-FRAME DATAMOSH ---
-        renderDatamoshInsufficientData(ctx, W, H, gx, gy, gRadius, maxAllowedPx, regime, noradId, name, t, prefersReducedMotion);
+        renderDatamoshInsufficientData(ctx, W, H, gx, gy, gRadius, maxAllowedPx, curRegime, curNoradId, curName, t, prefersReducedMotion);
       }
 
       animationFrameId = requestAnimationFrame(render);
@@ -653,7 +732,7 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [alt_km, inc_deg, period_min, noradId, regime, status, trajectoryData]);
+  }, []);
 
   // Derive display values for metrics bar
   const hasRealSgp4 = Array.isArray(trajectoryData?.samples) && trajectoryData.samples.length > 10;
@@ -1084,9 +1163,11 @@ function drawDetailedSpacecraft(
     ctx.fill();
 
     // Callout box with frosted backing
-    const badgeW = 82;
-    const badgeH = 14;
-    const bx = leadX + 10;
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    const labelStr = `NORAD ${noradId}`;
+    const badgeW = Math.max(108, Math.ceil(ctx.measureText(labelStr).width) + 26);
+    const badgeH = 20;
+    const bx = Math.min(leadX + 10, leadX + 10);
     const by = leadY - badgeH / 2;
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
@@ -1095,10 +1176,9 @@ function drawDetailedSpacecraft(
     ctx.lineWidth = 0.8;
     ctx.strokeRect(bx, by, badgeW, badgeH);
 
-    ctx.font = '700 7px "JetBrains Mono", monospace';
     ctx.fillStyle = '#f8fafc';
     ctx.textAlign = 'left';
-    ctx.fillText(`NORAD ${noradId}`, bx + 6, by + 10);
+    ctx.fillText(labelStr, bx + 7, by + 14);
 
     // Live blinking telemetry tracking dot
     const trackBlink = Math.sin(t * 8) > 0;
@@ -1217,7 +1297,7 @@ function renderDatamoshInsufficientData(
 
       // ASCII Ephemeris Memory Dumps
       if (i % 3 === 0) {
-        ctx.font = '600 6.5px "JetBrains Mono", monospace';
+        ctx.font = '600 10.5px "JetBrains Mono", monospace';
         ctx.fillStyle = i % 2 === 0 ? '#b4532a' : '#148ea6';
         const glChars = ['#ERR', '0x4E', 'VOID', 'NULL', 'ΔV?', '%8F', 'SYNC', 'OMM_V3', 'CRC_FAIL'][i % 9];
         ctx.fillText(glChars, bx + 2, by + bh - 1);
@@ -1237,8 +1317,8 @@ function renderDatamoshInsufficientData(
   }
 
   // 5. Central Signal Degradation Warning Card
-  const boxW = Math.min(W - 24, 320);
-  const boxH = 78;
+  const boxW = Math.min(W - 24, 410);
+  const boxH = 102;
   const boxX = Math.round((W - boxW) / 2);
   const boxY = Math.round(gy - boxH / 2);
 
@@ -1282,37 +1362,39 @@ function renderDatamoshInsufficientData(
 
   // Status Badge Header
   const blink = Math.sin(t * 10) > 0;
-  ctx.font = '700 8px "JetBrains Mono", monospace';
+  ctx.font = '700 12px "JetBrains Mono", monospace';
   ctx.fillStyle = blink ? '#ef4444' : '#f59e0b';
   ctx.textAlign = 'left';
-  ctx.fillText('⚠ SIGNAL DEGRADED // INSUFFICIENT TELEMETRY DATA', boxX + 12, boxY + 18);
+  ctx.fillText('⚠ SIGNAL DEGRADED // INSUFFICIENT TELEMETRY', boxX + 14, boxY + 24);
 
-  ctx.font = '500 7px "JetBrains Mono", monospace';
+  ctx.font = '500 11px "JetBrains Mono", monospace';
   ctx.fillStyle = '#cbd5e1';
-  ctx.fillText('ORBITAL EPHEMERIS VOID — SGP4 PROPAGATION INHIBITED', boxX + 12, boxY + 34);
+  ctx.fillText('ORBITAL EPHEMERIS VOID — SGP4 INHIBITED', boxX + 14, boxY + 46);
 
   ctx.fillStyle = '#94a3b8';
-  ctx.fillText(`NORAD ID ${noradId} (${name}) · OMM BROUWER RECORD INCOMPLETE`, boxX + 12, boxY + 48);
+  ctx.fillText(`NORAD ${noradId} (${name}) · RECORD INCOMPLETE`, boxX + 14, boxY + 66);
 
-  ctx.font = '600 6.5px "JetBrains Mono", monospace';
+  ctx.font = '600 10.5px "JetBrains Mono", monospace';
   ctx.fillStyle = '#38bdf8';
-  ctx.fillText('STATUS: BROUWER KINEMATIC APPROXIMATION ONLY', boxX + 12, boxY + 64);
+  ctx.fillText('STATUS: BROUWER KINEMATIC APPROXIMATION ONLY', boxX + 14, boxY + 86);
 
   // Top Header Status Ticker (Guaranteed unoccluded)
-  ctx.font = '700 8.5px "JetBrains Mono", monospace';
+  ctx.font = '700 11px "JetBrains Mono", monospace';
   ctx.fillStyle = '#b4532a';
   ctx.textAlign = 'left';
-  ctx.fillText('EPHEMERIS VOID // DATA DEGRADED', 12, 16);
+  ctx.fillText('EPHEMERIS VOID // DATA DEGRADED', 12, 17);
 
-  ctx.font = '500 7.5px "JetBrains Mono", monospace';
+  ctx.font = '500 10px "JetBrains Mono", monospace';
   ctx.fillStyle = '#64748b';
-  ctx.fillText('AWAITING TWO-LINE / OMM INGESTION', 12, 28);
+  ctx.fillText('AWAITING TWO-LINE / OMM INGESTION', 12, 31);
 
   ctx.textAlign = 'right';
+  ctx.font = '700 11px "JetBrains Mono", monospace';
   ctx.fillStyle = '#b4532a';
-  ctx.fillText('CARRIER: LOST', W - 12, 16);
+  ctx.fillText('CARRIER: LOST', W - 12, 17);
+  ctx.font = '500 10px "JetBrains Mono", monospace';
   ctx.fillStyle = '#64748b';
-  ctx.fillText('SGP4: SUSPENDED', W - 12, 28);
+  ctx.fillText('SGP4: SUSPENDED', W - 12, 31);
 
   ctx.restore();
 }

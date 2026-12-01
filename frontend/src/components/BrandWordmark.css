@@ -108,9 +108,9 @@
 }
 
 .wordmark-subtag {
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   color: var(--color-mineral-blue);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   margin-top: 2px;
 }
 

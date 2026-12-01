@@ -7,118 +7,420 @@
 
 .science-main {
   flex: 1;
-  padding: 3rem 0 5rem;
+  padding: 3.25rem 0 5.5rem;
 }
 
 .science-container {
-  max-width: 1000px;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 clamp(1.25rem, 3vw, 2.75rem);
 }
 
 .science-header {
-  margin-bottom: 3rem;
-  border-bottom: var(--border-subtle);
-  padding-bottom: 2rem;
+  margin-bottom: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .science-title {
-  font-size: 2.85rem;
-  font-weight: 600;
+  font-size: clamp(2rem, 3.3vw, 2.7rem);
+  font-weight: 500;
   color: var(--color-primary-ink);
-  margin: 0.5rem 0 0.75rem;
+  margin: 0.25rem 0 0;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 
 .science-subtitle {
-  font-size: 1.1rem;
+  font-size: 1.04rem;
   color: var(--color-secondary-ink);
-  line-height: 1.6;
+  line-height: 1.65;
+  max-width: 78ch;
 }
 
+/* Smooth Archival Ledger */
+.science-ledger {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: var(--color-warm-white);
+  border: var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.025);
+  overflow: hidden;
+}
+
+.sl-cell {
+  padding: 1.25rem 1.4rem;
+  border-right: 1px solid rgba(41, 43, 39, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sl-cell:last-child {
+  border-right: none;
+}
+
+.sl-k {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-mineral-blue);
+}
+
+.sl-v {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  line-height: 1.15;
+}
+
+.sl-sub {
+  font-size: 0.78rem;
+  color: var(--color-secondary-ink);
+}
+
+/* Minimal Chapter Jump Strip */
+.science-jump-nav {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-full);
+  background-color: rgba(41, 43, 39, 0.045);
+}
+
+.science-jump-pill {
+  background: transparent;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-secondary-ink);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.science-jump-pill:hover {
+  background-color: var(--color-warm-white);
+  color: var(--color-primary-ink);
+  box-shadow: 0 1px 4px rgba(11, 20, 34, 0.07);
+}
+
+/* Editorial Monograph Sections */
 .monograph-section {
-  margin-bottom: 3.5rem;
+  padding-top: 2.75rem;
+  margin-bottom: 3rem;
+  border-top: 1px solid rgba(41, 43, 39, 0.08);
+}
+
+.monograph-section-head {
+  margin-bottom: 1.25rem;
+}
+
+.section-index {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-mineral-blue);
+  margin-bottom: 0.35rem;
 }
 
 .monograph-heading {
   font-size: 1.65rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-primary-ink);
-  margin-bottom: 1.25rem;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.monograph-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 2rem;
+  align-items: start;
 }
 
 .monograph-body {
   font-size: 1rem;
-  line-height: 1.7;
+  line-height: 1.72;
   color: var(--color-primary-ink);
   display: flex;
   flex-direction: column;
+  gap: 1.15rem;
+}
+
+.monograph-body > p {
+  max-width: 78ch;
+}
+
+.monograph-body code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background-color: rgba(41, 43, 39, 0.06);
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-xs);
+}
+
+/* 6-Stage Pipeline Grid */
+.pipeline-grid {
+  margin-top: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pipeline-step-card {
+  background-color: var(--color-warm-white);
+  border: var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  box-shadow: 0 4px 18px rgba(24, 24, 20, 0.02);
+}
+
+.ps-idx {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-oxide-copper);
+  letter-spacing: 0.07em;
+}
+
+.ps-title {
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  margin: 0;
+}
+
+.ps-desc {
+  font-size: 0.9rem;
+  color: var(--color-secondary-ink);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Gate Cards */
+.gate-cards-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
-.formula-block {
-  background-color: var(--color-aerospace-navy);
-  color: var(--color-signal-cyan);
-  padding: 1.5rem 1.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-aerospace-navy-border);
+.gate-info-card {
+  background-color: var(--color-warm-white);
+  border: var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
   display: flex;
   flex-direction: column;
+  gap: 0.65rem;
+}
+
+.gc-head {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-oxidized-patina);
+}
+
+.gate-info-card p {
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  color: var(--color-primary-ink);
+  margin: 0;
+}
+
+/* Monographic Margin Notes (Borderless Warm Archival Reference Rail) */
+.margin-note {
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  border-left: 2px solid rgba(45, 76, 98, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.margin-note-caption {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-oxidized-patina);
+}
+
+.margin-note-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.margin-note-row {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.margin-note-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.margin-note-row-section {
+  margin-top: 0.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(41, 43, 39, 0.14);
+}
+
+.margin-note-term {
+  font-size: 0.78rem;
+  color: var(--color-secondary-ink);
+  font-weight: 500;
+}
+
+.margin-note-expr {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.52;
+  color: var(--color-primary-ink);
+  word-break: break-word;
+}
+
+/* Honesty Callout */
+.honesty-note {
+  background-color: rgba(229, 222, 208, 0.45);
+  padding: 1.15rem 1.4rem;
+  font-size: 0.875rem;
+  line-height: 1.58;
+  border-radius: var(--radius-md);
+  color: var(--color-primary-ink);
+}
+
+/* Benchmarks Table */
+.benchmark-split-caption {
   font-size: 0.8125rem;
-  overflow-x: auto;
+  margin: 0;
 }
 
 .metrics-summary-table-card {
   background-color: var(--color-warm-white);
   border: var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow-x: auto;
-  margin: 1rem 0;
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.025);
 }
 
 .science-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: 0.84rem;
 }
 
 .science-table th {
-  padding: 0.85rem 1rem;
-  background-color: var(--color-sandstone);
-  border-bottom: var(--border-subtle);
+  padding: 0.95rem 1.2rem;
+  background-color: transparent;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
   color: var(--color-secondary-ink);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .science-table td {
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.06);
 }
 
-.honesty-note {
-  background-color: var(--color-sandstone);
-  border-left: 3px solid var(--color-signal-cyan);
-  padding: 1rem 1.25rem;
-  font-size: 0.8125rem;
-  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+.science-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-.limitations-list {
-  list-style: square;
-  padding-left: 1.5rem;
+/* Limitations Grid */
+.limitations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.limitation-item {
+  background-color: rgba(229, 222, 208, 0.36);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
   display: flex;
   flex-direction: column;
+  gap: 0.55rem;
+}
+
+.lim-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-oxide-copper);
+}
+
+.limitation-item p {
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  color: var(--color-primary-ink);
+  margin: 0;
+}
+
+/* Interactive TLE Validator */
+.tle-presets-bar {
+  display: flex;
+  align-items: center;
   gap: 0.85rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+}
+
+.tle-preset-pills {
+  display: inline-flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.tle-preset-pill {
+  padding: 0.36rem 0.88rem;
+  border-radius: var(--radius-full);
+  background-color: rgba(41, 43, 39, 0.05);
+  color: var(--color-secondary-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.tle-preset-pill:hover,
+.tle-preset-pill.active {
+  background-color: var(--color-primary-ink);
+  color: var(--color-warm-white);
 }
 
 .tle-validator-form {
   background-color: var(--color-warm-white);
   border: var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  padding: 1.85rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.15rem;
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.025);
 }
 
 .form-group {
@@ -128,71 +430,143 @@
 }
 
 .form-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   color: var(--color-secondary-ink);
 }
 
 .form-input {
-  padding: 0.65rem 0.85rem;
-  background-color: var(--color-sandstone);
-  border: 1px solid rgba(41, 43, 39, 0.15);
-  border-radius: var(--radius-xs);
+  padding: 0.75rem 1rem;
+  background-color: rgba(229, 222, 208, 0.38);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
   color: var(--color-primary-ink);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .form-input:focus {
   background-color: var(--color-warm-white);
-  border-color: var(--color-signal-cyan);
+  border-color: var(--color-signal-cyan-dim);
   outline: none;
 }
 
+.tle-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.science-catalog-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-signal-cyan-dim);
+}
+
+.science-catalog-link:hover {
+  color: var(--color-primary-ink);
+}
+
 .tle-result-card {
-  background-color: var(--color-sandstone);
-  border: 1px solid rgba(41, 43, 39, 0.15);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  margin-top: 1.5rem;
+  background-color: var(--color-warm-white);
+  border: var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.65rem;
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.03);
 }
 
 .result-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.07);
 }
 
 .result-tag {
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-primary-ink);
 }
 
 .tle-elements-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 1rem;
 }
 
 .tle-item {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.22rem;
 }
 
 .tle-item .k {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-secondary-ink);
+  letter-spacing: 0.04em;
 }
 
 .tle-item .v {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-primary-ink);
+}
+
+.tle-notes-strip {
+  margin-top: 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(41, 43, 39, 0.07);
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
 .tle-errors-list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 960px) {
+  .science-ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sl-cell {
+    border-bottom: 1px solid rgba(41, 43, 39, 0.07);
+  }
+
+  .monograph-two-col,
+  .pipeline-grid,
+  .gate-cards-row,
+  .limitations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .science-ledger {
+    grid-template-columns: 1fr;
+  }
+
+  .sl-cell {
+    border-right: none;
+  }
+
+  .sl-cell:last-child {
+    border-bottom: none;
+  }
 }

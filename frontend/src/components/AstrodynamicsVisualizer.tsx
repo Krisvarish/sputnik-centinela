@@ -14,7 +14,6 @@ import './AstrodynamicsVisualizer.css';
 
 export interface AstrodynamicsVisualizerProps {
   activeStep: 1 | 2 | 3;
-  onStepChange?: (step: 1 | 2 | 3) => void;
   className?: string;
 }
 
@@ -33,7 +32,6 @@ export const getSceneDescription = (step: number): string => {
 
 export const AstrodynamicsVisualizer: React.FC<AstrodynamicsVisualizerProps> = ({
   activeStep,
-  onStepChange,
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -280,20 +278,6 @@ export const AstrodynamicsVisualizer: React.FC<AstrodynamicsVisualizerProps> = (
     };
   }, []);
 
-  const handleCanvasClick = () => {
-    if (onStepChange) {
-      const nextStep = ((activeStep % 3) + 1) as 1 | 2 | 3;
-      onStepChange(nextStep);
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleCanvasClick();
-    }
-  };
-
   return (
     <div
       ref={containerRef}
@@ -307,12 +291,8 @@ export const AstrodynamicsVisualizer: React.FC<AstrodynamicsVisualizerProps> = (
           className="astrodynamics-pixel-canvas"
           width={SW}
           height={SH}
-          onClick={handleCanvasClick}
-          onKeyDown={handleKeyDown}
-          tabIndex={0}
           role="img"
           aria-label={getSceneDescription(activeStep)}
-          title="Click to cycle astrodynamics scenes"
         />
       </div>
       <div className="astrodynamics-sr-only" aria-live="polite">
