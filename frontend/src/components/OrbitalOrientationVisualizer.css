@@ -1,0 +1,120 @@
+/* =========================================================================
+   ORBITAL ORIENTATION VISUALIZER (WGS-72 TEME)
+   Archival interactive 3D Earth and orbital orientation stage
+   ========================================================================= */
+
+.orbital-orientation-card {
+  background-color: var(--color-warm-white, #faf8f3);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-lg, 12px);
+  padding: 1.5rem 1.65rem;
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.orientation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-mineral-blue, #64748b);
+  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
+  padding-bottom: 0.65rem;
+  margin-bottom: 0;
+}
+
+.orientation-header .accent-cyan {
+  color: var(--color-signal-cyan, #1595ad);
+}
+
+.orientation-header .accent-amber {
+  color: var(--color-warning-amber, #d97706);
+  animation: pulse-telemetry-warning 2s infinite ease-in-out;
+}
+
+@keyframes pulse-telemetry-warning {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.orientation-canvas-container {
+  width: 100%;
+  aspect-ratio: 440 / 300;
+  min-height: 220px;
+  max-height: 400px;
+  background-color: #efe9dc;
+  border: 1px solid rgba(41, 43, 39, 0.14);
+  border-radius: var(--radius-md, 8px);
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 24px rgba(22, 40, 58, 0.05);
+}
+
+.orientation-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Bottom 3-Column Readout Bar */
+.orientation-metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding-top: 1rem;
+  margin-top: 0;
+  border-top: 1px solid rgba(41, 43, 39, 0.08);
+  text-align: center;
+}
+
+.om-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.om-label {
+  font-size: 0.8125rem;
+  color: var(--color-secondary-ink, #6e6a61);
+  letter-spacing: 0.02em;
+}
+
+.om-val {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-primary-ink, #181e24);
+  font-variant-numeric: tabular-nums;
+}
+
+.om-val.cyan {
+  color: var(--color-signal-cyan, #1595ad);
+}
+
+.orientation-footnote {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  font-size: 0.75rem;
+  color: #7b838c;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .orbital-orientation-card {
+    padding: 1rem;
+  }
+  .orientation-metrics-bar {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    text-align: left;
+  }
+  .om-item {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}

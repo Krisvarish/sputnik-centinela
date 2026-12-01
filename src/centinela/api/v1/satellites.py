@@ -12,6 +12,10 @@ from centinela.models.spacecraft import Spacecraft
 from centinela.auth.dependencies import get_optional_user
 from centinela.models.user import UserProfile
 
+from datetime import datetime, timezone
+from centinela.orbital.propagator import trajectory_service
+from centinela.orbital.omm import synthesize_omm_from_elements
+
 router = APIRouter(prefix="/satellites", tags=["Satellite Intelligence"])
 
 
@@ -131,15 +135,94 @@ def get_satellite_anomalies(
     }
 
 
-@router.get("/{id}/trajectory")
-def get_satellite_trajectory(
+@router.get("/{id}/state")
+def get_satellite_state(
     id: str,
+    at: Optional[str] = Query(None, description="Target UTC ISO timestamp for propagation (default now)"),
     db: Session = Depends(get_db),
     user: Optional[UserProfile] = Depends(get_optional_user),
 ):
-    """Retrieve current mean orbital trajectory elements and regime classification."""
+    """Retrieve timestamped SGP4/SDP4 propagated position and velocity in TEME and ITRF."""
     sat = resolve_satellite(id, db, user)
-    return {
+    omm_data = sat.get("omm")
+    if not omm_data and sat.get("status") != "unsupported" and sat.get("last_a_km") and sat.get("last_inc_deg") is not None:
+        synthesized = synthesize_omm_from_elements(
+            norad_cat_id=sat.get("norad_id", id),
+            name=sat.get("name", ""),
+            a_km=sat.get("last_a_km"),
+            inc_deg=sat.get("last_inc_deg"),
+            ecc=sat.get("last_ecc"),
+            epoch=sat.get("last_obs") or sat.get("as_of"),
+            regime=sat.get("regime"),
+        )
+        if synthesized:
+            omm_data = synthesized.to_dict()
+
+    target_dt = None
+    if at:
+        try:
+            target_dt = datetime.fromisoformat(at.replace("Z", "+00:00"))
+        except Exception:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid ISO-8601 UTC timestamp format for 'at': {at}",
+            )
+
+    if not omm_data:
+        return {
+            "id": id,
+            "norad_id": sat.get("norad_id"),
+            "name": sat.get("name"),
+            "regime": sat.get("regime"),
+            "status": sat.get("status"),
+            "propagation_available": False,
+            "reason": sat.get("reason") or "Complete GP/OMM elements not available for this satellite",
+            "frame": "TEME / WGS-72",
+        }
+
+    state = trajectory_service.get_state(omm_data, target_dt)
+    resp = state.to_dict()
+    resp["id"] = id
+    resp["propagation_available"] = state.is_valid
+    return resp
+
+
+@router.get("/{id}/trajectory")
+def get_satellite_trajectory(
+    id: str,
+    start: Optional[str] = Query(None, description="Start UTC ISO timestamp (default now)"),
+    duration_seconds: Optional[float] = Query(None, description="Arc duration in seconds (default 1 orbital period)"),
+    samples: int = Query(180, ge=30, le=720, description="Number of trajectory samples"),
+    db: Session = Depends(get_db),
+    user: Optional[UserProfile] = Depends(get_optional_user),
+):
+    """Retrieve SGP4 propagated orbit arc trajectory samples in TEME & ITRF coordinates."""
+    sat = resolve_satellite(id, db, user)
+    omm_data = sat.get("omm")
+    if not omm_data and sat.get("status") != "unsupported" and sat.get("last_a_km") and sat.get("last_inc_deg") is not None:
+        synthesized = synthesize_omm_from_elements(
+            norad_cat_id=sat.get("norad_id", id),
+            name=sat.get("name", ""),
+            a_km=sat.get("last_a_km"),
+            inc_deg=sat.get("last_inc_deg"),
+            ecc=sat.get("last_ecc"),
+            epoch=sat.get("last_obs") or sat.get("as_of"),
+            regime=sat.get("regime"),
+        )
+        if synthesized:
+            omm_data = synthesized.to_dict()
+
+    start_dt = None
+    if start:
+        try:
+            start_dt = datetime.fromisoformat(start.replace("Z", "+00:00"))
+        except Exception:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid ISO-8601 UTC timestamp format for 'start': {start}",
+            )
+
+    base_response = {
         "id": id,
         "name": sat.get("name"),
         "regime": sat.get("regime"),
@@ -151,3 +234,20 @@ def get_satellite_trajectory(
         "last_obs_date": sat.get("last_obs") or sat.get("as_of"),
         "reference_frame": "TEME / WGS-72 Mean Brouwer",
     }
+
+    if not omm_data:
+        base_response["propagation_available"] = False
+        base_response["reason"] = sat.get("reason") or "Complete GP/OMM elements not available for this satellite"
+        base_response["samples"] = []
+        return base_response
+
+    traj = trajectory_service.get_trajectory(
+        omm_data,
+        start_utc=start_dt,
+        duration_seconds=duration_seconds,
+        samples=samples,
+    )
+    base_response.update(traj)
+    base_response["propagation_available"] = True
+    return base_response
+

@@ -9,8 +9,8 @@ import './ArchitecturalDossierExplorer.css';
  */
 const StarlinkCadSvg: React.FC = () => (
   <g aria-label="STARLINK-31527 CAD orthographic plan and side elevation">
-    {/* Plan View */}
-    <rect x="78" y="34" width="118" height="38" fill="rgba(44, 181, 212, 0.1)" stroke="#2cb5d4" strokeWidth="1.2" />
+    {/* Plan View with Animated Photovoltaic Shimmer */}
+    <rect x="78" y="34" width="118" height="38" fill="rgba(44, 181, 212, 0.1)" stroke="#2cb5d4" strokeWidth="1.2" className="cad-pv-panel" />
     <line x1="98" y1="34" x2="98" y2="72" stroke="rgba(44, 181, 212, 0.4)" strokeWidth="0.8" />
     <line x1="118" y1="34" x2="118" y2="72" stroke="rgba(44, 181, 212, 0.4)" strokeWidth="0.8" />
     <line x1="138" y1="34" x2="138" y2="72" stroke="rgba(44, 181, 212, 0.4)" strokeWidth="0.8" />
@@ -18,24 +18,35 @@ const StarlinkCadSvg: React.FC = () => (
     <line x1="178" y1="34" x2="178" y2="72" stroke="rgba(44, 181, 212, 0.4)" strokeWidth="0.8" />
     <line x1="78" y1="47" x2="196" y2="47" stroke="rgba(44, 181, 212, 0.3)" strokeWidth="0.8" />
     <line x1="78" y1="60" x2="196" y2="60" stroke="rgba(44, 181, 212, 0.3)" strokeWidth="0.8" />
+
+    {/* Shimmer Light Bar */}
+    <line x1="82" y1="34" x2="82" y2="72" stroke="rgba(226, 241, 255, 0.65)" strokeWidth="2" className="cad-solar-shimmer" />
+
     <line x1="196" y1="44" x2="210" y2="49" stroke="#e2f1ff" strokeWidth="1.2" />
     <line x1="196" y1="62" x2="210" y2="57" stroke="#e2f1ff" strokeWidth="1.2" />
     <rect x="210" y="38" width="44" height="30" fill="#0d1b2e" stroke="#e2f1ff" strokeWidth="1.4" />
     <rect x="215" y="42" width="15" height="22" fill="none" stroke="rgba(226, 241, 255, 0.5)" strokeWidth="0.9" />
     <rect x="234" y="42" width="15" height="22" fill="none" stroke="rgba(44, 181, 212, 0.7)" strokeWidth="0.9" />
-    <polygon points="254,49 278,41 278,65 254,57" fill="rgba(44, 181, 212, 0.18)" stroke="rgba(44, 181, 212, 0.65)" strokeWidth="0.9" strokeDasharray="2 2" />
-    <text x="260" y="37" fill="#2cb5d4" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">KR-ION PLUME</text>
+
+    {/* Pulsating Kr-Ion Thruster Plume */}
+    <polygon points="254,49 284,40 284,66 254,57" fill="rgba(44, 181, 212, 0.28)" stroke="#2cb5d4" strokeWidth="1.2" strokeDasharray="3 2" className="cad-thruster-plume" />
+    <circle cx="268" cy="53" r="1.5" fill="#7dd3fc" className="cad-plume-particle p-1" />
+    <circle cx="278" cy="48" r="1.2" fill="#7dd3fc" className="cad-plume-particle p-2" />
+    <circle cx="282" cy="58" r="1.4" fill="#7dd3fc" className="cad-plume-particle p-3" />
+    <text x="260" y="35" fill="#2cb5d4" fontSize="9.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">KR-ION PLUME</text>
+
     {/* Side Elevation */}
     <line x1="78" y1="108" x2="210" y2="108" stroke="#2cb5d4" strokeWidth="2" />
     <rect x="210" y="103" width="44" height="9" fill="#0d1b2e" stroke="#e2f1ff" strokeWidth="1.2" />
-    <polygon points="218,112 204,138 232,138" fill="rgba(44, 181, 212, 0.12)" stroke="rgba(44, 181, 212, 0.45)" strokeWidth="0.8" strokeDasharray="2 2" />
-    <polygon points="242,112 228,138 256,138" fill="rgba(44, 181, 212, 0.12)" stroke="rgba(44, 181, 212, 0.45)" strokeWidth="0.8" strokeDasharray="2 2" />
+    {/* Phased Array Downlink Radiation Fan */}
+    <polygon points="218,112 198,142 238,142" fill="rgba(44, 181, 212, 0.15)" stroke="rgba(44, 181, 212, 0.65)" strokeWidth="0.9" strokeDasharray="2 2" className="cad-phased-array-beam" />
+    <polygon points="242,112 222,142 262,142" fill="rgba(44, 181, 212, 0.15)" stroke="rgba(44, 181, 212, 0.65)" strokeWidth="0.9" strokeDasharray="2 2" className="cad-phased-array-beam" />
     <line x1="78" y1="22" x2="254" y2="22" stroke="#647890" strokeWidth="0.8" />
     <line x1="78" y1="18" x2="78" y2="26" stroke="#647890" strokeWidth="0.8" />
     <line x1="254" y1="18" x2="254" y2="26" stroke="#647890" strokeWidth="0.8" />
-    <text x="132" y="19" fill="#94a3b8" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">ARRAY SPAN: 8.10m</text>
-    <text x="14" y="111" fill="#647890" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">SIDE ELEV</text>
-    <text x="14" y="42" fill="#647890" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">PLAN VIEW</text>
+    <text x="122" y="18" fill="#94a3b8" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">ARRAY SPAN: 8.10m</text>
+    <text x="10" y="111" fill="#647890" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">SIDE ELEV</text>
+    <text x="10" y="42" fill="#647890" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">PLAN VIEW</text>
   </g>
 );
 
@@ -47,23 +58,25 @@ const IssCadSvg: React.FC = () => (
   <g aria-label="ISS (ZARYA) CAD orthographic integrated truss and solar array structure">
     {/* Main Integrated Truss Horizontal Spine */}
     <line x1="72" y1="79" x2="268" y2="79" stroke="#e2f1ff" strokeWidth="2.2" />
-    {/* 4 Pairs of Solar Array Wings */}
-    <rect x="80" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    <rect x="80" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    <rect x="104" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    <rect x="104" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    <rect x="218" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    <rect x="218" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    <rect x="242" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    <rect x="242" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.12)" stroke="#2cb5d4" strokeWidth="1.1" />
-    {/* Central Pressurized Module Stack (Zarya / Zvezda / Destiny / Harmony) */}
+    {/* 4 Pairs of Solar Array Wings with Gimbal Shimmer */}
+    <rect x="80" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    <rect x="80" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    <rect x="104" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    <rect x="104" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    <rect x="218" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    <rect x="218" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    <rect x="242" y="28" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    <rect x="242" y="86" width="18" height="44" fill="rgba(44, 181, 212, 0.14)" stroke="#2cb5d4" strokeWidth="1.1" className="iss-array-wing" />
+    {/* Central Pressurized Module Stack */}
     <rect x="156" y="42" width="18" height="76" fill="#0d1b2e" stroke="#e2f1ff" strokeWidth="1.4" />
     <rect x="138" y="64" width="54" height="14" fill="#0d1b2e" stroke="#e2f1ff" strokeWidth="1.2" />
-    {/* Progress Aft Reboost Thruster Vector */}
-    <polygon points="165,118 155,142 175,142" fill="rgba(234, 179, 8, 0.22)" stroke="#eab308" strokeWidth="1" strokeDasharray="2 2" />
-    <text x="182" y="138" fill="#eab308" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">PROGRESS REBOOST ΔV</text>
+    {/* Animated Flashing Docking Port Beacon */}
+    <circle cx="165" cy="42" r="2.5" fill="#38bdf8" className="iss-docking-beacon" />
+    {/* Animated Progress Aft Reboost Thruster Plume */}
+    <polygon points="165,118 152,146 178,146" fill="rgba(234, 179, 8, 0.35)" stroke="#eab308" strokeWidth="1.2" strokeDasharray="2 2" className="iss-reboost-plume" />
+    <text x="182" y="138" fill="#eab308" fontSize="9.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">PROGRESS REBOOST ΔV</text>
     <line x1="72" y1="18" x2="268" y2="18" stroke="#647890" strokeWidth="0.8" />
-    <text x="128" y="15" fill="#94a3b8" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">TRUSS SPAN: 109.0m</text>
+    <text x="120" y="14" fill="#94a3b8" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">TRUSS SPAN: 109.0m</text>
   </g>
 );
 
@@ -84,19 +97,71 @@ const CosmosCadSvg: React.FC = () => (
     <polygon points="150,42 180,42 192,56 192,88 180,102 150,102 138,88 138,56" fill="#0d1b2e" stroke="#e2f1ff" strokeWidth="1.4" />
     <circle cx="165" cy="72" r="18" fill="none" stroke="#2cb5d4" strokeWidth="1.3" />
     <circle cx="165" cy="72" r="9" fill="rgba(44, 181, 212, 0.2)" stroke="#e2f1ff" strokeWidth="1" />
-    {/* Forward Optical Boresight Cone */}
-    <polygon points="156,42 142,16 188,16 174,42" fill="rgba(44, 181, 212, 0.14)" stroke="rgba(44, 181, 212, 0.55)" strokeWidth="0.9" strokeDasharray="2 2" />
-    <text x="195" y="25" fill="#2cb5d4" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">OPTICAL BORESIGHT</text>
-    {/* Co-Orbital Rendezvous Vector Callout */}
-    <text x="95" y="132" fill="#eab308" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">CO-ORBITAL PHASING PLANE: 97.3° SSO</text>
+    {/* Animated Forward Optical Boresight Cone */}
+    <polygon points="156,42 136,12 194,12 174,42" fill="rgba(44, 181, 212, 0.22)" stroke="rgba(44, 181, 212, 0.75)" strokeWidth="1.1" strokeDasharray="2 2" className="cosmos-optical-cone" />
+    <line x1="165" y1="42" x2="165" y2="12" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="3 2" className="cosmos-laser-axis" />
+    <text x="198" y="24" fill="#2cb5d4" fontSize="9.5" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">OPTICAL BORESIGHT</text>
+    {/* Co-Orbital Phasing Target Reticle */}
+    <circle cx="165" cy="72" r="28" fill="none" stroke="rgba(234, 179, 8, 0.45)" strokeWidth="0.8" strokeDasharray="3 3" className="cosmos-reticle-spin" />
+    <text x="72" y="134" fill="#eab308" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">CO-ORBITAL PHASING PLANE: 97.3° SSO</text>
+  </g>
+);
+
+/**
+ * Specimen 3: BEIDOU-14 / TELEMETRY VOID
+ * Cinematic Datamoshed CAD Blueprint indicating insufficient orbital data
+ */
+const DatamoshCadSvg: React.FC = () => (
+  <g aria-label="BEIDOU 14 Datamoshed telemetry void and signal degradation animation">
+    {/* Corrupted Ground Reticle & Distressed Coordinate Frame */}
+    <ellipse cx="230" cy="79" rx="140" ry="48" fill="none" stroke="rgba(180, 83, 42, 0.35)" strokeWidth="1.2" strokeDasharray="4 4" className="datamosh-orbit-ring" />
+    <circle cx="230" cy="79" r="28" fill="#180e0c" stroke="#b4532a" strokeWidth="1.4" />
+    <line x1="230" y1="20" x2="230" y2="138" stroke="rgba(180, 83, 42, 0.25)" strokeWidth="1" strokeDasharray="3 3" />
+    <line x1="90" y1="79" x2="370" y2="79" stroke="rgba(180, 83, 42, 0.25)" strokeWidth="1" strokeDasharray="3 3" />
+
+    {/* Glitching Macroblock Slices (Simulated P-frame corruption) */}
+    <rect x="110" y="32" width="75" height="14" fill="rgba(180, 83, 42, 0.45)" className="datamosh-block d-blk-1" />
+    <rect x="250" y="44" width="90" height="16" fill="rgba(44, 181, 212, 0.35)" className="datamosh-block d-blk-2" />
+    <rect x="140" y="68" width="120" height="22" fill="rgba(22, 40, 58, 0.85)" stroke="#b4532a" strokeWidth="1" className="datamosh-block d-blk-3" />
+    <rect x="270" y="96" width="85" height="18" fill="rgba(180, 83, 42, 0.4)" className="datamosh-block d-blk-4" />
+    <rect x="95" y="112" width="110" height="12" fill="rgba(44, 181, 212, 0.3)" className="datamosh-block d-blk-5" />
+
+    {/* Horizontal Signal Scanlines */}
+    <line x1="60" y1="48" x2="400" y2="48" stroke="#ef4444" strokeWidth="1" className="datamosh-scanline s-1" />
+    <line x1="80" y1="84" x2="420" y2="84" stroke="#f59e0b" strokeWidth="1.2" className="datamosh-scanline s-2" />
+    <line x1="40" y1="120" x2="380" y2="120" stroke="#2cb5d4" strokeWidth="1" className="datamosh-scanline s-3" />
+
+    {/* Central Editorial Warning Callout Box */}
+    <rect x="92" y="44" width="280" height="64" fill="#0c121d" stroke="#b4532a" strokeWidth="1.4" rx="2" className="datamosh-warning-box" />
+    <text x="104" y="64" fill="#f59e0b" fontSize="9.5" fontWeight="700" fontFamily="'JetBrains Mono', ui-monospace, monospace" className="datamosh-text-blink">
+      [!] SIGNAL DEGRADED // INSUFFICIENT DATA
+    </text>
+    <text x="104" y="80" fill="#e2f1ff" fontSize="8.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+      EPHEMERIS VOID: SGP4 SYNTHESIS INHIBITED
+    </text>
+    <text x="104" y="95" fill="#94a3b8" fontSize="8" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+      NORAD 38774 · CCSDS OMM BROUWER RECORD INCOMPLETE
+    </text>
+
+    {/* Corrupted Hex Telemetry Stream Lines */}
+    <text x="64" y="24" fill="#647890" fontSize="8.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+      ERR: 0x4E_NO_OMM // NULL_VECTOR [FRAME_CORRUPT]
+    </text>
+    <text x="238" y="142" fill="#b4532a" fontSize="8.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+      CARRIER_LOST // SEARCHING PASS...
+    </text>
   </g>
 );
 
 interface SpacecraftCadProps {
   index: number;
+  isDataVoid?: boolean;
 }
 
-const SpacecraftCadSchematic: React.FC<SpacecraftCadProps> = ({ index }) => {
+const SpacecraftCadSchematic: React.FC<SpacecraftCadProps> = ({ index, isDataVoid }) => {
+  if (isDataVoid || index === 3) {
+    return <DatamoshCadSvg />;
+  }
   switch (index) {
     case 1:
       return <IssCadSvg />;
@@ -173,7 +238,6 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
     <div className="sec03-stage-right" id="sec03StageWidget" aria-label="Architectural satellite dossier specimen explorer">
       {/* Top Catalogue Specimen Switcher */}
       <div className="dossier-catalogue-bar">
-        <span>PUBLIC CATALOGUE SPECIMEN // CLICK TO INSPECT</span>
         <div
           role="tablist"
           aria-label="Catalogue specimen selector"
@@ -205,35 +269,37 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
       <div className="sec03-exploded-stage">
         {/* FOREGROUND PLANE: Left-Overlapping SATELLITE DOSSIER Card */}
         <div className="dossier-floating-card" id="dossierCard">
-          <div className="dossier-header">
-            <span>SATELLITE DOSSIER</span>
-            <span className="dossier-live-dot" id="dossierDot" aria-hidden="true" />
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">NORAD ID</span>
-            <span className="dossier-val" id="dosNorad">{activeSpecimen.norad}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">NAME</span>
-            <span className="dossier-val" id="dosName">{activeSpecimen.name}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">REGIME</span>
-            <span className="dossier-val cyan" id="dosRegime">{activeSpecimen.regime}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">INCLINATION</span>
-            <span className="dossier-val" id="dosInc">{activeSpecimen.inc}</span>
-          </div>
-          <div className="dossier-row">
-            <span className="dossier-label">PERIOD</span>
-            <span className="dossier-val" id="dosPeriod">{activeSpecimen.period}</span>
-          </div>
+          <div key={activeSpecimen.id} className="section-panel-enter">
+            <div className="dossier-header">
+              <span>SATELLITE DOSSIER</span>
+              <span className="dossier-live-dot" id="dossierDot" aria-hidden="true" />
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">NORAD ID</span>
+              <span className="dossier-val" id="dosNorad">{activeSpecimen.norad}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">NAME</span>
+              <span className="dossier-val" id="dosName">{activeSpecimen.name}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">REGIME</span>
+              <span className="dossier-val cyan" id="dosRegime">{activeSpecimen.regime}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">INCLINATION</span>
+              <span className="dossier-val" id="dosInc">{activeSpecimen.inc}</span>
+            </div>
+            <div className="dossier-row">
+              <span className="dossier-label">PERIOD</span>
+              <span className="dossier-val" id="dosPeriod">{activeSpecimen.period}</span>
+            </div>
 
-          {/* Satellite Story Summary Badge */}
-          <div className="dossier-story-badge" id="dosStoryBox">
-            <strong>{activeSpecimen.storyTitle}</strong>
-            {activeSpecimen.storyDesc}
+            {/* Satellite Story Summary Badge */}
+            <div className="dossier-story-badge" id="dosStoryBox">
+              <strong>{activeSpecimen.storyTitle}</strong>
+              {activeSpecimen.storyDesc}
+            </div>
           </div>
 
           <button
@@ -287,7 +353,7 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
 
                 {/* Dynamic Spacecraft Orthographic CAD Group (Swapped per Satellite) */}
                 <g id="cadSpacecraftGroup">
-                  <SpacecraftCadSchematic index={activeIdx} />
+                  <SpacecraftCadSchematic index={activeIdx} isDataVoid={activeSpecimen.isDataVoid} />
                 </g>
               </svg>
 
@@ -321,17 +387,17 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
                   <line x1="0" y1="62" x2="460" y2="62" stroke="rgba(44, 181, 212, 0.08)" strokeWidth="1" />
 
                   {/* Y-Axis Altitude Labels */}
-                  <text id="yAxisTop" x="6" y="16" fill="#556982" fontSize="7" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+                  <text id="yAxisTop" x="6" y="16" fill="#556982" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
                     {activeSpecimen.yTop}
                   </text>
-                  <text id="yAxisBot" x="6" y="76" fill="#556982" fontSize="7" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+                  <text id="yAxisBot" x="6" y="76" fill="#556982" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">
                     {activeSpecimen.yBot}
                   </text>
 
                   {/* 7-Day 90% Split-Conformal Forecast Envelope (x = 365..460) */}
                   <polygon id="svgForecastFan" points={activeSpecimen.forecastFan} fill="rgba(44, 181, 212, 0.16)" />
                   <line x1="365" y1="0" x2="365" y2="82" stroke="rgba(44, 181, 212, 0.45)" strokeWidth="1" strokeDasharray="2 2" />
-                  <text x="370" y="11" fill="#2cb5d4" fontSize="7.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">7D 90% CI</text>
+                  <text x="370" y="12" fill="#2cb5d4" fontSize="9.5" fontFamily="'JetBrains Mono', ui-monospace, monospace">7D 90% CI</text>
 
                   {/* Detected Maneuver Vertical Markers */}
                   {activeSpecimen.b1 && (
@@ -349,9 +415,9 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
                       <text
                         id="svgBurnText1"
                         x={activeSpecimen.b1.x + 4}
-                        y="11"
+                        y="12"
                         fill="#eab308"
-                        fontSize="7.5"
+                        fontSize="9.5"
                         fontFamily="'JetBrains Mono', ui-monospace, monospace"
                       >
                         {activeSpecimen.b1.label}
@@ -383,9 +449,9 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
                       <text
                         id="svgBurnText2"
                         x={activeSpecimen.b2.x + 4}
-                        y="11"
+                        y="12"
                         fill="#eab308"
-                        fontSize="7.5"
+                        fontSize="9.5"
                         fontFamily="'JetBrains Mono', ui-monospace, monospace"
                       >
                         {activeSpecimen.b2.label}
@@ -440,7 +506,10 @@ export const ArchitecturalDossierExplorer: React.FC<ArchitecturalDossierExplorer
               <span className="tle-mono" id="tleLineText" title={activeSpecimen.tle}>
                 {activeSpecimen.tle}
               </span>
-              <span className="coverage-mono" id="coverageMonoText">
+              <span
+                className={`coverage-mono ${activeSpecimen.isDataVoid ? 'data-void' : ''}`}
+                id="coverageMonoText"
+              >
                 {activeSpecimen.cov}
               </span>
             </div>

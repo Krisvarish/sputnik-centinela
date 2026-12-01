@@ -93,6 +93,17 @@ def test_tle_validation():
     assert "checksum" in res_bad["error"].lower()
 
 
+def test_clean_url_spa_fallback():
+    client = TestClient(app.app)
+    for route in ["/catalog", "/satellite/25544", "/events", "/science", "/workspace/overview"]:
+        res = client.get(route)
+        assert res.status_code == 200, f"Expected 200 for {route}, got {res.status_code}"
+        assert "text/html" in res.headers.get("content-type", "")
+
+    assert client.get("/api/v1/nonexistent-endpoint").status_code == 404
+    assert client.get("/static/nonexistent-asset.js").status_code == 404
+
+
 if __name__ == "__main__":
     test_api_health_and_data_dir()
     test_api_meta_and_stats()

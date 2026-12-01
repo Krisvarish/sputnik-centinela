@@ -51,7 +51,7 @@ export const SignUpPage: React.FC = () => {
     <div className="auth-page-wrapper">
       <PublicHeader />
 
-      <main className="auth-main" role="main">
+      <main className="auth-main page-route-enter" role="main">
         <div className="auth-card">
           <div className="auth-card-header">
             <span className="auth-kicker mono">NEW ACCOUNT REGISTRATION</span>

@@ -9,9 +9,9 @@ interface Chapter {
 
 const CHAPTERS: Chapter[] = [
   { id: 'hero-chapter', num: '01', label: 'Archive' },
-  { id: 'science-chapter', num: '02', label: 'Science' },
-  { id: 'public-chapter', num: '03', label: 'Explore & Analyse' },
-  { id: 'private-chapter', num: '04', label: 'My Satellites' },
+  { id: 'public-chapter', num: '02', label: 'Explore & Analyse' },
+  { id: 'private-chapter', num: '03', label: 'My Satellites' },
+  { id: 'operations-chapter', num: '04', label: 'Operations' },
 ];
 
 export const ChapterProgressRail: React.FC = () => {

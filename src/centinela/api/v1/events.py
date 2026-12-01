@@ -70,6 +70,30 @@ def get_event(
     }
 
 
+def _require_mutable_event(
+    event_id: str,
+    current_user: UserProfile,
+    db: Session,
+) -> AnomalyEvent:
+    """
+    Resolve an AnomalyEvent and verify caller holds operator access on its owning spacecraft.
+    Public catalog events (spacecraft_id is None) are read-only and return 403.
+    """
+    ev = db.query(AnomalyEvent).filter(AnomalyEvent.id == event_id).first()
+    if not ev:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+    if not ev.spacecraft_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Public catalog events are read-only; only private spacecraft events can be modified",
+        )
+
+    from centinela.auth.dependencies import require_spacecraft_access
+    require_spacecraft_access(ev.spacecraft_id, min_role="operator", current_user=current_user, db=db)
+    return ev
+
+
 @router.patch("/{id}")
 def update_event_review(
     id: str,
@@ -77,14 +101,8 @@ def update_event_review(
     current_user: UserProfile = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Update event review state (reviewed, dismissed). Enforces operator access."""
-    ev = db.query(AnomalyEvent).filter(AnomalyEvent.id == id).first()
-    if not ev:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
-    if ev.spacecraft_id:
-        from centinela.auth.dependencies import require_spacecraft_access
-        require_spacecraft_access(ev.spacecraft_id, min_role="operator", current_user=current_user, db=db)
+    """Update event review state (reviewed, dismissed). Enforces operator access on private spacecraft."""
+    ev = _require_mutable_event(id, current_user, db)
 
     ev.review_state = req.review_state
     if req.review_notes:
@@ -99,14 +117,8 @@ def acknowledge_event(
     current_user: UserProfile = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Acknowledge an anomaly event. Enforces operator access."""
-    ev = db.query(AnomalyEvent).filter(AnomalyEvent.id == id).first()
-    if not ev:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
-    if ev.spacecraft_id:
-        from centinela.auth.dependencies import require_spacecraft_access
-        require_spacecraft_access(ev.spacecraft_id, min_role="operator", current_user=current_user, db=db)
+    """Acknowledge an anomaly event. Enforces operator access on private spacecraft."""
+    ev = _require_mutable_event(id, current_user, db)
 
     ev.review_state = "acknowledged"
     ev.confirmed = True

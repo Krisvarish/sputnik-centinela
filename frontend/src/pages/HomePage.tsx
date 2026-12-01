@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Compass,
   ArrowRight,
   Lock,
   ChevronDown,
@@ -21,7 +20,6 @@ import { ScrollProgressIndicator } from '../components/ScrollProgressIndicator';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { SatelliteHeroAnimation } from '../components/SatelliteHeroAnimation';
-import { AstrodynamicsVisualizer } from '../components/AstrodynamicsVisualizer';
 import { ArchitecturalDossierExplorer } from '../components/ArchitecturalDossierExplorer';
 import { CustomSatelliteCommissioningBlueprint } from '../components/CustomSatelliteCommissioningBlueprint';
 import { useAuth } from '../context/AuthContext';
@@ -38,7 +36,6 @@ const getAssetUrl = (assetPath: string) => `${import.meta.env.BASE_URL}${assetPa
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
   const [stats, setStats] = useState<CatalogStats | null>(null);
-  const [activeStep, setActiveStep] = useState<number>(1);
   const navigate = useNavigate();
   const pageContainerRef = useRef<HTMLDivElement>(null);
   const heroSatRef = useRef<HTMLDivElement>(null);
@@ -103,29 +100,7 @@ export const HomePage: React.FC = () => {
         }
 
         // =====================================================================
-        // SECTION 02 — SCIENCE IN PRACTICE (METHODOLOGY)
-        // Never hide content with permanent opacity 0; trigger entrance smoothly on enter
-        // =====================================================================
-        ScrollTrigger.create({
-          trigger: '#science-chapter',
-          start: 'top 85%',
-          once: true,
-          onEnter: () => {
-            gsap.fromTo(
-              '#science-chapter .science-reveal-group',
-              { y: 16, opacity: 0.5 },
-              { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
-            );
-            gsap.fromTo(
-              '#science-chapter .science-step-card',
-              { y: 16, opacity: 0.5 },
-              { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, delay: 0.08, ease: 'power2.out' }
-            );
-          },
-        });
-
-        // =====================================================================
-        // SECTION 03 — EXPLORE & ANALYSE (DOSSIER EXPLORER)
+        // SECTION 02 — EXPLORE & ANALYSE (DOSSIER EXPLORER)
         // =====================================================================
         ScrollTrigger.create({
           trigger: '#public-chapter',
@@ -212,11 +187,11 @@ export const HomePage: React.FC = () => {
     { scope: pageContainerRef }
   );
 
-  const scrollToScience = () => {
+  const scrollToExplore = () => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo('#science-chapter', { offset: -76 });
+      lenisRef.current.scrollTo('#public-chapter', { offset: -76 });
     } else {
-      const el = document.getElementById('science-chapter');
+      const el = document.getElementById('public-chapter');
       if (el) {
         const top = el.getBoundingClientRect().top + window.scrollY - 76;
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
@@ -261,19 +236,17 @@ export const HomePage: React.FC = () => {
             <div className="hero-eyebrow-strip hero-stagger-item">
               <span className="eyebrow-cross mono">+</span>
               <span className="eyebrow-label mono">EARTH ORBITAL ARCHIVE</span>
-              <span className="hero-regimes-faint mono">LEO // GEO</span>
+              <span className="hero-regimes-faint mono">LEO · MEO · GEO</span>
             </div>
 
             {/* Headline */}
             <h1 className="hero-editorial-headline font-editorial hero-stagger-item">
-              Understand<br />
-              what moves<br />
-              above us.
+              Understand what moves above us.
             </h1>
 
             {/* Subtitle */}
             <p className="hero-narrative-lead hero-stagger-item">
-              Precision trajectory forecasting and maneuver intelligence. Sputnik Centinela combines high-quality orbital data with physics-based prediction and machine-learned residual estimation to deliver rigorous, interpretable satellite intelligence.
+              Precision trajectory forecasting and maneuver intelligence. Sputnik Centinela combines high-quality orbital data with physics-based prediction and residual learning for interpretable satellite tracking.
             </p>
 
             {/* Actions */}
@@ -303,20 +276,20 @@ export const HomePage: React.FC = () => {
             <div className="hero-verified-strip hero-stagger-item">
               <div className="strip-item">
                 <span className="strip-number font-editorial">{stats?.total_satellites ?? 445}</span>
-                <span className="strip-label">Spacecraft in catalogue</span>
+                <span className="strip-label">Spacecraft tracked</span>
+                <span className="strip-footnote">Across LEO, MEO &amp; GEO</span>
               </div>
 
               <div className="strip-item">
                 <span className="strip-number font-editorial">{stats?.satellites_with_events ?? 101}</span>
-                <span className="strip-label">Detected maneuvers</span>
+                <span className="strip-label">Maneuver histories</span>
+                <span className="strip-footnote">Confirmed &Delta;V step burns</span>
               </div>
 
               <div className="strip-item">
                 <span className="strip-number font-editorial">90%</span>
-                <span className="strip-label">
-                  Conformal coverage*
-                  <small className="strip-footnote">* Calibrated evaluation set. See methodology.</small>
-                </span>
+                <span className="strip-label">Conformal coverage</span>
+                <span className="strip-footnote">Calibrated evaluation intervals</span>
               </div>
             </div>
           </div>
@@ -330,155 +303,27 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Scroll cue leading into Section 2 */}
+        {/* Scroll cue leading into Explore & Analyse */}
         <div
           className="hero-scroll-cue"
-          onClick={scrollToScience}
+          onClick={scrollToExplore}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              scrollToExplore();
+            }
+          }}
           role="button"
           tabIndex={0}
-          aria-label="Scroll to Science in Practice chapter"
+          aria-label="Scroll to Explore and Analyse chapter"
         >
-          <span className="cue-label mono">SCIENCE IN PRACTICE</span>
+          <span className="cue-label mono">EXPLORE &amp; ANALYSE</span>
           <ChevronDown size={14} className="cue-icon" />
         </div>
       </section>
 
       {/* =========================================================================
-          CHAPTER 02 — SCIENCE IN PRACTICE (Warm Paper Natural Flow)
-          ========================================================================= */}
-      <section id="science-chapter" className="science-chapter-section" aria-label="Science in Practice">
-        <div className="section-container">
-          {/* Chapter Rule & Kicker */}
-          <div className="chapter-kicker-row science-reveal-group">
-            <span className="chapter-kicker-tag mono">+ SCIENCE IN PRACTICE</span>
-            <span className="chapter-kicker-line" />
-            <span className="chapter-kicker-meta mono">WGS-72 // BROUWER-LYDDANE MEAN</span>
-          </div>
-
-          {/* Section Heading */}
-          <div className="science-heading-block">
-            <h2 className="science-headline font-editorial science-reveal-group">
-              From observations to insight.
-            </h2>
-            <p className="science-lead-text science-reveal-group">
-              We combine multi-source orbital data, high-fidelity propagation, and statistical learning to detect maneuvers, estimate trajectories, and quantify uncertainty.
-            </p>
-            <div className="science-action-row science-reveal-group">
-              <Button
-                variant="outline"
-                size="md"
-                onClick={() => navigate('/science')}
-                icon={<ArrowRight size={16} />}
-              >
-                Our Methodology
-              </Button>
-            </div>
-          </div>
-
-          {/* Natural Flow 2-Column Section: 3 Steps + Interactive Astrodynamics Visualizer */}
-          <div className="science-flow-grid">
-            {/* Left Column: Natural Flow Steps (No pinning) */}
-            <div className="science-steps-col" role="region" aria-label="Methodology stages">
-              {/* Step 1: Observation */}
-              <div
-                className={`science-step-card ${activeStep === 1 ? 'is-active' : ''}`}
-                onClick={() => setActiveStep(1)}
-                onMouseEnter={() => setActiveStep(1)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveStep(1);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-pressed={activeStep === 1}
-                aria-label="Stage 1: Observation. Continuous TLE, sensor data and public sources."
-              >
-                <div className="step-tag mono">
-                  <span className="step-num">1</span>
-                  <span className="step-title">OBSERVATION</span>
-                </div>
-                <h3 className="step-heading font-editorial">
-                  Continuous TLE, sensor data &amp; public sources
-                </h3>
-                <p className="step-prose">
-                  Ingestion of verified Two-Line Elements (TLE) and Space-Track General Perturbations (GP) ephemerides. Raw osculating state vectors are converted into Brouwer-Lyddane mean orbital elements while strictly preserving unmeasured observation spans as authentic gaps.
-                </p>
-              </div>
-
-              {/* Step 2: Propagation */}
-              <div
-                className={`science-step-card ${activeStep === 2 ? 'is-active' : ''}`}
-                onClick={() => setActiveStep(2)}
-                onMouseEnter={() => setActiveStep(2)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveStep(2);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-pressed={activeStep === 2}
-                aria-label="Stage 2: Propagation. Physics-based analytical orbital models."
-              >
-                <div className="step-tag mono">
-                  <span className="step-num">2</span>
-                  <span className="step-title">PROPAGATION</span>
-                </div>
-                <h3 className="step-heading font-editorial">
-                  Physics-based analytical orbital models
-                </h3>
-                <p className="step-prose">
-                  Calculates Keplerian mean motion and models Earth oblateness (J2) secular nodal precession. This analytical baseline serves as the invariant ground truth against which unexpected station-keeping and orbit-raising maneuvers are detected.
-                </p>
-              </div>
-
-              {/* Step 3: Analysis */}
-              <div
-                className={`science-step-card ${activeStep === 3 ? 'is-active' : ''}`}
-                onClick={() => setActiveStep(3)}
-                onMouseEnter={() => setActiveStep(3)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveStep(3);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-pressed={activeStep === 3}
-                aria-label="Stage 3: Analysis. Residual learning and maneuver detection."
-              >
-                <div className="step-tag mono">
-                  <span className="step-num">3</span>
-                  <span className="step-title">ANALYSIS</span>
-                </div>
-                <h3 className="step-heading font-editorial">
-                  Residual learning &amp; maneuver detection
-                </h3>
-                <p className="step-prose">
-                  Inductive split-conformal prediction intervals guarantee 90% finite-sample marginal coverage. Machine learning residual corrections are deployed strictly where they demonstrate verified empirical skill over physics baselines.
-                </p>
-              </div>
-            </div>
-
-            {/* Right Column: Interactive Astrodynamics Visualizer */}
-            <div className="science-diagram-col">
-              <div className="earth-orbits-stage">
-                <AstrodynamicsVisualizer
-                  activeStep={activeStep as 1 | 2 | 3}
-                  onStepChange={(step) => setActiveStep(step)}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          CHAPTER 03 — EXPLORE & ANALYSE (Deep Aerospace Navy Public Chapter)
+          CHAPTER 02 — EXPLORE & ANALYSE (Deep Aerospace Navy Public Chapter)
           ========================================================================= */}
       <section id="public-chapter" className="public-chapter-section" aria-label="Explore & Analyse">
         <div className="section-container">
@@ -577,6 +422,19 @@ export const HomePage: React.FC = () => {
                   {user ? 'Open Mission Workspace' : 'Sign In to Workspace'}
                 </Button>
               </div>
+
+              <div className="sec04-left-pillars sec04-reveal-group" aria-label="Workspace architecture summary">
+                <div>
+                  <div className="sec04-pillar-num mono">01 // TENANCY</div>
+                  <div className="sec04-pillar-title font-editorial">Isolated Fleet Data</div>
+                  <div className="sec04-pillar-sub">Organization-scoped workspace tables enforced with row-level security.</div>
+                </div>
+                <div>
+                  <div className="sec04-pillar-num mono">02 // INGESTION</div>
+                  <div className="sec04-pillar-title font-editorial">TLE &amp; OMM Ready</div>
+                  <div className="sec04-pillar-sub">Import custom elements, audit burns, and track maneuver triage notes.</div>
+                </div>
+              </div>
             </div>
 
             {/* Right: Single White Archival Card with Custom Satellite Commissioning Blueprint + DATA SOURCES */}
@@ -617,14 +475,22 @@ export const HomePage: React.FC = () => {
           ========================================================================= */}
       <section id="operations-chapter" className="operations-teaser-section" aria-label="Built for Real-World Operations">
         <div className="section-container">
+          <div className="chapter-kicker-row">
+            <span className="chapter-kicker-tag mono">+ BUILT FOR REAL-WORLD OPERATIONS</span>
+            <span className="chapter-kicker-line" />
+            <span className="chapter-kicker-meta mono">90% CONFORMAL VALIDATION</span>
+          </div>
+
           <div className="operations-card">
-            <div className="operations-tag mono">+ BUILT FOR REAL-WORLD OPERATIONS</div>
-            <h3 className="operations-headline font-editorial">
-              Transparent science. Practical insights.
-            </h3>
-            <p className="operations-lead">
-              Every forecast horizon is backed by inductive split-conformal calibration with 90% finite-sample marginal coverage guarantees. We clearly report observation gaps, model limitations, and baseline benchmarks.
-            </p>
+            <div className="operations-copy">
+              <div className="operations-tag mono">+ CALIBRATED TRANSPARENCY</div>
+              <h3 className="operations-headline font-editorial">
+                Transparent science. Practical insights.
+              </h3>
+              <p className="operations-lead">
+                Every forecast horizon is backed by inductive split-conformal calibration with 90% finite-sample marginal coverage guarantees. We clearly report observation gaps, model limitations, and baseline benchmarks.
+              </p>
+            </div>
             <div className="operations-btn-row">
               <Button
                 variant="outline"

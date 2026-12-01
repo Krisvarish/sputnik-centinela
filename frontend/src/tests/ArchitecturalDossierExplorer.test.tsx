@@ -19,7 +19,7 @@ describe('ArchitecturalDossierExplorer Component', () => {
     mockedNavigate.mockReset();
   });
 
-  it('renders all three specimen selector tabs with correct accessibility attributes', () => {
+  it('renders all four specimen selector tabs with correct accessibility attributes', () => {
     render(
       <MemoryRouter>
         <ArchitecturalDossierExplorer />
@@ -30,14 +30,16 @@ describe('ArchitecturalDossierExplorer Component', () => {
     expect(tabList).toBeInTheDocument();
 
     const tabs = screen.getAllByRole('tab');
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     expect(tabs[0]).toHaveTextContent('#1 48274 · STARLINK');
     expect(tabs[1]).toHaveTextContent('#2 25544 · ISS (ZARYA)');
     expect(tabs[2]).toHaveTextContent('#3 53807 · COSMOS-2558');
+    expect(tabs[3]).toHaveTextContent('#4 38774 · BEIDOU-14');
 
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
     expect(tabs[2]).toHaveAttribute('aria-selected', 'false');
+    expect(tabs[3]).toHaveAttribute('aria-selected', 'false');
   });
 
   it('renders initial Starlink specimen details and telemetry HUD box', () => {
@@ -102,8 +104,9 @@ describe('ArchitecturalDossierExplorer Component', () => {
     );
 
     const tabs = screen.getAllByRole('tab');
-    // From Starlink, press ArrowLeft to wrap around to Cosmos-2558
-    fireEvent.keyDown(tabs[0], { key: 'ArrowLeft' });
+    // From Starlink, press ArrowRight twice to get to Cosmos-2558
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
+    fireEvent.keyDown(tabs[1], { key: 'ArrowRight' });
 
     expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('COSMOS-2558')).toBeInTheDocument();
@@ -114,6 +117,29 @@ describe('ArchitecturalDossierExplorer Component', () => {
     expect(screen.getByText('447.8 KM')).toBeInTheDocument();
     expect(screen.getByText('+3.64 M/S')).toBeInTheDocument();
     expect(screen.getByText('EMPIRICAL COVERAGE: 89.9%')).toBeInTheDocument();
+  });
+
+  it('switches to BEIDOU-14 and renders datamoshed insufficient data schematic', () => {
+    render(
+      <MemoryRouter>
+        <ArchitecturalDossierExplorer />
+      </MemoryRouter>
+    );
+
+    const beidouTab = screen.getByRole('tab', { name: /BEIDOU-14/i });
+    fireEvent.click(beidouTab);
+
+    expect(beidouTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('BEIDOU 14')).toBeInTheDocument();
+    expect(screen.getByText('38774')).toBeInTheDocument();
+    expect(screen.getByText('MEO')).toBeInTheDocument();
+    expect(screen.getByText('56.5°')).toBeInTheDocument();
+    expect(screen.getByText('773.1 min')).toBeInTheDocument();
+    expect(screen.getByText(/Complete SGP4\/OMM mean elements are currently unverified/i)).toBeInTheDocument();
+
+    // Datamosh schematic labels
+    expect(screen.getByText(/SIGNAL DEGRADED \/\/ INSUFFICIENT DATA/i)).toBeInTheDocument();
+    expect(screen.getByText(/EPHEMERIS VOID: SGP4 SYNTHESIS INHIBITED/i)).toBeInTheDocument();
   });
 
   it('navigates to satellite profile route when clicking VIEW DETAILS button', () => {

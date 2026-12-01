@@ -127,25 +127,27 @@ export function drawEditorialCalloutText(
   line1: string,
   line2: string
 ): void {
-  pxLine(c, ex, ey, ex + 10, ey, APAL.teal, 1);
-
-  const tx = ex + 14;
-  c.font = '500 7.2px "JetBrains Mono", ui-monospace, monospace';
+  c.font = '700 9.2px "JetBrains Mono", ui-monospace, monospace';
+  const wTitle = c.measureText(numStr + ' ' + titleStr).width;
+  c.font = '500 7.8px "JetBrains Mono", ui-monospace, monospace';
   const w1 = c.measureText(line1).width;
   const w2 = c.measureText(line2).width;
-  const maxW = Math.max(w1, w2, 90);
+  const maxW = Math.max(wTitle, w1, w2, 88);
 
-  c.fillStyle = 'rgba(240, 234, 222, 0.88)';
-  c.fillRect(tx - 3, ey - 6, maxW + 8, 36);
+  const tx = Math.max(8, Math.min(ex + 12, SW - 10 - maxW));
+  pxLine(c, ex, ey, Math.max(ex + 4, tx - 4), ey, APAL.teal, 1);
+
+  c.fillStyle = 'rgba(240, 234, 222, 0.94)';
+  c.fillRect(tx - 4, ey - 8, maxW + 8, 40);
 
   c.fillStyle = APAL.teal;
-  c.font = '700 9px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText(numStr + ' ' + titleStr, tx, ey + 3);
+  c.font = '700 9.2px "JetBrains Mono", ui-monospace, monospace';
+  c.fillText(numStr + ' ' + titleStr, tx, ey + 2);
 
   c.fillStyle = APAL.inkMid;
-  c.font = '500 7.2px "JetBrains Mono", ui-monospace, monospace';
+  c.font = '500 7.8px "JetBrains Mono", ui-monospace, monospace';
   c.fillText(line1, tx, ey + 15);
-  c.fillText(line2, tx, ey + 26);
+  c.fillText(line2, tx, ey + 27);
 }
 
 export function drawEditorialCallout(
@@ -275,15 +277,28 @@ export function renderScene1Observation(
   pxCircleOutline(c, earthCX, earthCY, earthR, APAL.inkMid, 1);
   pxCircleOutline(c, earthCX, earthCY, earthR + 2, APAL.teal, 2);
 
-  // Draw Ground Radar Station Beacons & Labels on the Earth horizon
+  // Draw Ground Radar Station Beacons & Crisp Contrast Labels on the Earth horizon
   for (const st of stations) {
     const sx = Math.round(earthCX + (earthR - 2) * Math.cos(st.phiSt));
     const sy = Math.round(earthCY + (earthR - 2) * Math.sin(st.phiSt));
     pxRect(c, sx - 3, sy - 3, 6, 6, APAL.inkDark);
     pxRect(c, sx - 1, sy - 1, 3, 3, APAL.tealBright);
+
+    c.font = '700 7.6px "JetBrains Mono", ui-monospace, monospace';
+    const labelW = c.measureText(st.label).width;
+    const pillW = Math.ceil(labelW) + 10;
+    const pillH = 13;
+    const pillX = Math.max(8, Math.min(SW - pillW - 8, Math.round(sx - pillW / 2)));
+    const pillY = Math.min(SH - pillH - 6, sy + 7);
+
+    c.fillStyle = 'rgba(22, 40, 58, 0.92)';
+    c.fillRect(pillX, pillY, pillW, pillH);
+    c.strokeStyle = APAL.teal;
+    c.lineWidth = 1;
+    c.strokeRect(pillX + 0.5, pillY + 0.5, pillW - 1, pillH - 1);
+
     c.fillStyle = APAL.white;
-    c.font = '700 6.5px "JetBrains Mono", ui-monospace, monospace';
-    c.fillText(st.label, sx - 36, sy + 14);
+    c.fillText(st.label, pillX + 5, pillY + 9);
   }
 
   // 4. Draw Orbital Pass Trajectory: Osculating Wave (amber) + Brouwer-Lyddane Mean (teal) + Gap
@@ -328,17 +343,23 @@ export function renderScene1Observation(
     pxRect(c, pOut.x - 1, pOut.y - 1, 3, 3, APAL.amber);
     pxRect(c, pIn.x - 1, pIn.y - 1, 3, 3, APAL.amber);
   }
-  const gapCrown = getArcPt(-1.57, 21);
+  const gapCrown = getArcPt(-1.60, 22);
+  const gapLabel = 'UNMEASURED GAP';
+  c.font = '700 7.8px "JetBrains Mono", ui-monospace, monospace';
+  const gapW = c.measureText(gapLabel).width;
+  const gapX = Math.max(8, Math.round(gapCrown.x - gapW / 2) - 10);
+  const gapY = Math.round(gapCrown.y);
+  c.fillStyle = 'rgba(240, 234, 222, 0.94)';
+  c.fillRect(gapX - 4, gapY - 9, Math.ceil(gapW) + 8, 12);
   c.fillStyle = APAL.amber;
-  c.font = '700 7px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText('[AUTHENTIC UNMEASURED GAP]', Math.round(gapCrown.x - 56), Math.round(gapCrown.y));
+  c.fillText(gapLabel, gapX, gapY);
 
   // Top-Left Legend Badge for Osculating vs Mean
   c.fillStyle = APAL.amber;
-  c.font = '600 6.8px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText('+ OSCULATING STATE (a_osc)', 16, 28);
+  c.font = '600 7.8px "JetBrains Mono", ui-monospace, monospace';
+  c.fillText('+ OSCULATING STATE (a_osc)', 14, 26);
   c.fillStyle = APAL.teal;
-  c.fillText('═ BROUWER-LYDDANE MEAN (ā)', 16, 40);
+  c.fillText('═ BROUWER-LYDDANE MEAN (ā)', 14, 39);
 
   // 5. Draw Satellite Flying Along the Pass
   drawSatSprite(c, imgSat, satMeanPt.x, satMeanPt.y, 0.5);
@@ -355,8 +376,8 @@ export function renderScene1Observation(
     c,
     anchor1.x,
     anchor1.y,
-    214,
-    22,
+    206,
+    18,
     '1',
     'OBSERVATION',
     'TLE & GP state vectors →',
@@ -508,8 +529,8 @@ export function renderScene2Propagation(
   pxLine(c, cx, cy - earthR, nPole.x, nPole.y, APAL.inkMid, 1);
   pxLine(c, cx, cy + earthR, sPole.x, sPole.y, APAL.inkLight, 2);
   c.fillStyle = APAL.inkMid;
-  c.font = '700 6.5px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText('Z_ECI (N)', Math.round(nPole.x - 18), Math.round(nPole.y - 4));
+  c.font = '700 8px "JetBrains Mono", ui-monospace, monospace';
+  c.fillText('Z_ECI (N)', Math.round(nPole.x - 22), Math.round(nPole.y - 4));
 
   // Solid opaque disk backing the Earth globe so nothing behind the planet ever bleeds through
   c.fillStyle = APAL.inkDark;
@@ -571,10 +592,10 @@ export function renderScene2Propagation(
 
   // Clean Top-Left Legend & Nodal Regression Indicator
   c.fillStyle = APAL.amber;
-  c.font = '600 6.8px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText('■ J2 EQUATORIAL BULGE & ΔΩ', 16, 28);
+  c.font = '600 7.8px "JetBrains Mono", ui-monospace, monospace';
+  c.fillText('■ J2 EQUATORIAL BULGE & ΔΩ', 14, 26);
   c.fillStyle = APAL.teal;
-  c.fillText('■ KEPLERIAN SECTOR (dA/dt)', 16, 40);
+  c.fillText('■ KEPLERIAN SECTOR (dA/dt)', 14, 39);
 
   // Editorial Callout shelf and text on Right (always in front)
   drawEditorialCalloutText(
@@ -694,14 +715,26 @@ export function renderScene3Analysis(
   pxCircleOutline(c, burnPt.x, burnPt.y, Math.round(burnPulse), APAL.amber, 15);
   pxRect(c, burnPt.x - 3, burnPt.y - 3, 6, 6, APAL.amber);
   pxRect(c, burnPt.x - 1, burnPt.y - 1, 2, 2, APAL.white);
+  c.font = '700 8px "JetBrains Mono", ui-monospace, monospace';
+  const burnLbl = 'ΔV BURN NODE';
+  const burnW = c.measureText(burnLbl).width;
+  const burnX = Math.min(Math.round(burnPt.x + 7), 184 - Math.ceil(burnW));
+  const burnY = Math.round(burnPt.y + 4);
+  c.fillStyle = 'rgba(240, 234, 222, 0.88)';
+  c.fillRect(burnX - 2, burnY - 9, Math.ceil(burnW) + 4, 12);
   c.fillStyle = APAL.amber;
-  c.font = '700 7px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText('ΔV BURN NODE', Math.round(burnPt.x + 8), Math.round(burnPt.y + 4));
+  c.fillText(burnLbl, burnX, burnY);
 
   const baseLabelPt = getZoomPt(-0.35, baseR - 14);
+  c.font = '600 7.8px "JetBrains Mono", ui-monospace, monospace';
+  const baseLbl = 'J2 BASELINE';
+  const baseW = c.measureText(baseLbl).width;
+  const baseX = Math.round(baseLabelPt.x - baseW * 0.7);
+  const baseY = Math.round(baseLabelPt.y);
+  c.fillStyle = 'rgba(240, 234, 222, 0.88)';
+  c.fillRect(baseX - 2, baseY - 9, Math.ceil(baseW) + 4, 12);
   c.fillStyle = APAL.inkMid;
-  c.font = '600 6.5px "JetBrains Mono", ui-monospace, monospace';
-  c.fillText('J2 BASELINE', Math.round(baseLabelPt.x - 42), Math.round(baseLabelPt.y));
+  c.fillText(baseLbl, baseX, baseY);
 
   // 5. Large Satellite traveling along the ML Residual-Corrected Trajectory
   const satPhi = -1.35 + ((t * 0.22) % 1.0) * 1.5;
@@ -722,7 +755,7 @@ export function renderScene3Analysis(
     c,
     anchor3.x,
     anchor3.y,
-    212,
+    200,
     24,
     '3',
     'ANALYSIS',
@@ -778,8 +811,8 @@ export function renderSec02Datamosh(
       pxRect(outCtx, dx, dy, b.bw, 1, i % 2 === 0 ? APAL.teal : APAL.amber);
       if (i % 3 === 0) {
         outCtx.fillStyle = APAL.inkDark;
-        outCtx.font = '700 6.5px "JetBrains Mono", ui-monospace, monospace';
-        outCtx.fillText(b.glyph, dx + 2, dy + 7);
+        outCtx.font = '700 8px "JetBrains Mono", ui-monospace, monospace';
+        outCtx.fillText(b.glyph, dx + 2, dy + 8);
       }
     }
   }

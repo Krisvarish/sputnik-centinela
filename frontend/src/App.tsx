@@ -1,7 +1,9 @@
 import React from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { FleetProvider } from './context/FleetContext';
+import { ScrollManager } from './components/ScrollManager';
+import { BoundaryPressure } from './components/BoundaryPressure';
 
 // Public Pages
 import { HomePage } from './pages/HomePage';
@@ -27,7 +29,9 @@ export const App: React.FC = () => {
   return (
     <AuthProvider>
       <FleetProvider>
-        <HashRouter>
+        <BrowserRouter>
+          <ScrollManager />
+          <BoundaryPressure />
           <Routes>
             {/* Public Entry & Aliases */}
             <Route path="/" element={<HomePage />} />
@@ -71,7 +75,7 @@ export const App: React.FC = () => {
             {/* Catch-all fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </HashRouter>
+        </BrowserRouter>
       </FleetProvider>
     </AuthProvider>
   );

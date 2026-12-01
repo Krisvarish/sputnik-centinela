@@ -5,7 +5,7 @@ Combines versioned REST API /api/v1, legacy compatibility /api, health probes, a
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -70,8 +70,18 @@ def create_app() -> FastAPI:
         app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
     # Serve existing frontend without visual changes
-    @app.api_route("/", methods=["GET", "HEAD"])
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def home():
+        index_path = static_dir / "index.html"
+        if index_path.exists():
+            return FileResponse(str(index_path))
+        return {"service": "Sputnik Centinela", "version": settings.APP_VERSION, "status": "online"}
+
+    # Clean-URL SPA fallback for BrowserRouter routes (never mask /api or /static 404s)
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    def spa_fallback(full_path: str):
+        if full_path == "api" or full_path.startswith("api/") or full_path == "static" or full_path.startswith("static/"):
+            raise HTTPException(status_code=404, detail="Not Found")
         index_path = static_dir / "index.html"
         if index_path.exists():
             return FileResponse(str(index_path))

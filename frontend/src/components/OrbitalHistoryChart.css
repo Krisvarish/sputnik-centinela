@@ -1,9 +1,10 @@
 .orbital-history-chart-card {
   background-color: var(--color-warm-white);
-  border: var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-lg, 12px);
+  padding: 1.5rem 1.75rem;
   margin-bottom: 1.5rem;
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.03);
 }
 
 .chart-header {
@@ -12,81 +13,196 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
+  padding-bottom: 1rem;
   margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.08);
 }
 
 .chart-heading {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 600;
   color: var(--color-primary-ink);
+  margin: 0 0 0.15rem;
 }
 
 .chart-subheading {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .chart-metric-toggle {
-  display: flex;
+  display: inline-flex;
   background-color: var(--color-sandstone);
-  padding: 2px;
-  border-radius: var(--radius-xs);
+  padding: 3px;
+  border-radius: var(--radius-full, 999px);
   border: 1px solid rgba(41, 43, 39, 0.1);
 }
 
 .metric-toggle-btn {
-  font-size: 0.75rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-xs);
+  font-size: 0.8125rem;
+  padding: 0.34rem 0.9rem;
+  border-radius: var(--radius-full, 999px);
   color: var(--color-secondary-ink);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .metric-toggle-btn.active {
   background-color: var(--color-warm-white);
   color: var(--color-primary-ink);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px rgba(24, 24, 20, 0.08);
+}
+
+/* Telemetry Summary Ribbon */
+.chart-summary-ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.csr-cell {
+  background-color: var(--color-paper, #f3efe6);
+  border: 1px solid rgba(41, 43, 39, 0.08);
+  border-radius: var(--radius-md, 8px);
+  padding: 0.65rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.csr-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary-ink);
+}
+
+.csr-value {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-canvas-container {
   position: relative;
   width: 100%;
-  height: 260px;
+  height: 290px;
+  overflow: visible;
 }
 
 .history-svg {
   width: 100%;
   height: 100%;
+  display: block;
+  overflow: visible;
 }
 
 .axis-label {
-  font-size: 10px;
+  font-size: 11px;
   fill: var(--color-secondary-ink);
 }
 
-.chart-point {
+.chart-point,
+.chart-point-hit {
   cursor: pointer;
-  transition: r var(--transition-fast), fill var(--transition-fast);
 }
 
-.chart-tooltip {
-  position: absolute;
-  top: 10px;
-  right: 15px;
-  background-color: var(--color-aerospace-navy);
-  color: var(--color-warm-white);
-  padding: 0.4rem 0.75rem;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--color-signal-cyan);
-  font-size: 0.75rem;
-  display: flex;
-  gap: 0.75rem;
-  box-shadow: 0 4px 12px rgba(11, 20, 34, 0.15);
+.chart-point {
+  pointer-events: none;
+  transition: r 120ms ease, fill 120ms ease;
+}
+
+.chart-point-halo {
   pointer-events: none;
 }
 
+/* Anchored Tooltip Positioned Directly On Top of the Hovered Dot */
+.chart-tooltip {
+  position: absolute;
+  z-index: 25;
+  background-color: rgba(11, 20, 34, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--color-warm-white);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid rgba(57, 189, 213, 0.65);
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 158px;
+  box-shadow: 0 10px 26px rgba(4, 8, 16, 0.28);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.chart-tooltip.above-dot.anchor-center {
+  transform: translate(-50%, calc(-100% - 14px));
+}
+
+.chart-tooltip.above-dot.anchor-left {
+  transform: translate(-12%, calc(-100% - 14px));
+}
+
+.chart-tooltip.above-dot.anchor-right {
+  transform: translate(-88%, calc(-100% - 14px));
+}
+
+.chart-tooltip.flip-below.anchor-center {
+  transform: translate(-50%, 16px);
+}
+
+.chart-tooltip.flip-below.anchor-left {
+  transform: translate(-12%, 16px);
+}
+
+.chart-tooltip.flip-below.anchor-right {
+  transform: translate(-88%, 16px);
+}
+
+.chart-tooltip.above-dot::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background-color: rgba(11, 20, 34, 0.95);
+  border-right: 1px solid rgba(57, 189, 213, 0.65);
+  border-bottom: 1px solid rgba(57, 189, 213, 0.65);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.chart-tooltip.above-dot.anchor-left::after {
+  left: 16%;
+}
+
+.chart-tooltip.above-dot.anchor-right::after {
+  left: 84%;
+}
+
+.tooltip-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.tooltip-row-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  font-size: 0.7rem;
+  color: rgba(251, 249, 244, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.22rem;
+}
+
 .tooltip-date {
-  color: var(--color-mineral-blue-light);
+  color: rgba(251, 249, 244, 0.78);
 }
 
 .tooltip-val {
@@ -94,17 +210,15 @@
   font-weight: 600;
 }
 
-.tooltip-sma {
-  color: #c9d1d9;
-}
-
 .chart-footer-caption {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(41, 43, 39, 0.08);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.78rem;
 }
 
 .chart-empty-notice {
@@ -112,5 +226,15 @@
   text-align: center;
   color: var(--color-secondary-ink);
   background-color: var(--color-sandstone);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 720px) {
+  .orbital-history-chart-card {
+    padding: 1.15rem;
+  }
+
+  .chart-summary-ribbon {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

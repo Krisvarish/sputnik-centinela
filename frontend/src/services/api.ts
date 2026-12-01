@@ -85,16 +85,19 @@ class ApiClient {
     }
   }
 
-  async searchSatellites(params: {
-    q?: string;
-    regime?: string;
-    has_events?: boolean;
-    status?: string;
-    limit?: number;
-    offset?: number;
-    sort_by?: string;
-    sort_dir?: string;
-  } = {}): Promise<CatalogSatelliteSummary[]> {
+  async searchSatellites(
+    params: {
+      q?: string;
+      regime?: string;
+      has_events?: boolean;
+      status?: string;
+      limit?: number;
+      offset?: number;
+      sort_by?: string;
+      sort_dir?: string;
+    } = {},
+    requestOptions?: { signal?: AbortSignal }
+  ): Promise<CatalogSatelliteSummary[]> {
     const query = new URLSearchParams();
     if (params.q) query.append('q', params.q);
     if (params.regime && params.regime !== 'ALL') query.append('regime', params.regime);
@@ -106,12 +109,16 @@ class ApiClient {
     if (params.sort_dir) query.append('sort_dir', params.sort_dir);
 
     const queryString = query.toString();
+    const fetchOpts: RequestInit = requestOptions?.signal ? { signal: requestOptions.signal } : {};
     const v1Path = `/api/v1/catalog/satellites${queryString ? `?${queryString}` : ''}`;
     try {
-      return await this.request<CatalogSatelliteSummary[]>(v1Path);
-    } catch {
+      return await this.request<CatalogSatelliteSummary[]>(v1Path, fetchOpts);
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        throw err;
+      }
       const legacyPath = `/api/search${queryString ? `?${queryString}` : ''}`;
-      return await this.request<CatalogSatelliteSummary[]>(legacyPath);
+      return await this.request<CatalogSatelliteSummary[]>(legacyPath, fetchOpts);
     }
   }
 
@@ -148,8 +155,21 @@ class ApiClient {
     return await this.request(`/api/v1/satellites/${id}/anomalies?window_days=${windowDays}`);
   }
 
-  async getSatelliteTrajectory(id: string): Promise<any> {
-    return await this.request(`/api/v1/satellites/${id}/trajectory`);
+  async getSatelliteTrajectory(
+    id: string,
+    options?: { start?: string; duration_seconds?: number; samples?: number }
+  ): Promise<any> {
+    const params = new URLSearchParams();
+    if (options?.start) params.append('start', options.start);
+    if (options?.duration_seconds) params.append('duration_seconds', String(options.duration_seconds));
+    if (options?.samples) params.append('samples', String(options.samples));
+    const qs = params.toString();
+    return await this.request(`/api/v1/satellites/${id}/trajectory${qs ? `?${qs}` : ''}`);
+  }
+
+  async getSatelliteState(id: string, at?: string): Promise<any> {
+    const qs = at ? `?at=${encodeURIComponent(at)}` : '';
+    return await this.request(`/api/v1/satellites/${id}/state${qs}`);
   }
 
   async fetchEvents(params: {
@@ -222,6 +242,17 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify({ name, slug }),
     });
+  }
+
+  async listOrganizationMembers(orgId: string): Promise<Array<{
+    id: string;
+    org_id: string;
+    user_id: string;
+    role: string;
+    status: string;
+    joined_at?: string;
+  }>> {
+    return await this.request(`/api/v1/organizations/${orgId}/members`);
   }
 
   async listSpacecraft(orgId?: string): Promise<Spacecraft[]> {

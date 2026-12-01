@@ -1,57 +1,87 @@
 import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UploadCloud,
   AlertTriangle,
-  Info,
-  FileText,
-  ShieldAlert,
-  ArrowRight,
   ServerOff,
   CheckCircle,
+  Plus,
+  LogIn,
+  ArrowRight,
+  Download,
+  Compass,
 } from 'lucide-react';
 import { WorkspaceShell } from '../../components/WorkspaceShell';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { fetchRuntimeConfig } from '../../services/config';
 import { Spacecraft } from '../../types/models';
 import './WorkspacePages.css';
 
 export const DataOperationsPage: React.FC = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const preselectedSpacecraftId = searchParams.get('spacecraft') || '';
+
   const [spacecraftList, setSpacecraftList] = useState<Spacecraft[]>([]);
-  const [selectedSpacecraftId, setSelectedSpacecraftId] = useState<string>('');
+  const [selectedSpacecraftId, setSelectedSpacecraftId] = useState<string>(preselectedSpacecraftId);
   const [file, setFile] = useState<File | null>(null);
   const [declaredFormat, setDeclaredFormat] = useState('auto');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [workerEnabled, setWorkerEnabled] = useState<boolean>(false);
 
+  const userKey = user?.id ?? (user ? 'signed-in' : 'anon');
+
   useEffect(() => {
+    let isMounted = true;
+
     fetchRuntimeConfig().then((cfg) => {
-      setWorkerEnabled(cfg.worker_enabled ?? false);
+      if (isMounted) setWorkerEnabled(cfg.worker_enabled ?? false);
     });
 
-    api.listSpacecraft().then((list) => {
-      setSpacecraftList(list);
-      if (list.length > 0) {
-        setSelectedSpacecraftId(list[0].id);
-      }
-    }).catch((err) => {
-      console.warn('Failed to load spacecraft list for imports:', err);
-    });
-  }, []);
+    if (!user) {
+      setSpacecraftList([]);
+      setSelectedSpacecraftId('');
+      return;
+    }
+
+    api
+      .listSpacecraft()
+      .then((list) => {
+        if (!isMounted) return;
+        setSpacecraftList(list);
+        if (list.length > 0) {
+          const preferred = list.find((s) => s.id === preselectedSpacecraftId) || list[0];
+          setSelectedSpacecraftId(preferred.id);
+        }
+      })
+      .catch((err) => {
+        console.warn('Failed to load spacecraft list for imports:', err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [userKey, preselectedSpacecraftId]);
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file || !selectedSpacecraftId) return;
 
     setUploadError(null);
+    setUploadSuccess(null);
     setIsUploading(true);
 
     try {
-      await api.uploadHistoricalData(selectedSpacecraftId, file, declaredFormat);
+      const result = await api.uploadHistoricalData(selectedSpacecraftId, file, declaredFormat);
+      setUploadSuccess(`Import queued (${result.id}) for ${file.name}.`);
+      setFile(null);
     } catch (err: any) {
-      // Catch real backend response (e.g. 503 Service Unavailable)
       setUploadError(
         err?.message ||
           'HTTP 503: Background worker processing is disabled on this tier. Orbital data imports cannot be queued.'
@@ -62,22 +92,26 @@ export const DataOperationsPage: React.FC = () => {
   };
 
   return (
-    <WorkspaceShell title="Data Operations &amp; File Ingestion">
+    <WorkspaceShell title="Data Operations &amp; Ingestion">
       <div className="operations-page-content">
-        {/* Transparent Render Free Tier Architecture Notice */}
+        {/* Transparent Deployment Worker Notice */}
         <div className="tier-limitation-banner mono" role="region" aria-label="Deployment Architecture Notice">
           <div className="tier-banner-icon" aria-hidden="true">
-            <ServerOff size={28} />
+            {workerEnabled ? <CheckCircle size={22} /> : <ServerOff size={22} />}
           </div>
           <div className="tier-banner-body">
             <div className="tier-header-row">
-              <span className="tier-title">BACKGROUND WORKER STATUS: OFFLINE</span>
-              <Badge variant="unsupported">RENDER FREE TIER LIMITATION</Badge>
+              <span className="tier-title">
+                BACKGROUND WORKER STATUS: {workerEnabled ? 'ONLINE' : 'OFFLINE'}
+              </span>
+              <Badge variant={workerEnabled ? 'ok' : 'unsupported'}>
+                {workerEnabled ? 'QUEUE ENABLED' : 'FREE TIER LIMITATION'}
+              </Badge>
             </div>
             <p className="tier-text">
-              The live deployment runs on a single Render Free web service with <code>WORKER_ENABLED=false</code>.
-              Durable background workers and queue processing for batch historical imports are unavailable on this tier.
-              Public orbital exploration, precomputed catalog telemetry, and physics forecasts operate independently with full functionality.
+              {workerEnabled
+                ? 'Durable background workers are online and ready to process TLE and CSV ephemeris batch uploads.'
+                : 'This instance runs with WORKER_ENABLED=false. Batch background imports return 503 Service Unavailable instead of faking progress. Live single-TLE validation and JSON fleet exports remain fully active.'}
             </p>
           </div>
         </div>
@@ -92,85 +126,159 @@ export const DataOperationsPage: React.FC = () => {
             </p>
           </div>
 
+          {uploadSuccess && (
+            <div className="workspace-inline-alert is-ok mono" role="status">
+              <CheckCircle size={16} />
+              <span>{uploadSuccess}</span>
+            </div>
+          )}
+
           {uploadError && (
             <div className="upload-error-card mono" role="alert">
               <div className="error-header-row">
                 <AlertTriangle size={18} className="text-danger" />
-                <strong className="text-danger">Backend Error: 503 Service Unavailable</strong>
+                <strong className="text-danger">Import Unavailable: 503 Service Unavailable</strong>
               </div>
               <p className="error-body">{uploadError}</p>
               <div className="error-resolution text-muted">
-                <strong>Why did this happen?</strong> The backend API enforces strict operational constraints. Because no background worker is provisioned on the Free tier, file ingestion is safely blocked rather than queuing unprocessed data or faking progress.
+                <strong>Why did this happen?</strong> The backend API enforces strict operational honesty. Because no background worker is provisioned on this tier, batch file ingestion is safely rejected rather than queueing orphaned jobs.
               </div>
             </div>
           )}
 
-          <form onSubmit={handleUpload} className="operations-form mono">
-            <div className="form-group">
-              <label className="form-label">TARGET SPACECRAFT</label>
-              {spacecraftList.length === 0 ? (
-                <div className="no-spacecraft-notice text-muted">
-                  No proprietary spacecraft registered. Register a spacecraft in the Spacecraft tab first.
-                </div>
-              ) : (
-                <select
-                  className="form-input"
-                  value={selectedSpacecraftId}
-                  onChange={(e) => setSelectedSpacecraftId(e.target.value)}
-                  required
-                >
-                  {spacecraftList.map((sc) => (
-                    <option key={sc.id} value={sc.id}>
-                      {sc.name} ({sc.regime || 'LEO'})
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">EPHEMERIS DATA FORMAT</label>
-              <select
-                className="form-input"
-                value={declaredFormat}
-                onChange={(e) => setDeclaredFormat(e.target.value)}
-              >
-                <option value="auto">Auto-Detect (TLE or CSV)</option>
-                <option value="tle">Two-Line Element Set (TLE 3-line or 2-line)</option>
-                <option value="csv">CSV Orbital Elements (date, a_km, inc_deg, ecc)</option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">HISTORICAL FILE</label>
-              <input
-                type="file"
-                className="form-file-input"
-                accept=".txt,.tle,.csv"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-                required
-              />
-              {file && (
-                <span className="file-info text-muted">
-                  Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)
-                </span>
-              )}
-            </div>
-
-            <div className="form-actions-row">
+          {!user ? (
+            <div className="panel-empty-state mono">
+              <p>Sign in to upload historical TLE or CSV ephemeris files for your proprietary spacecraft.</p>
               <Button
                 variant="primary"
-                size="md"
-                type="submit"
-                isLoading={isUploading}
-                disabled={!file || !selectedSpacecraftId}
-                icon={<UploadCloud size={16} />}
+                size="sm"
+                onClick={() => navigate('/signin')}
+                icon={<LogIn size={14} />}
               >
-                Submit Data Import
+                Sign In to Continue
               </Button>
             </div>
-          </form>
+          ) : (
+            <form onSubmit={handleUpload} className="operations-form mono">
+              <div className="form-group">
+                <label className="form-label">TARGET SPACECRAFT</label>
+                {spacecraftList.length === 0 ? (
+                  <div className="ops-missing-sc">
+                    <span className="text-muted">No proprietary spacecraft registered yet.</span>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => navigate('/workspace/spacecraft')}
+                      icon={<Plus size={14} />}
+                    >
+                      Register Spacecraft
+                    </Button>
+                  </div>
+                ) : (
+                  <select
+                    className="form-input"
+                    value={selectedSpacecraftId}
+                    onChange={(e) => setSelectedSpacecraftId(e.target.value)}
+                    required
+                  >
+                    {spacecraftList.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.name} ({sc.regime || 'UNSET'})
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">EPHEMERIS DATA FORMAT</label>
+                <select
+                  className="form-input"
+                  value={declaredFormat}
+                  onChange={(e) => setDeclaredFormat(e.target.value)}
+                >
+                  <option value="auto">Auto-Detect (TLE or CSV)</option>
+                  <option value="tle">Two-Line Element Set (TLE 3-line or 2-line)</option>
+                  <option value="csv">CSV Orbital Elements (date, a_km, inc_deg, ecc)</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">HISTORICAL FILE</label>
+                <input
+                  type="file"
+                  className="form-file-input"
+                  accept=".txt,.tle,.csv"
+                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  required
+                />
+                {file && (
+                  <span className="file-info text-muted">
+                    Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)
+                  </span>
+                )}
+              </div>
+
+              <div className="form-actions-row">
+                <Button
+                  variant="primary"
+                  size="md"
+                  type="submit"
+                  isLoading={isUploading}
+                  disabled={!file || !selectedSpacecraftId}
+                  icon={<UploadCloud size={16} />}
+                >
+                  Submit Data Import
+                </Button>
+              </div>
+            </form>
+          )}
         </div>
+
+        {/* Immediate Tools Available Without Background Worker */}
+        <section className="overview-section-panel" aria-label="Available Data Tools">
+          <header className="panel-header-bar">
+            <div className="panel-title-group">
+              <span className="panel-eyebrow mono">ACTIVE SYNCHRONOUS TOOLS</span>
+              <h3 className="panel-title font-editorial">Available Without Background Queue</h3>
+            </div>
+          </header>
+
+          <div className="panel-body-list">
+            <Link to="/science" className="fleet-overview-row">
+              <div className="fo-main">
+                <div className="fo-name-line">
+                  <Compass size={15} className="text-cyan" />
+                  <span className="fo-name font-editorial">Validate Single TLE &amp; Compute Orbit</span>
+                </div>
+                <span className="fo-meta mono text-muted">
+                  Instant WGS-72 element checksum, semi-major axis, and orbital regime classification
+                </span>
+              </div>
+              <div className="fo-right mono">
+                <span>Open Validator</span>
+                <ArrowRight size={14} />
+              </div>
+            </Link>
+
+            <Link to="/workspace/fleet" className="fleet-overview-row">
+              <div className="fo-main">
+                <div className="fo-name-line">
+                  <Download size={15} className="text-cyan" />
+                  <span className="fo-name font-editorial">Export Tracked Fleet Dossier (JSON)</span>
+                </div>
+                <span className="fo-meta mono text-muted">
+                  Download orbital parameters and maneuver history for your fleet watchlist
+                </span>
+              </div>
+              <div className="fo-right mono">
+                <span>Go to My Fleet</span>
+                <ArrowRight size={14} />
+              </div>
+            </Link>
+          </div>
+        </section>
       </div>
     </WorkspaceShell>
   );

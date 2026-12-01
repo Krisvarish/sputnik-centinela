@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -7,8 +7,9 @@ import {
   Activity,
   UploadCloud,
   Settings,
-  ChevronLeft,
-  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
+  LogIn,
   LogOut,
   ExternalLink,
 } from 'lucide-react';
@@ -34,13 +35,82 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
   const { count: fleetCount } = useFleet();
   const navigate = useNavigate();
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/');
+  // Gmail-style hover expand when pinned collapsed on desktop
+  const [hoverExpanded, setHoverExpanded] = useState(false);
+  const suppressHoverUntilLeaveRef = useRef(false);
+  const hoverTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearHoverTimer = () => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
   };
 
+  const handleMouseEnter = () => {
+    if (!isCollapsed || mobileOpen || suppressHoverUntilLeaveRef.current) return;
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) return;
+    clearHoverTimer();
+    hoverTimerRef.current = window.setTimeout(() => {
+      setHoverExpanded(true);
+    }, 25);
+  };
+
+  const handleMouseLeave = () => {
+    clearHoverTimer();
+    suppressHoverUntilLeaveRef.current = false;
+    setHoverExpanded(false);
+  };
+
+  const handlePinToggle = () => {
+    clearHoverTimer();
+    if (!isCollapsed) {
+      // Collapsing while cursor is over the button: prevent immediate hover re-open until mouse leaves
+      suppressHoverUntilLeaveRef.current = true;
+      setHoverExpanded(false);
+    } else {
+      // Expanding/pinning open
+      suppressHoverUntilLeaveRef.current = false;
+      setHoverExpanded(false);
+    }
+    onToggle();
+  };
+
+  const handleNavClick = () => {
+    onMobileClose();
+    if (isCollapsed) {
+      clearHoverTimer();
+      setHoverExpanded(false);
+    }
+  };
+
+  const handleAuthAction = async () => {
+    onMobileClose();
+    if (user) {
+      await signOut();
+      navigate('/');
+    } else {
+      navigate('/signin');
+    }
+  };
+
+  const showFullContent = !isCollapsed || hoverExpanded || mobileOpen;
+  const sidebarStateClass = !isCollapsed
+    ? 'expanded'
+    : hoverExpanded
+    ? 'hover-expanded'
+    : 'collapsed';
+
   return (
-    <>
+    <div className={`workspace-sidebar-slot ${isCollapsed ? 'is-collapsed' : 'is-expanded'}`}>
       {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
@@ -51,25 +121,27 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
       )}
 
       <aside
-        className={`workspace-sidebar ${isCollapsed ? 'collapsed' : 'expanded'} ${mobileOpen ? 'mobile-open' : ''}`}
+        className={`workspace-sidebar ${sidebarStateClass} ${mobileOpen ? 'mobile-open' : ''}`}
         aria-label="Mission Workspace Navigation"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
         <div className="sidebar-top">
-          <div className="sidebar-brand">
-            {!isCollapsed ? (
-              <BrandWordmark tagline={false} />
-            ) : (
-              <span className="sidebar-brand-collapsed font-editorial">SC</span>
-            )}
+          <div
+            className={`sidebar-brand ${showFullContent ? 'visible' : 'hidden'}`}
+            aria-hidden={!showFullContent}
+          >
+            <BrandWordmark tagline={false} />
           </div>
 
           <button
+            type="button"
             className="sidebar-toggle-btn"
-            onClick={onToggle}
-            aria-label={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar to Icon Rail'}
-            title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            onClick={handlePinToggle}
+            aria-label={isCollapsed ? 'Pin Sidebar Open' : 'Collapse Sidebar to Icon Rail'}
+            title={isCollapsed ? 'Pin sidebar open' : 'Collapse sidebar'}
           >
-            {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+            {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
           </button>
         </div>
 
@@ -79,11 +151,18 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
               <NavLink
                 to="/workspace/overview"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                onClick={onMobileClose}
-                title={isCollapsed ? 'Mission Overview' : undefined}
+                onClick={handleNavClick}
+                title={!showFullContent ? 'Mission Overview' : undefined}
               >
-                <LayoutDashboard size={18} className="sidebar-icon" />
-                {!isCollapsed && <span className="sidebar-label">Overview</span>}
+                <span className="sidebar-icon-box" aria-hidden="true">
+                  <LayoutDashboard size={18} className="sidebar-icon" />
+                </span>
+                <span
+                  className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+                  aria-hidden={!showFullContent}
+                >
+                  <span className="sidebar-label">Overview</span>
+                </span>
               </NavLink>
             </li>
 
@@ -91,16 +170,19 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
               <NavLink
                 to="/workspace/fleet"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                onClick={onMobileClose}
-                title={isCollapsed ? `My Fleet (${fleetCount})` : undefined}
+                onClick={handleNavClick}
+                title={!showFullContent ? `My Fleet (${fleetCount})` : undefined}
               >
-                <Satellite size={18} className="sidebar-icon" />
-                {!isCollapsed && (
-                  <span className="sidebar-label-group">
-                    <span className="sidebar-label">My Fleet</span>
-                    <span className="sidebar-pill mono">{fleetCount}</span>
-                  </span>
-                )}
+                <span className="sidebar-icon-box" aria-hidden="true">
+                  <Satellite size={18} className="sidebar-icon" />
+                </span>
+                <span
+                  className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+                  aria-hidden={!showFullContent}
+                >
+                  <span className="sidebar-label">My Fleet</span>
+                  <span className="sidebar-pill mono">{fleetCount}</span>
+                </span>
               </NavLink>
             </li>
 
@@ -108,11 +190,18 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
               <NavLink
                 to="/workspace/spacecraft"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                onClick={onMobileClose}
-                title={isCollapsed ? 'Private Spacecraft' : undefined}
+                onClick={handleNavClick}
+                title={!showFullContent ? 'Private Spacecraft' : undefined}
               >
-                <Compass size={18} className="sidebar-icon" />
-                {!isCollapsed && <span className="sidebar-label">Spacecraft</span>}
+                <span className="sidebar-icon-box" aria-hidden="true">
+                  <Compass size={18} className="sidebar-icon" />
+                </span>
+                <span
+                  className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+                  aria-hidden={!showFullContent}
+                >
+                  <span className="sidebar-label">Spacecraft</span>
+                </span>
               </NavLink>
             </li>
 
@@ -120,11 +209,18 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
               <NavLink
                 to="/workspace/events"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                onClick={onMobileClose}
-                title={isCollapsed ? 'My Events' : undefined}
+                onClick={handleNavClick}
+                title={!showFullContent ? 'My Events' : undefined}
               >
-                <Activity size={18} className="sidebar-icon" />
-                {!isCollapsed && <span className="sidebar-label">Events &amp; Burns</span>}
+                <span className="sidebar-icon-box" aria-hidden="true">
+                  <Activity size={18} className="sidebar-icon" />
+                </span>
+                <span
+                  className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+                  aria-hidden={!showFullContent}
+                >
+                  <span className="sidebar-label">Events &amp; Burns</span>
+                </span>
               </NavLink>
             </li>
 
@@ -132,11 +228,18 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
               <NavLink
                 to="/workspace/operations"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                onClick={onMobileClose}
-                title={isCollapsed ? 'Data Operations' : undefined}
+                onClick={handleNavClick}
+                title={!showFullContent ? 'Data Operations' : undefined}
               >
-                <UploadCloud size={18} className="sidebar-icon" />
-                {!isCollapsed && <span className="sidebar-label">Data Operations</span>}
+                <span className="sidebar-icon-box" aria-hidden="true">
+                  <UploadCloud size={18} className="sidebar-icon" />
+                </span>
+                <span
+                  className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+                  aria-hidden={!showFullContent}
+                >
+                  <span className="sidebar-label">Data Operations</span>
+                </span>
               </NavLink>
             </li>
 
@@ -144,11 +247,18 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
               <NavLink
                 to="/workspace/settings"
                 className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                onClick={onMobileClose}
-                title={isCollapsed ? 'Workspace Settings' : undefined}
+                onClick={handleNavClick}
+                title={!showFullContent ? 'Workspace Settings' : undefined}
               >
-                <Settings size={18} className="sidebar-icon" />
-                {!isCollapsed && <span className="sidebar-label">Settings</span>}
+                <span className="sidebar-icon-box" aria-hidden="true">
+                  <Settings size={18} className="sidebar-icon" />
+                </span>
+                <span
+                  className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+                  aria-hidden={!showFullContent}
+                >
+                  <span className="sidebar-label">Settings</span>
+                </span>
               </NavLink>
             </li>
           </ul>
@@ -158,31 +268,50 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
           <NavLink
             to="/catalog"
             className="sidebar-link secondary-link"
-            title={isCollapsed ? 'Public Catalog' : undefined}
+            onClick={handleNavClick}
+            title={!showFullContent ? 'Public Catalog' : undefined}
           >
-            <ExternalLink size={16} className="sidebar-icon" />
-            {!isCollapsed && <span className="sidebar-label">Public Catalog</span>}
+            <span className="sidebar-icon-box" aria-hidden="true">
+              <ExternalLink size={16} className="sidebar-icon" />
+            </span>
+            <span
+              className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+              aria-hidden={!showFullContent}
+            >
+              <span className="sidebar-label">Public Catalog</span>
+            </span>
           </NavLink>
 
           <div className="sidebar-user-section">
-            {!isCollapsed && user && (
-              <div className="sidebar-user-info">
+            {user && (
+              <div
+                className={`sidebar-user-info ${showFullContent ? 'visible' : 'hidden'}`}
+                aria-hidden={!showFullContent}
+              >
                 <span className="sidebar-user-email mono">{user.email}</span>
                 <span className="sidebar-user-role mono">OPERATOR</span>
               </div>
             )}
             <button
+              type="button"
               className="sidebar-signout-btn"
-              onClick={handleSignOut}
-              title="Sign Out"
-              aria-label="Sign Out"
+              onClick={handleAuthAction}
+              title={user ? 'Sign Out' : 'Sign In'}
+              aria-label={user ? 'Sign Out' : 'Sign In'}
             >
-              <LogOut size={16} />
-              {!isCollapsed && <span>Sign Out</span>}
+              <span className="sidebar-icon-box" aria-hidden="true">
+                {user ? <LogOut size={16} /> : <LogIn size={16} />}
+              </span>
+              <span
+                className={`sidebar-label-wrap ${showFullContent ? 'visible' : 'hidden'}`}
+                aria-hidden={!showFullContent}
+              >
+                <span>{user ? 'Sign Out' : 'Sign In'}</span>
+              </span>
             </button>
           </div>
         </div>
       </aside>
-    </>
+    </div>
   );
 };

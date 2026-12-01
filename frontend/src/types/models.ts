@@ -105,19 +105,23 @@ export interface CatalogMeta {
 export interface TleValidationResult {
   valid: boolean;
   name?: string;
-  norad_id?: number;
+  norad_id?: string | number;
+  intl_designator?: string;
   intl_desig?: string;
   epoch?: string;
-  mean_motion?: number;
-  eccentricity?: number;
-  inclination?: number;
-  semi_major_axis_km?: number;
-  perigee_alt_km?: number;
-  apogee_alt_km?: number;
-  period_min?: number;
   regime?: string;
-  checksum1?: number;
-  checksum2?: number;
+  a_km?: number;
+  alt_km?: number;
+  inc_deg?: number;
+  ecc?: number;
+  raan_deg?: number;
+  argp_deg?: number;
+  mean_anomaly_deg?: number;
+  mean_motion_rev_day?: number;
+  bstar?: number;
+  status?: string;
+  notes?: string[];
+  error?: string;
   errors?: string[];
 }
 

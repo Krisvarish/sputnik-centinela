@@ -214,10 +214,10 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       ctx.fillRect(0, 0, FW, 22);
       ctx.fillStyle = '#2cb5d4';
       ctx.fillRect(10, 8, 5, 5);
-      ctx.font = '600 7.5px "JetBrains Mono", monospace';
+      ctx.font = '600 8.8px "JetBrains Mono", monospace';
       ctx.fillStyle = '#f0eade';
       ctx.textAlign = 'left';
-      ctx.fillText('CUSTOM SPACECRAFT COMMISSIONING // LOCAL PREVIEW', 21, 14);
+      ctx.fillText('CUSTOM COMMISSIONING // LOCAL PREVIEW', 21, 14);
       ctx.fillStyle = '#2cb5d4';
       ctx.textAlign = 'right';
       ctx.fillText(state.userHoverActive ? '● INTERACTIVE TUNE' : '● SIMULATED ORBIT', FW - 10, 14);
@@ -234,7 +234,7 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       // ========================================================================
       // LEFT ZONE (x = 10..170): CUSTOM SPACECRAFT CAD SCHEMATIC & SPECS
       // ========================================================================
-      ctx.font = '600 7.5px "JetBrains Mono", monospace';
+      ctx.font = '600 9px "JetBrains Mono", monospace';
       ctx.fillStyle = '#16283a';
       ctx.textAlign = 'left';
       ctx.fillText('01. CUSTOM BUS BLUEPRINT', 12, 36);
@@ -266,7 +266,7 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       ctx.lineTo(scx + 58, by + 16);
       ctx.stroke();
 
-      ctx.font = '500 6.5px "JetBrains Mono", monospace';
+      ctx.font = '500 8px "JetBrains Mono", monospace';
       ctx.fillStyle = '#5c6b7a';
       ctx.textAlign = 'center';
       ctx.fillText('CUSTOM SPAN: 3.40m', scx, by + 10);
@@ -341,7 +341,7 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       ctx.fill();
 
       // Labels inside CAD Box
-      ctx.font = '600 6.5px "JetBrains Mono", monospace';
+      ctx.font = '600 8px "JetBrains Mono", monospace';
       ctx.fillStyle = '#b4532a';
       ctx.textAlign = 'left';
       ctx.fillText('PAYLOAD BAY', bx + 5, by + bh - 6);
@@ -351,10 +351,10 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
 
       // 02. Parameters section
       const py = 152;
-      ctx.font = '600 7.5px "JetBrains Mono", monospace';
+      ctx.font = '600 9px "JetBrains Mono", monospace';
       ctx.fillStyle = '#16283a';
       ctx.textAlign = 'left';
-      ctx.fillText('02. ORBIT DESIGN PARAMETERS', 12, py);
+      ctx.fillText('02. ORBIT PARAMETERS', 12, py);
 
       const altNorm = Math.max(0.06, Math.min(0.98, state.curAltNorm));
       const incNorm = Math.max(0.06, Math.min(0.98, (parseFloat(currentIncDeg) - 50) / 48));
@@ -367,8 +367,8 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       ];
 
       paramRows.forEach((pr, idx) => {
-        const ry = py + 14 + idx * 26;
-        ctx.font = '600 7px "JetBrains Mono", monospace';
+        const ry = py + 15 + idx * 26;
+        ctx.font = '600 8.5px "JetBrains Mono", monospace';
         ctx.fillStyle = '#5c6b7a';
         ctx.textAlign = 'left';
         ctx.fillText(pr.label, 12, ry);
@@ -403,10 +403,10 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       // ========================================================================
       // RIGHT ZONE (x = 188..390): LIVE ORBIT & TELEMETRY LOCK
       // ========================================================================
-      ctx.font = '600 7.5px "JetBrains Mono", monospace';
+      ctx.font = '600 9px "JetBrains Mono", monospace';
       ctx.fillStyle = '#16283a';
       ctx.textAlign = 'left';
-      ctx.fillText('03. ORBIT GEOMETRY & GROUND LINK', 188, 36);
+      ctx.fillText('03. ORBIT GEOMETRY & LINK', 188, 36);
 
       const gx = 286,
         gy = 128,
@@ -466,17 +466,17 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
         drawOrbitingCustomSat(ctx, sx, sy, satAngle);
 
         const tagText = 'DESIGN-PREVIEW-01';
-        ctx.font = '600 6.5px "JetBrains Mono", monospace';
+        ctx.font = '600 8px "JetBrains Mono", monospace';
         const textWidth = ctx.measureText(tagText).width;
-        const tagW = Math.ceil(textWidth) + 8;
-        const tagH = 12;
+        const tagW = Math.ceil(textWidth) + 10;
+        const tagH = 15;
         const tagX = Math.min(FW - tagW - 6, Math.max(186, Math.round(sx + 10)));
         const tagY = Math.max(48, Math.min(210, Math.round(sy - 6)));
         ctx.fillStyle = '#16283a';
-        ctx.fillRect(tagX, tagY - 8, tagW, tagH);
+        ctx.fillRect(tagX, tagY - 10, tagW, tagH);
         ctx.fillStyle = '#f0eade';
         ctx.textAlign = 'left';
-        ctx.fillText(tagText, tagX + 4, tagY);
+        ctx.fillText(tagText, tagX + 5, tagY);
       }
 
       // PASS 2: Stippled Archival Earth Globe (Occlusion plane)
@@ -522,7 +522,7 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
 
       // Ground-Station Dish at (356, 222)
       drawMiniGroundDish(ctx, dishX, dishY, aimAngle * 0.35);
-      ctx.font = '600 6.5px "JetBrains Mono", monospace';
+      ctx.font = '600 8px "JetBrains Mono", monospace';
       ctx.fillStyle = '#5c6b7a';
       ctx.textAlign = 'right';
       ctx.fillText('GROUND LINK PREVIEW', dishX - 16, dishY + 11);
@@ -542,17 +542,17 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
         drawOrbitingCustomSat(ctx, sx, sy, satAngle);
 
         const tagText = 'DESIGN-PREVIEW-01';
-        ctx.font = '600 6.5px "JetBrains Mono", monospace';
+        ctx.font = '600 8px "JetBrains Mono", monospace';
         const textWidth = ctx.measureText(tagText).width;
-        const tagW = Math.ceil(textWidth) + 8;
-        const tagH = 12;
+        const tagW = Math.ceil(textWidth) + 10;
+        const tagH = 15;
         const tagX = Math.min(FW - tagW - 6, Math.max(186, Math.round(sx + 10)));
         const tagY = Math.max(48, Math.min(210, Math.round(sy - 6)));
         ctx.fillStyle = '#16283a';
-        ctx.fillRect(tagX, tagY - 8, tagW, tagH);
+        ctx.fillRect(tagX, tagY - 10, tagW, tagH);
         ctx.fillStyle = '#f0eade';
         ctx.textAlign = 'left';
-        ctx.fillText(tagText, tagX + 4, tagY);
+        ctx.fillText(tagText, tagX + 5, tagY);
       }
 
       // Bottom Blueprint Status Strip
@@ -564,18 +564,18 @@ export const CustomSatelliteCommissioningBlueprint: React.FC<CustomSatelliteBlue
       ctx.lineTo(FW - 12, fy);
       ctx.stroke();
 
-      ctx.font = '600 7px "JetBrains Mono", monospace';
+      ctx.font = '600 8.5px "JetBrains Mono", monospace';
       ctx.fillStyle = '#16283a';
       ctx.textAlign = 'left';
-      ctx.fillText('PARAMETRIC MODEL → ILLUSTRATIVE UNCERTAINTY', 12, fy + 14);
+      ctx.fillText('PARAMETRIC MODEL → UNCERTAINTY', 12, fy + 14);
       ctx.fillStyle = '#b4532a';
       ctx.textAlign = 'right';
       ctx.fillText('POINTER / KEYS TO TUNE', FW - 12, fy + 14);
 
-      ctx.font = '500 6.8px "JetBrains Mono", monospace';
+      ctx.font = '500 8px "JetBrains Mono", monospace';
       ctx.fillStyle = '#64829a';
       ctx.textAlign = 'left';
-      ctx.fillText(`PREVIEW STATE: a=${currentAltKm}KM · i=${currentIncDeg}° · T=${currentPeriodMin}M · SIMULATION: NOMINAL`, 12, fy + 26);
+      ctx.fillText(`STATE: a=${currentAltKm}KM · i=${currentIncDeg}° · T=${currentPeriodMin}M · NOMINAL`, 12, fy + 27);
 
       // Synchronize states to React
       setAltKm(currentAltKm);

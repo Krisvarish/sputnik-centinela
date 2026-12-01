@@ -16,8 +16,8 @@
 }
 
 .profile-layout-container {
-  width: 92%;
-  max-width: 1360px;
+  width: 100%;
+  padding-inline: clamp(1.25rem, 3vw, 2.75rem);
   margin: 0 auto;
   display: flex;
   gap: 2rem;
@@ -32,39 +32,89 @@
 
 /* Back Nav Bar */
 .profile-back-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--color-secondary-ink);
   margin-bottom: 1.25rem;
 }
 
 .back-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  color: var(--color-secondary-ink);
+  gap: 0.45rem;
+  color: var(--color-mineral-blue);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 .back-nav-link:hover {
+  text-decoration: underline;
   color: var(--color-primary-ink);
+}
+
+.crumb-sep {
+  color: rgba(41, 43, 39, 0.25);
 }
 
 /* Dossier Masthead */
 .profile-dossier-masthead {
-  border-bottom: 1px solid rgba(41, 43, 39, 0.15);
+  border-bottom: 1px solid rgba(41, 43, 39, 0.12);
   padding-bottom: 1.75rem;
   margin-bottom: 1.5rem;
-}
-
-.dossier-id-row {
-  margin-bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
 }
 
 .dossier-norad-badge {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--color-mineral-blue);
+}
+
+/* 4-Cell Archival Telemetry Ledger Strip (Matching Fleet & Methodology) */
+.dossier-ledger-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: var(--color-warm-white);
+  border: 1px solid rgba(41, 43, 39, 0.12);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.025);
+  overflow: hidden;
+}
+
+.dl-cell {
+  padding: 1.15rem 1.35rem;
+  border-right: 1px solid rgba(41, 43, 39, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dl-cell:last-child {
+  border-right: none;
+}
+
+.dl-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-secondary-ink);
+}
+
+.dl-value {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-sub {
+  font-size: 0.78rem;
+  color: var(--color-secondary-ink);
 }
 
 .dossier-title-and-actions {
@@ -102,9 +152,9 @@
 }
 
 .tag-pill {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.2rem 0.55rem;
+  padding: 0.22rem 0.6rem;
   border-radius: var(--radius-xs);
   background-color: var(--color-sandstone);
   border: 1px solid rgba(41, 43, 39, 0.15);
@@ -129,26 +179,31 @@
   background-color: #111413 !important;
 }
 
-/* Dossier Navigation Tabs */
+/* Dossier Navigation Tabs — Fleet Pill Strip (Zero horizontal scroll capture glitch) */
+.dossier-tabs-wrap {
+  margin-bottom: 1.85rem;
+}
+
 .dossier-nav-tabs {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 2rem;
-  border-bottom: 1px solid rgba(41, 43, 39, 0.15);
-  margin-bottom: 2.25rem;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  background-color: rgba(41, 43, 39, 0.055);
+  padding: 0.28rem;
+  border-radius: var(--radius-full);
 }
 
 .dossier-tab-btn {
   background: transparent;
   border: none;
-  padding: 0.75rem 0.25rem;
+  padding: 0.48rem 1.05rem;
+  border-radius: var(--radius-full);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-secondary-ink);
   cursor: pointer;
-  position: relative;
-  transition: color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -157,47 +212,46 @@
 }
 
 .dossier-tab-btn.active {
+  background-color: var(--color-warm-white);
   color: var(--color-primary-ink);
   font-weight: 600;
+  box-shadow: 0 2px 6px rgba(24, 24, 20, 0.07);
 }
 
-.dossier-tab-btn.active::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background-color: var(--color-signal-cyan);
-}
-
-/* Overview Two-Column Grid */
+/* Overview Two-Column Grid — align-items: start prevents stretch/scroll bounce */
 .overview-two-col-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 1.75rem;
   align-items: start;
 }
 
 .overview-info-col {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.overview-visual-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .key-info-card {
   background-color: var(--color-warm-white);
   border: 1px solid rgba(41, 43, 39, 0.12);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg, 12px);
   padding: 1.5rem;
-  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.03);
 }
 
 .card-kicker {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--color-mineral-blue);
   margin-bottom: 1rem;
   border-bottom: 1px solid rgba(41, 43, 39, 0.08);
@@ -219,14 +273,14 @@
 
 .ki-key {
   padding: 0.6rem 0;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   color: var(--color-secondary-ink);
   width: 40%;
 }
 
 .ki-val {
   padding: 0.6rem 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-primary-ink);
   text-align: right;
 }
@@ -269,7 +323,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--color-mineral-blue);
@@ -322,9 +376,9 @@
 .profile-section {
   background-color: var(--color-warm-white);
   border: 1px solid rgba(41, 43, 39, 0.12);
-  border-radius: var(--radius-sm);
-  padding: 2rem;
-  box-shadow: 0 4px 16px rgba(41, 43, 39, 0.02);
+  border-radius: var(--radius-lg, 12px);
+  padding: 1.75rem 2rem;
+  box-shadow: 0 6px 24px rgba(24, 24, 20, 0.03);
 }
 
 .section-title-row {
@@ -357,7 +411,7 @@
 .profile-events-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .profile-events-table th {
@@ -365,7 +419,7 @@
   padding: 0.75rem 1rem;
   background-color: var(--color-sandstone-light);
   color: var(--color-secondary-ink);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   border-bottom: 1px solid rgba(41, 43, 39, 0.1);
 }
 
@@ -377,15 +431,55 @@
 .inspect-event-btn {
   background: transparent;
   border: 1px solid rgba(41, 43, 39, 0.18);
-  padding: 0.25rem 0.6rem;
+  padding: 0.28rem 0.65rem;
   border-radius: var(--radius-xs);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   cursor: pointer;
 }
 
-.inspect-event-btn:hover {
+.inspect-event-btn:hover,
+.inspect-event-btn.active {
   background-color: var(--color-primary-ink);
   color: var(--color-warm-white);
+}
+
+.event-row-expanded td {
+  background-color: rgba(57, 189, 213, 0.05);
+  border-bottom-color: transparent;
+}
+
+.event-detail-expansion-row td {
+  background-color: var(--color-warm-white);
+  padding: 0.9rem 1.25rem 1.1rem;
+  border-bottom: 1px solid rgba(41, 43, 39, 0.12);
+}
+
+.event-inline-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+}
+
+.eid-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.eid-item-wide {
+  grid-column: 1 / -1;
+}
+
+.eid-k {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--color-mineral-blue);
+}
+
+.eid-v {
+  font-size: 0.84rem;
+  color: var(--color-primary-ink);
 }
 
 /* Provenance Grid */
@@ -405,19 +499,27 @@
 }
 
 .p-key {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-mineral-blue);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .p-val {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-primary-ink);
 }
 
 /* Responsive */
 @media (max-width: 1024px) {
+  .dossier-ledger-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dl-cell {
+    border-bottom: 1px solid rgba(41, 43, 39, 0.08);
+  }
+
   .overview-two-col-grid {
     grid-template-columns: 1fr;
   }
@@ -426,3 +528,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 640px) {
+  .dossier-ledger-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .dl-cell {
+    border-right: none;
+  }
+
+  .key-info-card {
+    padding: 1rem;
+  }
+
+  .profile-section {
+    padding: 1.25rem;
+  }
+
+  .event-inline-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dossier-nav-tabs {
+    border-radius: var(--radius-md);
+  }
+}
+

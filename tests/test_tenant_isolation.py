@@ -311,3 +311,37 @@ def test_private_events_isolation(tenancy_setup):
     )
     assert res_ack_a.status_code == 200
     assert res_ack_a.json()["status"] == "acknowledged"
+
+    # 8. Public catalog events (spacecraft_id=None) are read-only for all users
+    from centinela.models.catalog import CatalogSatellite
+    cat_sat = CatalogSatellite(norad_id=25544, name="ISS (ZARYA)", regime="LEO", status="ok")
+    db.add(cat_sat)
+    db.commit()
+
+    ev_public = AnomalyEvent(
+        spacecraft_id=None,
+        catalog_satellite_id=cat_sat.id,
+        event_date="2024-03-02",
+        prev_obs_date="2024-03-01",
+        kind="orbit_raising",
+        delta_a_km=2.0,
+        dv_ms=1.1,
+        z_score=7.5,
+        confirmed=False,
+        note="Public observation",
+    )
+    db.add(ev_public)
+    db.commit()
+
+    res_pub_ack = client.post(
+        f"/api/v1/events/{ev_public.id}/acknowledge",
+        headers={"Authorization": f"Bearer {token_a}"},
+    )
+    assert res_pub_ack.status_code == 403
+
+    res_pub_patch = client.patch(
+        f"/api/v1/events/{ev_public.id}",
+        json={"review_state": "dismissed"},
+        headers={"Authorization": f"Bearer {token_a}"},
+    )
+    assert res_pub_patch.status_code == 403

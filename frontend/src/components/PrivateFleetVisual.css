@@ -25,21 +25,21 @@
 }
 
 .hud-kicker {
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
   color: var(--color-signal-cyan);
   font-weight: 700;
 }
 
 .hud-org-id {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--color-mineral-blue-light);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .hud-badge-secure {
-  font-size: 0.65rem;
-  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.55rem;
   background-color: rgba(57, 189, 213, 0.15);
   border: 1px solid rgba(57, 189, 213, 0.4);
   color: var(--color-signal-cyan);
@@ -73,17 +73,17 @@
 }
 
 .hud-asset-id {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--color-warm-white);
   letter-spacing: 0.04em;
 }
 
 .hud-status-tag {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 0.15rem 0.4rem;
+  letter-spacing: 0.06em;
+  padding: 0.18rem 0.45rem;
   border-radius: var(--radius-xs);
 }
 
@@ -103,12 +103,12 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
 }
 
 .hud-data-label {
   color: var(--color-mineral-blue-light);
-  min-width: 75px;
+  min-width: 82px;
 }
 
 .hud-data-val {
@@ -127,7 +127,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.78rem;
   color: var(--color-mineral-blue-light);
 }
 

@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search,
   Filter,
@@ -23,6 +23,7 @@ import { ErrorState } from '../components/ui/ErrorState';
 import { api } from '../services/api';
 import { useFleet } from '../context/FleetContext';
 import { CatalogSatelliteSummary, CatalogStats } from '../types/models';
+import { scrollPageToTop } from '../utils/scroll';
 import './CatalogPage.css';
 
 // Astrodynamics calculation helper: Keplerian orbital period in minutes
@@ -54,6 +55,7 @@ const ITEMS_PER_PAGE = 20;
 
 export const CatalogPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { isWatchlisted, toggleWatchlist } = useFleet();
 
   const qParam = searchParams.get('q') || '';
@@ -65,6 +67,7 @@ export const CatalogPage: React.FC = () => {
   const pageParam = parseInt(searchParams.get('page') || '1', 10);
 
   const [searchQuery, setSearchQuery] = useState(qParam);
+  const [debouncedQuery, setDebouncedQuery] = useState(qParam);
   const [selectedRegime, setSelectedRegime] = useState(regimeParam);
   const [selectedOperator, setSelectedOperator] = useState(operatorParam);
   const [onlyEvents, setOnlyEvents] = useState(hasEventsParam);
@@ -77,6 +80,8 @@ export const CatalogPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
+  const requestSeqRef = useRef(0);
+  const activeAbortRef = useRef<AbortController | null>(null);
 
   // Sync state to URL params
   const updateUrlParams = useCallback(
@@ -94,34 +99,65 @@ export const CatalogPage: React.FC = () => {
     [setSearchParams]
   );
 
+  // Debounce search text so rapid typing never triggers out-of-order response overwrites
+  useEffect(() => {
+    if (!searchQuery) {
+      setDebouncedQuery('');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch catalog summary stats once on mount
+  useEffect(() => {
+    api.fetchStats().then(setStats).catch(() => null);
+  }, []);
+
   const loadData = useCallback(async () => {
+    activeAbortRef.current?.abort();
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
+    const seq = ++requestSeqRef.current;
+
     setIsLoading(true);
     setError(null);
     try {
-      const [searchResults, statsResult] = await Promise.all([
-        api.searchSatellites({
-          q: searchQuery,
+      const searchResults = await api.searchSatellites(
+        {
+          q: debouncedQuery,
           regime: selectedRegime !== 'ALL' ? selectedRegime : undefined,
           has_events: onlyEvents ? true : undefined,
           sort_by: sortBy,
           sort_dir: sortDir,
-          limit: 100,
-        }),
-        api.fetchStats().catch(() => null),
-      ]);
+          limit: 0,
+        },
+        { signal: controller.signal }
+      );
+      if (seq !== requestSeqRef.current) return;
       setSatellites(searchResults);
-      if (statsResult) setStats(statsResult);
     } catch (err: any) {
+      if (err?.name === 'AbortError' || seq !== requestSeqRef.current) return;
       setError(err?.message || 'Failed to query catalog satellites');
     } finally {
-      setIsLoading(false);
+      if (seq === requestSeqRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [searchQuery, selectedRegime, onlyEvents, sortBy, sortDir]);
+  }, [debouncedQuery, selectedRegime, onlyEvents, sortBy, sortDir]);
 
   useEffect(() => {
     loadData();
+    return () => {
+      activeAbortRef.current?.abort();
+    };
+  }, [loadData]);
+
+  useEffect(() => {
     updateUrlParams(searchQuery, selectedRegime, selectedOperator, onlyEvents, sortBy, sortDir, currentPage);
-  }, [searchQuery, selectedRegime, selectedOperator, onlyEvents, sortBy, sortDir, currentPage, loadData, updateUrlParams]);
+  }, [searchQuery, selectedRegime, selectedOperator, onlyEvents, sortBy, sortDir, currentPage, updateUrlParams]);
 
   // Client-side operator filtering
   const filteredSatellites = useMemo(() => {
@@ -154,23 +190,56 @@ export const CatalogPage: React.FC = () => {
     <div className="catalog-page-wrapper">
       <PublicHeader theme="paper" />
 
-      <main className="catalog-main" role="main">
+      <main className="catalog-main page-route-enter" role="main">
         <div className="catalog-container">
-          {/* Header Row */}
+          {/* Header Row & Archival Ledger */}
           <header className="catalog-masthead">
-            <div className="catalog-masthead-titles">
-              <span className="section-eyebrow mono">EXPLORE EARTH ORBITING SPACECRAFT</span>
-              <h1 className="catalog-title font-editorial">Satellite Catalogue</h1>
+            <div className="catalog-masthead-top">
+              <div className="catalog-masthead-titles">
+                <span className="section-eyebrow mono">EXPLORE EARTH ORBITING SPACECRAFT · NORAD ARCHIVE</span>
+                <h1 className="catalog-title font-editorial">Satellite Catalogue</h1>
+                <p className="catalog-subtitle">
+                  Browse physical Brouwer mean elements, conformal horizon coverage, and verified maneuver histories per spacecraft.
+                </p>
+              </div>
+
+              <div className="catalog-masthead-actions">
+                <Link to="/events" className="masthead-pill-link mono">
+                  <Flame size={14} className="text-cyan" />
+                  <span>Maneuver Feed</span>
+                </Link>
+                <Link to="/workspace/fleet" className="masthead-pill-link mono">
+                  <Star size={14} className="text-cyan" />
+                  <span>My Fleet</span>
+                </Link>
+              </div>
             </div>
 
-            <div className="catalog-masthead-meta mono">
-              <span className="total-spacecraft-label">
-                <strong>{stats?.total_satellites ?? 445}</strong> spacecraft
-              </span>
-              <span className="meta-sep">|</span>
-              <span className="last-updated-label">
-                Last updated {stats?.generated_utc ? stats.generated_utc.slice(0, 10) : '03 Oct 2026'}
-              </span>
+            <div className="catalog-ledger-strip mono" aria-label="Catalogue Summary Telemetry">
+              <div className="cl-cell">
+                <span className="cl-label">TRACKED SPACECRAFT</span>
+                <span className="cl-value">{stats?.total_satellites ?? 445}</span>
+                <span className="cl-sub">Matching current query: {totalItems}</span>
+              </div>
+              <div className="cl-cell">
+                <span className="cl-label">ORBITAL REGIMES</span>
+                <span className="cl-value text-cyan">
+                  {stats?.regimes?.LEO ?? 256} · {stats?.regimes?.MEO ?? 64} · {stats?.regimes?.GEO ?? 125}
+                </span>
+                <span className="cl-sub">LEO · MEO · GEO split</span>
+              </div>
+              <div className="cl-cell">
+                <span className="cl-label">ACTIVE MANEUVERS</span>
+                <span className="cl-value">{stats?.satellites_with_events ?? 101}</span>
+                <span className="cl-sub">Spacecraft with detected ΔV burns</span>
+              </div>
+              <div className="cl-cell">
+                <span className="cl-label">CATALOGUE EPOCH</span>
+                <span className="cl-value">
+                  {stats?.generated_utc ? stats.generated_utc.slice(0, 10) : '2026-10-03'}
+                </span>
+                <span className="cl-sub">WGS-72 TEME Brouwer mean</span>
+              </div>
             </div>
           </header>
 
@@ -398,8 +467,12 @@ export const CatalogPage: React.FC = () => {
                             : 'neutral';
 
                         return (
-                          <tr key={sat.id} className="catalog-data-row">
-                            <td className="td-watch">
+                          <tr
+                            key={sat.id}
+                            className="catalog-data-row"
+                            onClick={() => navigate(`/satellite/${sat.norad_id}`)}
+                          >
+                            <td className="td-watch" onClick={(e) => e.stopPropagation()}>
                               <button
                                 className={`watch-star-btn ${watchlisted ? 'active' : ''}`}
                                 onClick={() => toggleWatchlist(noradStr, sat.name)}
@@ -413,7 +486,11 @@ export const CatalogPage: React.FC = () => {
                             <td className="td-norad mono">{sat.norad_id}</td>
 
                             <td className="td-name">
-                              <Link to={`/satellite/${sat.norad_id}`} className="sat-link font-editorial">
+                              <Link
+                                to={`/satellite/${sat.norad_id}`}
+                                className="sat-link font-editorial"
+                                onClick={(e) => e.stopPropagation()}
+                              >
                                 {sat.name}
                               </Link>
                               {operator !== 'Other' && (
@@ -441,7 +518,7 @@ export const CatalogPage: React.FC = () => {
                               )}
                             </td>
 
-                            <td className="td-action">
+                            <td className="td-action" onClick={(e) => e.stopPropagation()}>
                               <Link
                                 to={`/satellite/${sat.norad_id}`}
                                 className="dossier-link-btn mono"
@@ -466,7 +543,10 @@ export const CatalogPage: React.FC = () => {
                     <div className="pagination-controls">
                       <button
                         className="pagination-btn"
-                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                        onClick={() => {
+                          setCurrentPage((p) => Math.max(1, p - 1));
+                          scrollPageToTop('smooth');
+                        }}
                         disabled={currentPage === 1}
                         aria-label="Previous Page"
                       >
@@ -484,7 +564,10 @@ export const CatalogPage: React.FC = () => {
                             <button
                               key={pageNum}
                               className={`page-num-btn ${currentPage === pageNum ? 'active' : ''}`}
-                              onClick={() => setCurrentPage(pageNum)}
+                              onClick={() => {
+                                setCurrentPage(pageNum);
+                                scrollPageToTop('smooth');
+                              }}
                               aria-current={currentPage === pageNum ? 'page' : undefined}
                             >
                               {pageNum}
@@ -495,7 +578,10 @@ export const CatalogPage: React.FC = () => {
 
                       <button
                         className="pagination-btn"
-                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                        onClick={() => {
+                          setCurrentPage((p) => Math.min(totalPages, p + 1));
+                          scrollPageToTop('smooth');
+                        }}
                         disabled={currentPage === totalPages}
                         aria-label="Next Page"
                       >

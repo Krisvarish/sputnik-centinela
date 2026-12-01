@@ -14,6 +14,7 @@ from centinela.models.orbital_record import OrbitalRecord
 from centinela.models.forecast import ForecastRun, ForecastPoint
 from centinela.models.anomaly import AnomalyEvent
 from centinela.models.base import utcnow
+from centinela.orbital.omm import synthesize_omm_from_elements
 
 _file_cache: Dict[str, Tuple[float, Any]] = {}
 CACHE_TTL = 300.0
@@ -359,20 +360,55 @@ class CatalogService:
             last_a = sat.last_a_km
             if last_a is None and static_rec and "last_a_km" in static_rec:
                 last_a = static_rec["last_a_km"]
+            elif last_a is None and history and isinstance(history[-1], dict) and history[-1].get("a_km") is not None:
+                last_a = float(history[-1]["a_km"])
             elif last_a is None and sat.last_alt_km is not None:
                 last_a = round(float(sat.last_alt_km) + 6378.135, 3)
 
             last_alt = sat.last_alt_km
             if last_alt is None and static_rec and "last_alt_km" in static_rec:
                 last_alt = static_rec["last_alt_km"]
+            elif last_alt is None and last_a is not None:
+                last_alt = round(last_a - 6378.135, 3)
 
             last_inc = sat.last_inc_deg
             if last_inc is None and static_rec and "last_inc_deg" in static_rec:
                 last_inc = static_rec["last_inc_deg"]
+            elif last_inc is None and history and isinstance(history[-1], dict) and history[-1].get("inc_deg") is not None:
+                last_inc = float(history[-1]["inc_deg"])
 
             last_ecc = sat.last_ecc
             if last_ecc is None and static_rec and "last_ecc" in static_rec:
                 last_ecc = static_rec["last_ecc"]
+
+            last_obs = static_rec.get("last_obs") if static_rec else None
+            if not last_obs and history and isinstance(history[-1], dict):
+                last_obs = history[-1].get("date")
+
+            as_of = static_rec.get("as_of") if static_rec else None
+            age_days = static_rec.get("age_days") if static_rec else None
+            stale = static_rec.get("stale", False) if static_rec else False
+            model_ver = static_rec.get("model_version", "sputnik-centinela-v3") if static_rec else "sputnik-centinela-v3"
+            reason = sat.metadata_json.get("reason") if sat.metadata_json else (static_rec.get("reason") if static_rec else None)
+            omm_data = (
+                (sat.metadata_json.get("omm") if sat.metadata_json else None)
+                or (static_rec.get("omm") if static_rec else None)
+            )
+
+            # Synthesize valid OMM mean elements if explicit OMM block is absent but physical elements exist
+            if not omm_data and sat.status != "unsupported" and last_a and last_inc is not None:
+                synthesized = synthesize_omm_from_elements(
+                    norad_cat_id=sat.norad_id,
+                    name=sat.name,
+                    a_km=last_a,
+                    inc_deg=last_inc,
+                    ecc=last_ecc,
+                    epoch=last_obs or as_of,
+                    regime=sat.regime,
+                    intl_designator=sat.intl_designator,
+                )
+                if synthesized:
+                    omm_data = synthesized.to_dict()
 
             return {
                 "id": sat.id,
@@ -380,6 +416,7 @@ class CatalogService:
                 "name": sat.name,
                 "regime": sat.regime,
                 "status": sat.status,
+                "reason": reason,
                 "last_a_km": last_a,
                 "last_alt_km": last_alt,
                 "last_inc_deg": last_inc,
@@ -388,10 +425,34 @@ class CatalogService:
                 "events": events,
                 "forecast": latest_forecast,
                 "notes": notes,
+                "last_obs": last_obs,
+                "as_of": as_of,
+                "age_days": age_days,
+                "stale": stale,
+                "model_version": model_ver,
+                "omm": omm_data,
             }
 
         # Fallback to static precomputed JSON if not present in DB
         if static_rec:
+            if "last_inc_deg" not in static_rec or static_rec["last_inc_deg"] is None:
+                hist = static_rec.get("history", [])
+                if hist and isinstance(hist[-1], dict) and hist[-1].get("inc_deg") is not None:
+                    static_rec["last_inc_deg"] = float(hist[-1]["inc_deg"])
+
+            if not static_rec.get("omm") and static_rec.get("status") != "unsupported" and static_rec.get("last_a_km") and static_rec.get("last_inc_deg") is not None:
+                synthesized = synthesize_omm_from_elements(
+                    norad_cat_id=static_rec.get("norad_id", 0),
+                    name=static_rec.get("name", ""),
+                    a_km=static_rec.get("last_a_km"),
+                    inc_deg=static_rec.get("last_inc_deg"),
+                    ecc=static_rec.get("last_ecc"),
+                    epoch=static_rec.get("last_obs") or static_rec.get("as_of"),
+                    regime=static_rec.get("regime"),
+                )
+                if synthesized:
+                    static_rec["omm"] = synthesized.to_dict()
+
             return static_rec
 
         return None

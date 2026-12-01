@@ -16,17 +16,19 @@
   width: calc(100% - 108px);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
+  justify-content: flex-end;
+  margin-bottom: 10px;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 8.5px;
+  font-size: 9.5px;
   color: #647890;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .dossier-specimen-tabs {
   display: flex;
-  gap: 4px;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .specimen-pill {
@@ -34,9 +36,9 @@
   border: 1px solid rgba(148, 163, 184, 0.18);
   color: #7c93ad;
   font-family: inherit;
-  font-size: 8.5px;
-  padding: 4px 9px;
-  border-radius: 2px;
+  font-size: 9.5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-full, 9999px);
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
@@ -73,11 +75,11 @@
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 240px;
+  width: 244px;
   background: rgba(9, 16, 28, 0.97);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(44, 181, 212, 0.32);
-  border-radius: 2px;
+  border: 1px solid rgba(44, 181, 212, 0.28);
+  border-radius: 14px;
   padding: 18px 18px 16px;
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(6, 11, 19, 0.95);
   z-index: 20;
@@ -99,11 +101,11 @@
 }
 
 .dossier-header {
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
   color: #647890;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
+  padding-bottom: 9px;
+  margin-bottom: 9px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   display: flex;
   align-items: center;
@@ -122,8 +124,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10px;
-  padding: 5.5px 0;
+  font-size: 10.5px;
+  padding: 5px 0;
   border-bottom: 1px dashed rgba(148, 163, 184, 0.07);
 }
 
@@ -143,35 +145,35 @@
 }
 
 .dossier-story-badge {
-  margin-top: 10px;
+  margin-top: 9px;
   padding: 7px 9px;
   background: rgba(44, 181, 212, 0.06);
   border-left: 2px solid #2cb5d4;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 10.5px;
-  line-height: 1.4;
+  line-height: 1.45;
   color: #94a3b8;
 }
 
 .dossier-story-badge strong {
   display: block;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 8px;
-  letter-spacing: 0.06em;
+  font-size: 9px;
+  letter-spacing: 0.05em;
   color: #2cb5d4;
   margin-bottom: 2px;
 }
 
 .dossier-btn {
-  margin-top: 12px;
+  margin-top: 10px;
   width: 100%;
   background: rgba(44, 181, 212, 0.06);
   border: 1px solid rgba(44, 181, 212, 0.28);
   color: #2cb5d4;
   font-family: inherit;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  padding: 8px 0;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  padding: 9px 0;
   border-radius: 1px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -201,8 +203,9 @@
   background-size: 20px 20px;
   border: 1px solid rgba(44, 181, 212, 0.22);
   border-top: 3px solid #dfd9cc; /* Warm archival parchment top edge */
+  border-radius: 14px;
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
-  padding: 14px 18px 14px 144px; /* Left padding clears the floating Dossier Card */
+  padding: 16px 20px 16px 150px; /* Left padding clears the floating Dossier Card */
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   display: flex;
   flex-direction: column;
@@ -217,9 +220,9 @@
   justify-content: space-between;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(44, 181, 212, 0.14);
-  font-size: 8.5px;
+  font-size: 10.5px;
   color: #647890;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 .sheet-top-meta strong {
@@ -230,9 +233,9 @@
   color: #2cb5d4;
   background: rgba(44, 181, 212, 0.1);
   border: 1px solid rgba(44, 181, 212, 0.28);
-  padding: 1.5px 6px;
-  font-size: 8px;
-  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
 }
 
 /* Zone 1: Crisp Orthographic CAD Blueprint Schematic + State Vector Box */
@@ -259,10 +262,10 @@
   background: rgba(7, 13, 23, 0.9);
   border: 1px solid rgba(44, 181, 212, 0.26);
   padding: 6px 9px;
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1.55;
   color: #647890;
-  min-width: 122px;
+  min-width: 138px;
   backdrop-filter: blur(4px);
 }
 
@@ -288,16 +291,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 8px;
+  font-size: 10.5px;
   color: #7c93ad;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
 .history-zone-header .burn-pill {
   color: #eab308;
   background: rgba(234, 179, 8, 0.1);
   border: 1px solid rgba(234, 179, 8, 0.35);
-  padding: 1px 6px;
+  padding: 2px 7px;
   letter-spacing: 0.04em;
 }
 
@@ -320,10 +323,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 6px;
+  padding-top: 8px;
   border-top: 1px solid rgba(44, 181, 212, 0.12);
-  font-size: 8px;
+  font-size: 10.5px;
   color: #556982;
+  gap: 14px;
 }
 
 .sheet-tle-strip .tle-mono {
@@ -331,12 +335,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 68%;
+  flex: 1;
+  min-width: 0;
 }
 
 .sheet-tle-strip .coverage-mono {
   color: #2cb5d4;
   white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.sheet-tle-strip .coverage-mono.data-void {
+  color: #f59e0b;
 }
 
 /* Specimen Transition Fade */
@@ -349,6 +360,159 @@
 
 .specimen-content-wrapper.fading {
   opacity: 0.4;
+}
+
+/* ==========================================================================
+   CAD BLUEPRINT MICRO-ANIMATIONS & DATAMOSHING STYLES
+   ========================================================================== */
+
+/* Starlink CAD Animations */
+.cad-solar-shimmer {
+  animation: cadSolarShimmerAnim 3s infinite ease-in-out;
+}
+
+@keyframes cadSolarShimmerAnim {
+  0% { transform: translateX(0); opacity: 0.2; }
+  50% { transform: translateX(110px); opacity: 0.85; }
+  100% { transform: translateX(110px); opacity: 0; }
+}
+
+.cad-thruster-plume {
+  transform-origin: 254px 53px;
+  animation: cadPlumePulse 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes cadPlumePulse {
+  0% { opacity: 0.45; transform: scaleX(0.92); }
+  100% { opacity: 0.95; transform: scaleX(1.08); }
+}
+
+.cad-plume-particle {
+  animation: cadParticleJitter 0.5s infinite alternate ease-in-out;
+}
+.cad-plume-particle.p-1 { animation-delay: 0.1s; }
+.cad-plume-particle.p-2 { animation-delay: 0.25s; }
+.cad-plume-particle.p-3 { animation-delay: 0.4s; }
+
+@keyframes cadParticleJitter {
+  0% { transform: translate(0, 0); opacity: 0.4; }
+  100% { transform: translate(3px, -1px); opacity: 1; }
+}
+
+.cad-phased-array-beam {
+  animation: cadPhasedBeamPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes cadPhasedBeamPulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.75; }
+}
+
+/* ISS CAD Animations */
+.iss-docking-beacon {
+  animation: issBeaconPulse 1s infinite alternate ease-in-out;
+}
+
+@keyframes issBeaconPulse {
+  0% { opacity: 0.3; r: 2px; }
+  100% { opacity: 1; r: 3.5px; }
+}
+
+.iss-reboost-plume {
+  animation: issReboostGlow 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes issReboostGlow {
+  0% { opacity: 0.3; transform: scaleY(0.9); }
+  100% { opacity: 0.85; transform: scaleY(1.1); }
+}
+
+/* Cosmos-2558 CAD Animations */
+.cosmos-optical-cone {
+  animation: cosmosOpticalPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes cosmosOpticalPulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.85; }
+}
+
+.cosmos-laser-axis {
+  animation: cosmosLaserFlash 0.9s infinite alternate ease-in-out;
+}
+
+@keyframes cosmosLaserFlash {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.95; }
+}
+
+.cosmos-reticle-spin {
+  transform-origin: 165px 72px;
+  animation: cosmosReticleRotate 8s linear infinite;
+}
+
+@keyframes cosmosReticleRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Datamosh Insufficient Telemetry Animations */
+.datamosh-orbit-ring {
+  animation: datamoshOrbitJitter 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes datamoshOrbitJitter {
+  0% { opacity: 0.3; transform: scale(0.99); }
+  100% { opacity: 0.6; transform: scale(1.01); }
+}
+
+.datamosh-block {
+  animation: datamoshBlockShift 0.35s infinite steps(2, start);
+}
+.datamosh-block.d-blk-1 { animation-delay: 0.05s; }
+.datamosh-block.d-blk-2 { animation-delay: 0.12s; }
+.datamosh-block.d-blk-3 { animation-delay: 0.2s; }
+.datamosh-block.d-blk-4 { animation-delay: 0.15s; }
+.datamosh-block.d-blk-5 { animation-delay: 0.28s; }
+
+@keyframes datamoshBlockShift {
+  0% { transform: translate(0, 0); opacity: 0.5; }
+  25% { transform: translate(-6px, 1px); opacity: 0.85; }
+  50% { transform: translate(8px, -2px); opacity: 0.3; }
+  75% { transform: translate(-3px, -1px); opacity: 0.9; }
+  100% { transform: translate(4px, 2px); opacity: 0.6; }
+}
+
+.datamosh-scanline {
+  animation: datamoshScanlineSweep 1.8s infinite linear;
+}
+.datamosh-scanline.s-1 { animation-delay: 0s; }
+.datamosh-scanline.s-2 { animation-delay: 0.6s; }
+.datamosh-scanline.s-3 { animation-delay: 1.2s; }
+
+@keyframes datamoshScanlineSweep {
+  0% { transform: translateY(-40px); opacity: 0; }
+  30% { opacity: 0.8; }
+  70% { opacity: 0.8; }
+  100% { transform: translateY(60px); opacity: 0; }
+}
+
+.datamosh-warning-box {
+  animation: datamoshBoxGlow 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes datamoshBoxGlow {
+  0% { stroke: rgba(180, 83, 42, 0.6); }
+  100% { stroke: rgba(239, 68, 68, 0.95); }
+}
+
+.datamosh-text-blink {
+  animation: datamoshTextBlinkAnim 0.7s infinite alternate ease-in-out;
+}
+
+@keyframes datamoshTextBlinkAnim {
+  0% { fill: #f59e0b; opacity: 0.7; }
+  100% { fill: #ef4444; opacity: 1; }
 }
 
 /* ==========================================================================

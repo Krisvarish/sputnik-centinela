@@ -285,3 +285,56 @@ def test_production_jwt_secret_validation(monkeypatch):
     token_prod = create_access_token("u1", secret="a-very-secure-custom-production-secret-value-12345")
     claims = verify_supabase_jwt(token_prod)
     assert claims["sub"] == "u1"
+
+
+def test_invited_email_placeholder_reconciled_on_supabase_login(app_and_db):
+    client, db = app_and_db
+
+    owner_token = create_access_token("supabase-owner-1", email="owner@org.io")
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+
+    # 1. Owner creates an organization
+    create_resp = client.post(
+        "/api/v1/organizations",
+        json={"name": "Orbital Ops", "slug": "orbital-ops"},
+        headers=owner_headers,
+    )
+    assert create_resp.status_code == 201
+    org_id = create_resp.json()["id"]
+
+    # 2. Owner invites an unregistered email (mixed case/whitespace)
+    invite_resp = client.post(
+        f"/api/v1/organizations/{org_id}/members",
+        json={"email": "  InvitedUser@Org.IO ", "role": "operator"},
+        headers=owner_headers,
+    )
+    assert invite_resp.status_code == 201
+    placeholder_user_id = invite_resp.json()["user_id"]
+    placeholder = db.query(UserProfile).filter(UserProfile.id == placeholder_user_id).first()
+    assert placeholder is not None
+    assert placeholder.email == "inviteduser@org.io"
+    assert placeholder.preferences.get("invited_placeholder") is True
+
+    # 3. Invited user later signs in via Supabase with a real sub UUID
+    real_sub = "supabase-real-sub-999"
+    invited_token = create_access_token(real_sub, email="inviteduser@org.io")
+    invited_headers = {"Authorization": f"Bearer {invited_token}"}
+
+    orgs_resp = client.get("/api/v1/organizations", headers=invited_headers)
+    assert orgs_resp.status_code == 200
+    assert [o["id"] for o in orgs_resp.json()] == [org_id]
+
+    # Placeholder row must be gone and membership migrated to real_sub
+    assert db.query(UserProfile).filter(UserProfile.id == placeholder_user_id).first() is None
+    migrated = db.query(UserProfile).filter(UserProfile.id == real_sub).first()
+    assert migrated is not None
+    assert migrated.email == "inviteduser@org.io"
+    assert not (migrated.preferences or {}).get("invited_placeholder")
+
+    # 4. A different sub with an already-bound non-placeholder email MUST be rejected (409)
+    hijack_token = create_access_token("attacker-sub-777", email="inviteduser@org.io")
+    hijack_resp = client.get(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {hijack_token}"},
+    )
+    assert hijack_resp.status_code == 409
