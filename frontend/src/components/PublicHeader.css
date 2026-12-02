@@ -153,17 +153,31 @@
 }
 
 .btn-workspace-dark {
-  background-color: var(--color-warm-white) !important;
-  color: var(--color-aerospace-navy) !important;
-  border-color: var(--color-warm-white) !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: var(--color-warm-white) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   font-weight: 600;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: none !important;
 }
 
 .btn-workspace-dark:hover:not(:disabled) {
-  background-color: var(--color-sandstone) !important;
-  border-color: var(--color-sandstone) !important;
-  color: var(--color-aerospace-navy) !important;
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: var(--color-warm-white) !important;
+}
+
+.btn-workspace-paper {
+  background-color: rgba(251, 249, 244, 0.82) !important;
+  color: var(--color-primary-ink) !important;
+  border: 1px solid rgba(41, 43, 39, 0.08) !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(24, 24, 20, 0.06) !important;
+}
+
+.btn-workspace-paper:hover:not(:disabled) {
+  background-color: var(--color-warm-white) !important;
+  border-color: rgba(41, 43, 39, 0.16) !important;
+  color: var(--color-primary-ink) !important;
 }
 
 .mobile-menu-btn {

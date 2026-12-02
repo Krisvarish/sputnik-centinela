@@ -108,11 +108,11 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ theme = 'paper' }) =
         <div className="header-actions">
           {user ? (
             <Button
-              variant={theme === 'dark' ? 'primary' : 'navy'}
+              variant="outline"
               size="sm"
               onClick={() => navigate('/workspace')}
               icon={<ShieldCheck size={14} />}
-              className={theme === 'dark' ? 'btn-workspace-dark' : ''}
+              className={theme === 'dark' ? 'btn-workspace-dark' : 'btn-workspace-paper'}
             >
               My Workspace
             </Button>
