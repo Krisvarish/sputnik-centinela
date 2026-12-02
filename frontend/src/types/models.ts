@@ -182,3 +182,13 @@ export interface DataImport {
   processed_at?: string | null;
   validation_summary?: Record<string, any> | null;
 }
+
+export interface UserProfile {
+  id: string;
+  email?: string | null;
+  display_name: string;
+  avatar_url?: string | null;
+  preferences?: Record<string, any>;
+  created_at?: string;
+  updated_at?: string;
+}

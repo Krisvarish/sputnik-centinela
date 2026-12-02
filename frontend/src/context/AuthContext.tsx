@@ -1,25 +1,43 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../services/supabase';
 import { api } from '../services/api';
+import { UserProfile } from '../types/models';
 
 interface AuthContextValue {
   user: User | null;
+  profile: UserProfile | null;
+  displayName: string;
   session: Session | null;
   token: string | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  updateDisplayName: (displayName: string) => Promise<UserProfile>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const loadBackendProfile = useCallback(async (accessToken: string | null) => {
+    if (!accessToken) {
+      setProfile(null);
+      return;
+    }
+    try {
+      const userProfile = await api.getMyProfile();
+      setProfile(userProfile);
+    } catch (err) {
+      console.warn('Profile fetch notice:', err);
+    }
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -40,6 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setToken(accessToken);
           api.setToken(accessToken);
           setIsLoading(false);
+          void loadBackendProfile(accessToken);
         }
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, currentSession) => {
@@ -50,6 +69,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setToken(currentToken);
           api.setToken(currentToken);
           setIsLoading(false);
+          void loadBackendProfile(currentToken);
         });
 
         return () => {
@@ -66,7 +86,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [loadBackendProfile]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     const supabase = await getSupabaseClient();
@@ -92,13 +112,59 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await supabase.auth.signOut();
     }
     setUser(null);
+    setProfile(null);
     setSession(null);
     setToken(null);
     api.setToken(null);
   }, []);
 
+  const updateDisplayName = useCallback(async (newDisplayName: string) => {
+    const updated = await api.updateMyProfile({ display_name: newDisplayName });
+    setProfile(updated);
+
+    try {
+      const supabase = await getSupabaseClient();
+      if (supabase) {
+        const { data } = await supabase.auth.updateUser({
+          data: { display_name: updated.display_name },
+        });
+        if (data?.user) {
+          setUser(data.user);
+        }
+      }
+    } catch {
+      // Backend UserProfile remains authoritative even if Supabase metadata sync fails
+    }
+
+    return updated;
+  }, []);
+
+  const displayName = useMemo(() => {
+    const backendName = profile?.display_name?.trim();
+    if (backendName) return backendName;
+    const metaName =
+      typeof user?.user_metadata?.display_name === 'string'
+        ? user.user_metadata.display_name.trim()
+        : '';
+    if (metaName) return metaName;
+    return user?.email?.split('@')[0] || 'Mission Operator';
+  }, [profile, user]);
+
   return (
-    <AuthContext.Provider value={{ user, session, token, isLoading, signIn, signUp, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        profile,
+        displayName,
+        session,
+        token,
+        isLoading,
+        signIn,
+        signUp,
+        signOut,
+        updateDisplayName,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

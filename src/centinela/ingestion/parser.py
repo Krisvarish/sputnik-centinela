@@ -14,6 +14,7 @@ def parse_tle_file_content(content_str: str) -> Tuple[List[Dict[str, Any]], List
     Parses a multi-record TLE file content (2-line or 3-line format).
     Returns (list_of_parsed_records, list_of_errors).
     """
+    content_str = content_str.lstrip("\ufeff")
     lines = [l.strip() for l in content_str.splitlines() if l.strip()]
     records = []
     errors = []
@@ -38,6 +39,7 @@ def parse_tle_file_content(content_str: str) -> Tuple[List[Dict[str, Any]], List
                 parsed = parse_tle(l1, l2, current_name)
                 if not parsed.get("valid"):
                     errors.append(f"TLE parse error at line {i-1}: {parsed.get('error')}")
+                    current_name = None
                     continue
 
                 # Build record dict compatible with build_series
@@ -72,9 +74,11 @@ def parse_tle_file_content(content_str: str) -> Tuple[List[Dict[str, Any]], List
                 current_name = None
             else:
                 errors.append(f"Malformed TLE: Line 1 without matching Line 2 at index {i}")
+                current_name = None
                 i += 1
         else:
             errors.append(f"Unexpected TLE line format at index {i}: {line[:20]}")
+            current_name = None
             i += 1
 
     return records, errors
@@ -191,9 +195,23 @@ def detect_and_parse_file(
     Detect format (TLE vs CSV) and parse into uniform observation records.
     Returns (records, detected_format, errors).
     """
-    text = content_bytes.decode("utf-8", errors="replace").strip()
+    text = content_bytes.decode("utf-8-sig", errors="replace").strip()
+    if not text:
+        fallback_fmt = declared_format if declared_format in ("tle", "csv") else "tle"
+        return [], fallback_fmt, ["Uploaded file is empty"]
 
-    if declared_format == "csv" or (declared_format == "auto" and ("," in text.splitlines()[0] or "epoch" in text.lower()[:200])):
+    non_empty_lines = [l.strip() for l in text.splitlines() if l.strip()]
+    has_tle_pair = any(
+        non_empty_lines[idx].startswith("1 ") and non_empty_lines[idx + 1].startswith("2 ")
+        for idx in range(len(non_empty_lines) - 1)
+    )
+    first_line = non_empty_lines[0] if non_empty_lines else ""
+
+    if declared_format == "csv" or (
+        declared_format == "auto"
+        and not has_tle_pair
+        and ("," in first_line or "epoch" in text.lower()[:200])
+    ):
         recs, errs = parse_csv_file_content(text)
         return recs, "csv", errs
     else:

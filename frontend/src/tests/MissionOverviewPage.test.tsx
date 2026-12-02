@@ -149,4 +149,23 @@ describe('MissionOverviewPage', () => {
     expect(api.listOrganizations).not.toHaveBeenCalled();
     expect(api.listSpacecraft).not.toHaveBeenCalled();
   });
+
+  it('displays custom username after Welcome when configured', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'user-1', email: 'kris@centinela.space' },
+      displayName: 'Commander Kris',
+      profile: { id: 'user-1', email: 'kris@centinela.space', display_name: 'Commander Kris' },
+      signOut: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/workspace/overview']}>
+        <MissionOverviewPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Welcome, Commander Kris')).toBeInTheDocument();
+    });
+  });
 });

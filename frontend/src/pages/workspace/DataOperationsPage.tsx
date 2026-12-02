@@ -19,6 +19,32 @@ import { fetchRuntimeConfig } from '../../services/config';
 import { Spacecraft } from '../../types/models';
 import './WorkspacePages.css';
 
+const SAMPLE_TLE_CONTENT = [
+  '1 25544U 98067A   24001.50000000  .00008412  00000-0  59124-3 0  9991',
+  '2 25544  51.6416 247.4627 0006703 130.5360 325.0288 15.72125391563537',
+  '1 25544U 98067A   24002.50000000  .00008412  00000-0  59124-3 0  9992',
+  '2 25544  51.6416 248.0000 0006703 131.0000 325.0288 15.72125391563536',
+  '1 25544U 98067A   24003.50000000  .00008412  00000-0  59124-3 0  9993',
+  '2 25544  51.6416 248.5000 0006703 131.5000 325.0288 15.72125391563536',
+].join('\n');
+
+const SAMPLE_CSV_CONTENT = [
+  'datetime,inclination,raan,eccentricity,arg_perigee,mean_anomaly,mean_motion',
+  '2026-01-01 12:00:00,51.6416,247.4627,0.0006703,130.5360,325.0288,15.721254',
+  '2026-01-02 12:00:00,51.6416,248.0000,0.0006703,131.0000,325.0288,15.721254',
+  '2026-01-03 12:00:00,51.6416,248.5000,0.0006703,131.5000,325.0288,15.721254',
+].join('\n');
+
+function downloadSampleFile(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
 export const DataOperationsPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -155,6 +181,24 @@ export const DataOperationsPage: React.FC = () => {
                 <strong className="text-danger">Import Processing Failed</strong>
               </div>
               <p className="error-body">{uploadError}</p>
+              <div className="error-resolution text-muted">
+                {uploadError.includes('69 characters') || uploadError.toLowerCase().includes('tle') ? (
+                  <>
+                    Each TLE record requires full 69-character fixed-width Line 1 and Line 2 strings
+                    with valid Modulo-10 checksums (not abbreviated or truncated snippets). You can
+                    test individual TLE pairs in the{' '}
+                    <Link to="/science" className="sc-utility-link">
+                      Science Validator
+                    </Link>{' '}
+                    or download the sample TLE file below.
+                  </>
+                ) : (
+                  <>
+                    Verify your file contains valid 69-character TLE pairs or CSV columns
+                    (<code>datetime, inclination, eccentricity, mean_motion</code>).
+                  </>
+                )}
+              </div>
             </div>
           )}
 
@@ -242,6 +286,24 @@ export const DataOperationsPage: React.FC = () => {
                   icon={<UploadCloud size={16} />}
                 >
                   Submit Data Import
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => downloadSampleFile('sample_orbit_history.tle', SAMPLE_TLE_CONTENT, 'text/plain')}
+                  icon={<Download size={14} />}
+                >
+                  Sample TLE
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => downloadSampleFile('sample_orbit_history.csv', SAMPLE_CSV_CONTENT, 'text/csv')}
+                  icon={<Download size={14} />}
+                >
+                  Sample CSV
                 </Button>
               </div>
             </form>

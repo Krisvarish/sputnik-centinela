@@ -338,3 +338,36 @@ def test_invited_email_placeholder_reconciled_on_supabase_login(app_and_db):
         headers={"Authorization": f"Bearer {hijack_token}"},
     )
     assert hijack_resp.status_code == 409
+
+
+def test_user_profile_get_and_update_username(app_and_db):
+    client, db = app_and_db
+
+    # Unauthenticated access rejected
+    assert client.get("/api/v1/users/me").status_code == 401
+    assert client.patch("/api/v1/users/me", json={"display_name": "Kris"}).status_code == 401
+
+    token = create_access_token("user-profile-1", email="kris@centinela.space")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Initial profile defaults display_name from email prefix
+    resp_get = client.get("/api/v1/users/me", headers=headers)
+    assert resp_get.status_code == 200
+    assert resp_get.json()["display_name"] == "kris"
+
+    # Empty / whitespace username is rejected
+    resp_empty = client.patch("/api/v1/users/me", json={"display_name": "   "}, headers=headers)
+    assert resp_empty.status_code == 400
+
+    # Overly long username is rejected
+    resp_long = client.patch("/api/v1/users/me", json={"display_name": "A" * 81}, headers=headers)
+    assert resp_long.status_code == 400
+
+    # Valid update trims and persists across GET
+    resp_patch = client.patch("/api/v1/users/me", json={"display_name": "  Commander Kris  "}, headers=headers)
+    assert resp_patch.status_code == 200
+    assert resp_patch.json()["display_name"] == "Commander Kris"
+
+    resp_get_after = client.get("/api/v1/users/me", headers=headers)
+    assert resp_get_after.status_code == 200
+    assert resp_get_after.json()["display_name"] == "Commander Kris"

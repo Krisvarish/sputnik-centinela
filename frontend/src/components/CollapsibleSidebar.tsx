@@ -31,9 +31,18 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
   mobileOpen,
   onMobileClose,
 }) => {
-  const { user, signOut } = useAuth();
+  const { user, profile, displayName, signOut } = useAuth();
   const { count: fleetCount } = useFleet();
   const navigate = useNavigate();
+
+  const operatorLabel =
+    displayName?.trim() ||
+    profile?.display_name?.trim() ||
+    (typeof user?.user_metadata?.display_name === 'string'
+      ? user.user_metadata.display_name.trim()
+      : '') ||
+    user?.email ||
+    '';
 
   // Gmail-style hover expand when pinned collapsed on desktop
   const [hoverExpanded, setHoverExpanded] = useState(false);
@@ -288,7 +297,7 @@ export const CollapsibleSidebar: React.FC<CollapsibleSidebarProps> = ({
                 className={`sidebar-user-info ${showFullContent ? 'visible' : 'hidden'}`}
                 aria-hidden={!showFullContent}
               >
-                <span className="sidebar-user-email mono">{user.email}</span>
+                <span className="sidebar-user-email mono">{operatorLabel}</span>
                 <span className="sidebar-user-role mono">OPERATOR</span>
               </div>
             )}

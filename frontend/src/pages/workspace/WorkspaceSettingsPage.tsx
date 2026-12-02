@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronRight,
   ArrowRight,
+  Check,
 } from 'lucide-react';
 import { WorkspaceShell } from '../../components/WorkspaceShell';
 import { Button } from '../../components/ui/Button';
@@ -31,8 +32,22 @@ interface OrgMemberSummary {
 }
 
 export const WorkspaceSettingsPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, profile, displayName, updateDisplayName } = useAuth();
   const navigate = useNavigate();
+
+  const resolvedUsername =
+    displayName?.trim() ||
+    profile?.display_name?.trim() ||
+    (typeof user?.user_metadata?.display_name === 'string'
+      ? user.user_metadata.display_name.trim()
+      : '') ||
+    user?.email?.split('@')[0] ||
+    '';
+
+  const [usernameInput, setUsernameInput] = useState(resolvedUsername);
+  const [isSavingUsername, setIsSavingUsername] = useState(false);
+  const [usernameSaved, setUsernameSaved] = useState(false);
+  const [usernameError, setUsernameError] = useState<string | null>(null);
 
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -70,6 +85,37 @@ export const WorkspaceSettingsPage: React.FC = () => {
   useEffect(() => {
     loadOrgs();
   }, [userKey]);
+
+  useEffect(() => {
+    setUsernameInput(resolvedUsername);
+  }, [resolvedUsername, userKey]);
+
+  const handleSaveUsername = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = usernameInput.trim();
+    if (!trimmed) {
+      setUsernameError('Username cannot be empty.');
+      setUsernameSaved(false);
+      return;
+    }
+
+    setIsSavingUsername(true);
+    setUsernameSaved(false);
+    setUsernameError(null);
+    try {
+      if (updateDisplayName) {
+        await updateDisplayName(trimmed);
+      } else {
+        await api.updateMyProfile({ display_name: trimmed });
+      }
+      setUsernameInput(trimmed);
+      setUsernameSaved(true);
+    } catch (err: any) {
+      setUsernameError(err?.message || 'Failed to update username.');
+    } finally {
+      setIsSavingUsername(false);
+    }
+  };
 
   const handleToggleMembers = async (orgId: string) => {
     if (expandedOrgId === orgId) {
@@ -135,6 +181,10 @@ export const WorkspaceSettingsPage: React.FC = () => {
 
           <div className="settings-fields-grid mono">
             <div className="settings-field">
+              <span className="k">USERNAME / DISPLAY NAME</span>
+              <span className="v">{user ? resolvedUsername : 'Mission Operator (Local Preview)'}</span>
+            </div>
+            <div className="settings-field">
               <span className="k">AUTHENTICATED EMAIL</span>
               <span className="v">{user?.email || 'Not signed in (Local Preview)'}</span>
             </div>
@@ -153,6 +203,51 @@ export const WorkspaceSettingsPage: React.FC = () => {
               <span className="v">{user ? 'authenticated' : 'public-catalog-only'}</span>
             </div>
           </div>
+
+          {user && (
+            <form onSubmit={handleSaveUsername} className="create-org-form mono">
+              <div className="form-group">
+                <label htmlFor="workspace-username-input" className="form-label">
+                  UPDATE OPERATOR USERNAME
+                </label>
+                <div className="create-org-input-row">
+                  <input
+                    id="workspace-username-input"
+                    type="text"
+                    required
+                    maxLength={80}
+                    placeholder="e.g. Commander Kris"
+                    className="form-input"
+                    value={usernameInput}
+                    onChange={(e) => {
+                      setUsernameInput(e.target.value);
+                      if (usernameSaved) setUsernameSaved(false);
+                    }}
+                  />
+                  <Button
+                    variant="primary"
+                    size="md"
+                    type="submit"
+                    isLoading={isSavingUsername}
+                    icon={<Check size={14} />}
+                  >
+                    Save Username
+                  </Button>
+                </div>
+              </div>
+              {usernameError && (
+                <div className="workspace-inline-alert is-error" role="alert">
+                  <AlertCircle size={14} />
+                  <span>{usernameError}</span>
+                </div>
+              )}
+              {usernameSaved && (
+                <span className="text-ok">
+                  ✓ Username updated. Displayed on Mission Overview and workspace navigation.
+                </span>
+              )}
+            </form>
+          )}
         </section>
 
         {/* Organizations & Teams */}

@@ -125,3 +125,31 @@ def test_spacetrack_connector_mocked():
         history = connector.fetch_history(25544, days=10)
         assert len(history) == 1
         assert history[0]["NORAD_CAT_ID"] == 25544
+
+
+def test_tle_bom_empty_and_name_leak_handling():
+    # Empty / whitespace file does not raise IndexError
+    recs_empty, fmt_empty, errs_empty = detect_and_parse_file(b"   \n  \r\n", declared_format="auto")
+    assert recs_empty == []
+    assert errs_empty
+
+    # UTF-8 BOM on TLE line 1 and comma inside 3-line TLE name should still parse as TLE
+    bom_tle = f"\ufeffISS, ZARYA\n{VALID_TLE_L1}\n{VALID_TLE_L2}\n".encode("utf-8")
+    recs_bom, fmt_bom, errs_bom = detect_and_parse_file(bom_tle, declared_format="auto")
+    assert fmt_bom == "tle"
+    assert len(recs_bom) == 1
+    assert errs_bom == []
+    assert recs_bom[0]["name"] == "ISS, ZARYA"
+
+    # Failed TLE name must not leak into subsequent 2-line TLE record
+    mixed_tle = f"""BROKEN-SAT
+1 25544U...
+2 25544...
+{VALID_TLE_L1}
+{VALID_TLE_L2}
+"""
+    recs_mixed, errs_mixed = parse_tle_file_content(mixed_tle)
+    assert len(recs_mixed) == 1
+    assert len(errs_mixed) == 1
+    assert "69 characters long (got 11 and 10)" in errs_mixed[0]
+    assert recs_mixed[0]["name"] == "SPACECRAFT-25544"

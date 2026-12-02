@@ -13,6 +13,7 @@ from centinela.api.v1.events import router as events_router
 from centinela.api.v1.monitoring import router as monitoring_router
 from centinela.api.v1.storage import router as storage_router
 from centinela.api.v1.config import router as config_router
+from centinela.api.v1.users import router as users_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 
@@ -26,3 +27,4 @@ api_v1_router.include_router(events_router)
 api_v1_router.include_router(monitoring_router)
 api_v1_router.include_router(storage_router)
 api_v1_router.include_router(config_router)
+api_v1_router.include_router(users_router)

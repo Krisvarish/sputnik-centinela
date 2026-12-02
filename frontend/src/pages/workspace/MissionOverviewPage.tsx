@@ -65,9 +65,18 @@ function getRegimeVariant(regime?: string | null): 'regime-leo' | 'regime-meo' |
 }
 
 export const MissionOverviewPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, profile, displayName } = useAuth();
   const { watchlistIds, count: fleetCount } = useFleet();
   const navigate = useNavigate();
+
+  const welcomeOperatorName =
+    displayName?.trim() ||
+    profile?.display_name?.trim() ||
+    (typeof user?.user_metadata?.display_name === 'string'
+      ? user.user_metadata.display_name.trim()
+      : '') ||
+    user?.email?.split('@')[0] ||
+    'Mission Operator';
 
   const [orgs, setOrgs] = useState<Organization[]>([]);
   const [spacecraftList, setSpacecraftList] = useState<Spacecraft[]>([]);
@@ -191,7 +200,7 @@ export const MissionOverviewPage: React.FC = () => {
               {user ? 'AUTHENTICATED CONSOLE' : 'LOCAL WORKSPACE PREVIEW'}
             </span>
             <h2 className="welcome-title font-editorial">
-              Welcome, {user?.email?.split('@')[0] || 'Mission Operator'}
+              Welcome, {welcomeOperatorName}
             </h2>
             <p className="welcome-subtitle">
               {user

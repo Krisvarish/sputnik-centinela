@@ -9,6 +9,7 @@ import {
   Spacecraft,
   Organization,
   DataImport,
+  UserProfile,
 } from '../types/models';
 
 class ApiClient {
@@ -316,6 +317,21 @@ class ApiClient {
   async acknowledgeEvent(eventId: string): Promise<any> {
     return await this.request(`/api/v1/events/${eventId}/acknowledge`, {
       method: 'POST',
+    });
+  }
+
+  async getMyProfile(): Promise<UserProfile> {
+    return await this.request<UserProfile>('/api/v1/users/me');
+  }
+
+  async updateMyProfile(payload: {
+    display_name?: string;
+    avatar_url?: string;
+    preferences?: Record<string, any>;
+  }): Promise<UserProfile> {
+    return await this.request<UserProfile>('/api/v1/users/me', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     });
   }
 }

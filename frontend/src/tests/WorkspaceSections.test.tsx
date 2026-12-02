@@ -34,6 +34,8 @@ vi.mock('../services/api', () => ({
     acknowledgeEvent: vi.fn(),
     updateEventReview: vi.fn(),
     uploadHistoricalData: vi.fn(),
+    getMyProfile: vi.fn(),
+    updateMyProfile: vi.fn(),
   },
 }));
 
@@ -186,6 +188,32 @@ describe('Workspace Sections (Spacecraft, Events, Operations, Settings)', () => 
       'href',
       '/workspace/fleet'
     );
+    expect(screen.getByRole('button', { name: /Sample TLE/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Sample CSV/i })).toBeInTheDocument();
+
+    // Simulate uploading a truncated TLE file
+    vi.mocked(api.uploadHistoricalData).mockResolvedValueOnce({
+      id: 'imp-1',
+      org_id: 'org-1',
+      spacecraft_id: 'sc-2',
+      storage_key: 'k',
+      original_filename: 'bad.tle',
+      file_size_bytes: 22,
+      declared_format: 'auto',
+      status: 'failed',
+      error_message: 'TLE parse error at line 1: TLE lines must each be 69 characters long (got 11 and 10)',
+      submitted_at: '2026-12-02T00:00:00Z',
+    });
+
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const badFile = new File(['1 25544U...\n2 25544...'], 'bad.tle', { type: 'text/plain' });
+    fireEvent.change(fileInput, { target: { files: [badFile] } });
+    fireEvent.submit(fileInput.closest('form') as HTMLFormElement);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Import Processing Failed/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/full 69-character fixed-width Line 1 and Line 2/i)).toBeInTheDocument();
   });
 
   it('WorkspaceSettingsPage shows honest preview posture when signed out and loads org members when signed in', async () => {
@@ -227,6 +255,21 @@ describe('Workspace Sections (Spacecraft, Events, Operations, Settings)', () => 
 
     await waitFor(() => {
       expect(screen.getByText(/owner/i)).toBeInTheDocument();
+    });
+
+    const usernameInput = screen.getByLabelText(/UPDATE OPERATOR USERNAME/i);
+    expect(usernameInput).toHaveValue('kris');
+    vi.mocked(api.updateMyProfile).mockResolvedValueOnce({
+      id: 'user-1',
+      email: 'kris@centinela.space',
+      display_name: 'Commander Kris',
+    });
+    fireEvent.change(usernameInput, { target: { value: 'Commander Kris' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Username/i }));
+
+    await waitFor(() => {
+      expect(api.updateMyProfile).toHaveBeenCalledWith({ display_name: 'Commander Kris' });
+      expect(screen.getByText(/Username updated/i)).toBeInTheDocument();
     });
   });
 });
