@@ -3,6 +3,12 @@
 .homepage-wrapper {
   position: relative;
   background-color: var(--color-paper);
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-aerospace-navy) 0,
+    var(--color-aerospace-navy) calc(var(--header-height, 76px) + 4px),
+    transparent calc(var(--header-height, 76px) + 4px)
+  );
   color: var(--color-primary-ink);
   overflow-x: clip;
   width: 100%;
