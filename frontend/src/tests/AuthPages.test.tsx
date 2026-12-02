@@ -26,7 +26,7 @@ describe('AuthPages', () => {
     vi.clearAllMocks();
   });
 
-  it('renders SignInPage minimal layout, password toggle, and submits credentials', async () => {
+  it('renders SignInPage paper overview, password toggle, and submits credentials', async () => {
     mockSignIn.mockResolvedValue({ error: null });
 
     render(
@@ -35,7 +35,9 @@ describe('AuthPages', () => {
       </MemoryRouter>
     );
 
+    expect(screen.getByRole('heading', { name: 'Your Orbital Workspace.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Sign In to Centinela' })).toBeInTheDocument();
+    expect(screen.getByText('Synced Fleet Watchlists & Private Craft')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Register Account' })).toHaveAttribute('href', '/signup');
 
     const emailInput = screen.getByLabelText('EMAIL ADDRESS');

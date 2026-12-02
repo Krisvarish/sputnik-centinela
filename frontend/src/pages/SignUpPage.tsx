@@ -52,11 +52,12 @@ export const SignUpPage: React.FC = () => {
   };
 
   return (
-    <AuthLayout mode="signup" kicker="+ MISSION WORKSPACE // REGISTER">
+    <AuthLayout mode="signup" eyebrow="+ MISSION WORKSPACE // REGISTER">
       <div className="auth-card-header">
-        <h1 className="auth-title font-editorial">Register Workspace Account</h1>
+        <span className="auth-kicker mono">+ NEW OPERATOR CREDENTIALS</span>
+        <h2 className="auth-title font-editorial">Register Workspace Account</h2>
         <p className="auth-subtitle">
-          Create your operator credentials to track private spacecraft, sync watchlists, and collaborate with your team.
+          Create your operator credentials to track private spacecraft and team fleets.
         </p>
       </div>
 
@@ -77,7 +78,7 @@ export const SignUpPage: React.FC = () => {
             If email confirmation is enabled for your Supabase project, check your inbox to verify your address before signing in.
           </p>
           <Button
-            variant="navy"
+            variant="primary"
             size="md"
             onClick={() => navigate('/signin')}
             icon={<ArrowRight size={16} />}
@@ -172,12 +173,12 @@ export const SignUpPage: React.FC = () => {
           </div>
 
           <Button
-            variant="navy"
+            variant="primary"
             size="lg"
             type="submit"
             isLoading={isLoading}
             className="auth-submit-btn"
-            icon={<ArrowRight size={18} />}
+            icon={<ArrowRight size={17} />}
           >
             Create Workspace Account
           </Button>
