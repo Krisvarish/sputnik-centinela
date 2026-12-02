@@ -52,17 +52,11 @@ export const SignUpPage: React.FC = () => {
   };
 
   return (
-    <AuthLayout
-      mode="signup"
-      eyebrow="+ WORKSPACE ACCESS // REGISTER"
-      pageTitle="Register Workspace Account"
-      pageSubtitle="Create operator credentials to organize private spacecraft fleets, sync watchlists, and collaborate with your team."
-    >
+    <AuthLayout mode="signup" kicker="+ MISSION WORKSPACE // REGISTER">
       <div className="auth-card-header">
-        <span className="auth-kicker mono">+ NEW OPERATOR CREDENTIALS</span>
-        <h2 className="auth-title font-editorial">Create Centinela Account</h2>
+        <h1 className="auth-title font-editorial">Register Workspace Account</h1>
         <p className="auth-subtitle">
-          If your email was invited to an organization, your memberships reconcile automatically on first login.
+          Create your operator credentials to track private spacecraft, sync watchlists, and collaborate with your team.
         </p>
       </div>
 

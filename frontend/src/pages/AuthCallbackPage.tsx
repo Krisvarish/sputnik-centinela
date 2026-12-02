@@ -50,7 +50,7 @@ export const AuthCallbackPage: React.FC = () => {
             />
           ) : (
             <>
-              <span className="auth-kicker mono">+ SESSION HANDSHAKE</span>
+              <span className="auth-callback-kicker mono">+ SESSION HANDSHAKE</span>
               <h1 className="auth-title font-editorial">Authenticating Session</h1>
               <p className="auth-subtitle">
                 Verifying your workspace token and loading organization context.

@@ -45,17 +45,11 @@ export const SignInPage: React.FC = () => {
   };
 
   return (
-    <AuthLayout
-      mode="signin"
-      eyebrow="+ WORKSPACE ACCESS // SIGN IN"
-      pageTitle="Mission Workspace Access"
-      pageSubtitle="Authenticate to manage your organization fleet, register custom spacecraft, and inspect maneuver triage logs."
-    >
+    <AuthLayout mode="signin" kicker="+ MISSION WORKSPACE // SIGN IN">
       <div className="auth-card-header">
-        <span className="auth-kicker mono">+ OPERATOR CREDENTIALS</span>
-        <h2 className="auth-title font-editorial">Sign In to Centinela</h2>
+        <h1 className="auth-title font-editorial">Sign In to Centinela</h1>
         <p className="auth-subtitle">
-          Enter your workspace email and password to open your telemetry session.
+          Enter your credentials to access your fleet, registered spacecraft, and mission telemetry.
         </p>
       </div>
 
