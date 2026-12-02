@@ -337,4 +337,4 @@ See `.env.example` for all supported environment variables.
 ## License & Author
 
 - **License**: [MIT](LICENSE)
-- **Built by**: **Krisvarish** · [github.com/Krisvarish](https://github.com/Krisvarish) · [kris7varish@gmail.com](mailto:kris7varish@gmail.com)
+- **Designed & built by**: **Krisvarish** · [github.com/Krisvarish](https://github.com/Krisvarish) · [kris7varish@gmail.com](mailto:kris7varish@gmail.com)
