@@ -1,11 +1,12 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { MySpacecraftPage } from '../pages/workspace/MySpacecraftPage';
 import { MyEventsPage } from '../pages/workspace/MyEventsPage';
 import { DataOperationsPage } from '../pages/workspace/DataOperationsPage';
 import { WorkspaceSettingsPage } from '../pages/workspace/WorkspaceSettingsPage';
+import { SatelliteProfilePage } from '../pages/SatelliteProfilePage';
 
 const mockUseAuth = vi.fn();
 const mockUseFleet = vi.fn();
@@ -36,6 +37,8 @@ vi.mock('../services/api', () => ({
     uploadHistoricalData: vi.fn(),
     getMyProfile: vi.fn(),
     updateMyProfile: vi.fn(),
+    getSatelliteDetail: vi.fn(),
+    getSatelliteTrajectory: vi.fn(),
   },
 }));
 
@@ -99,7 +102,7 @@ describe('Workspace Sections (Spacecraft, Events, Operations, Settings)', () => 
       expect(screen.getByText('CENTINELA-1')).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('link', { name: /Dossier/i })).toHaveAttribute('href', '/satellite/39508');
+    expect(screen.getByRole('link', { name: /Dossier/i })).toHaveAttribute('href', '/satellite/sc-1');
     expect(screen.getByRole('link', { name: /Ephemeris/i })).toHaveAttribute(
       'href',
       '/workspace/operations?spacecraft=sc-1'
@@ -271,5 +274,64 @@ describe('Workspace Sections (Spacecraft, Events, Operations, Settings)', () => 
       expect(api.updateMyProfile).toHaveBeenCalledWith({ display_name: 'Commander Kris' });
       expect(screen.getByText(/Username updated/i)).toBeInTheDocument();
     });
+  });
+
+  it('SatelliteProfilePage renders private spacecraft uploaded dossier and fetches trajectory by UUID', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'user-1', email: 'kris@centinela.space' },
+      isLoading: false,
+      token: 'jwt-123',
+      signOut: vi.fn(),
+    });
+    mockUseFleet.mockReturnValue({
+      watchlistIds: new Set(),
+      count: 0,
+      isWatchlisted: () => false,
+      toggleWatchlist: vi.fn(),
+    });
+
+    vi.mocked(api.getSatelliteDetail).mockResolvedValueOnce({
+      id: 'sc-uuid-1',
+      norad_id: 25544,
+      custom_id: 'TEST-SAT-1',
+      org_id: 'org-1',
+      is_private: true,
+      name: 'TestSat-Alpha',
+      regime: 'LEO',
+      status: 'active',
+      last_a_km: 6780.2,
+      last_alt_km: 402.1,
+      last_inc_deg: 51.64,
+      last_ecc: 0.00067,
+      last_obs: '2024-01-03',
+      history: [
+        { date: '2024-01-01', a_km: 6780.0, inc_deg: 51.64 },
+        { date: '2024-01-02', a_km: 6780.1, inc_deg: 51.64 },
+        { date: '2024-01-03', a_km: 6780.2, inc_deg: 51.64 },
+      ],
+      events: [],
+      forecast: null,
+    });
+    vi.mocked(api.getSatelliteTrajectory).mockResolvedValueOnce({
+      propagation_available: false,
+      samples: [],
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/satellite/sc-uuid-1']}>
+        <Routes>
+          <Route path="/satellite/:id" element={<SatelliteProfilePage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'TestSat-Alpha' })).toBeInTheDocument();
+    });
+
+    expect(api.getSatelliteDetail).toHaveBeenCalledWith('sc-uuid-1');
+    expect(api.getSatelliteTrajectory).toHaveBeenCalledWith('sc-uuid-1', { samples: 180 });
+    expect(screen.getByText(/PROPRIETARY SPACECRAFT DOSSIER/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Upload Ephemeris/i })).toBeInTheDocument();
   });
 });

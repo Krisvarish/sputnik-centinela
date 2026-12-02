@@ -129,7 +129,9 @@ export const MyEventsPage: React.FC = () => {
 
   const fleetScopedEvents = useMemo(() => {
     if (scope === 'fleet') {
-      return events.filter((ev) => ev.norad_id && watchlistIds.has(String(ev.norad_id)));
+      return events.filter(
+        (ev) => Boolean(ev.spacecraft_id) || (ev.norad_id && watchlistIds.has(String(ev.norad_id)))
+      );
     }
     return events;
   }, [events, scope, watchlistIds]);
@@ -294,7 +296,9 @@ export const MyEventsPage: React.FC = () => {
                     const delta = formatOrbitalDelta(ev);
                     const isDbBacked = Boolean(user && ev.id && UUID_REGEX.test(ev.id));
                     const isUpdating = updatingId === evId;
-                    const targetRoute = ev.norad_id
+                    const targetRoute = ev.spacecraft_id
+                      ? `/satellite/${ev.spacecraft_id}`
+                      : ev.norad_id
                       ? `/satellite/${ev.norad_id}`
                       : '/events';
 

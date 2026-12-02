@@ -141,6 +141,22 @@ def test_spacecraft_file_upload_and_worker_processing_e2e(app_env):
     assert sc_detail["last_a_km"] is not None
     assert len(sc_detail["history"]) >= 3
 
+    # 8. Check /api/v1/satellites/{sc.id} resolves private spacecraft dossier and SGP4 trajectory
+    assert client.get(f"/api/v1/satellites/{sc.id}").status_code == 401
+    resp_sat = client.get(f"/api/v1/satellites/{sc.id}", headers=headers)
+    assert resp_sat.status_code == 200
+    sat_detail = resp_sat.json()
+    assert sat_detail["is_private"] is True
+    assert sat_detail["last_obs"] is not None
+    assert sat_detail["omm"] is not None
+    assert len(sat_detail["history"]) >= 3
+
+    resp_traj = client.get(f"/api/v1/satellites/{sc.id}/trajectory?samples=60", headers=headers)
+    assert resp_traj.status_code == 200
+    traj_data = resp_traj.json()
+    assert traj_data["propagation_available"] is True
+    assert len(traj_data["samples"]) == 60
+
 
 def test_upload_processed_inline_when_worker_disabled(app_env, monkeypatch):
     from centinela.config import settings

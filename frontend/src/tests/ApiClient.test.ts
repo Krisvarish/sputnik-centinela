@@ -57,4 +57,22 @@ describe('ApiClient Adapter', () => {
       'Background worker processing is disabled on this tier. Orbital data imports cannot be queued.'
     );
   });
+
+  it('preserves 401/404 errors from /api/v1/satellites without falling back to legacy /api/satellite', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      statusText: 'Unauthorized',
+      json: async () => ({
+        detail: 'Authentication required to view private spacecraft data',
+      }),
+    });
+    global.fetch = fetchMock;
+
+    await expect(api.getSatelliteDetail('sc-private-uuid')).rejects.toThrow(
+      'Authentication required to view private spacecraft data'
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/satellites/sc-private-uuid');
+  });
 });

@@ -58,6 +58,7 @@ export const DataOperationsPage: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const [lastUploadedSpacecraftId, setLastUploadedSpacecraftId] = useState<string | null>(null);
   const [workerEnabled, setWorkerEnabled] = useState<boolean>(false);
 
   const userKey = user?.id ?? (user ? 'signed-in' : 'anon');
@@ -100,6 +101,7 @@ export const DataOperationsPage: React.FC = () => {
 
     setUploadError(null);
     setUploadSuccess(null);
+    setLastUploadedSpacecraftId(null);
     setIsUploading(true);
 
     try {
@@ -111,11 +113,13 @@ export const DataOperationsPage: React.FC = () => {
         );
       } else if (result.status === 'pending' || result.status === 'processing') {
         setUploadSuccess(`Import queued (${result.id}) for ${file.name}.`);
+        setLastUploadedSpacecraftId(selectedSpacecraftId);
         setFile(null);
       } else {
         const validCount = result.validation_summary?.valid_records;
         const countLabel = typeof validCount === 'number' ? ` (${validCount} valid records ingested)` : '';
         setUploadSuccess(`Import ${result.status.replace('_', ' ')} for ${file.name}${countLabel}.`);
+        setLastUploadedSpacecraftId(selectedSpacecraftId);
         setFile(null);
       }
     } catch (err: any) {
@@ -171,6 +175,11 @@ export const DataOperationsPage: React.FC = () => {
             <div className="workspace-inline-alert is-ok mono" role="status">
               <CheckCircle size={16} />
               <span>{uploadSuccess}</span>
+              {lastUploadedSpacecraftId && (
+                <Link to={`/satellite/${lastUploadedSpacecraftId}`} className="sc-utility-link">
+                  View Spacecraft Dossier <ArrowRight size={13} />
+                </Link>
+              )}
             </div>
           )}
 

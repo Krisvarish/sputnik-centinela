@@ -126,7 +126,10 @@ class ApiClient {
   async getSatelliteDetail(id: string): Promise<SatelliteDetail> {
     try {
       return await this.request<SatelliteDetail>(`/api/v1/satellites/${id}`);
-    } catch {
+    } catch (err: any) {
+      if (err?.status === 401 || err?.status === 403 || err?.status === 404) {
+        throw err;
+      }
       return await this.request<SatelliteDetail>(`/api/satellite/${id}`);
     }
   }

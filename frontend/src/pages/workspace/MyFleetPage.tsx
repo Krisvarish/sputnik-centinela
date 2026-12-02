@@ -183,7 +183,7 @@ export const MyFleetPage: React.FC = () => {
             const d: SatelliteDetail = res.value;
             loaded.push({
               id: d.id,
-              norad_id: parseInt(d.norad_id, 10) || 0,
+              norad_id: parseInt(String(d.norad_id ?? ''), 10) || 0,
               name: d.name,
               regime: d.regime,
               status: d.status,

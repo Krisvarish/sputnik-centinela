@@ -3,10 +3,13 @@ Maneuver and Orbit-Change Events feed under /api/v1/events.
 """
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
 from centinela.database import get_db
 from centinela.models.anomaly import AnomalyEvent
+from centinela.models.organization import OrgMembership
+from centinela.models.spacecraft import Spacecraft
 from centinela.models.user import UserProfile
 from centinela.auth.dependencies import get_current_user, get_optional_user
 from centinela.services.catalog_service import catalog_service
@@ -21,16 +24,69 @@ def list_events(
     regime: Optional[str] = Query(None, description="Filter by regime: LEO, MEO, GEO"),
     kind: Optional[str] = Query(None, description="Filter by event kind (e.g. raise, lowering, inclination)"),
     norad_id: Optional[str] = Query(None, description="Filter by NORAD ID"),
+    current_user: Optional[UserProfile] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    """Retrieve aggregated maneuver and orbit-change events."""
-    return catalog_service.get_all_events(
+    """Retrieve aggregated maneuver and orbit-change events (plus authorized private spacecraft events)."""
+    public_events = catalog_service.get_all_events(
         db,
         limit=limit,
         regime=regime,
         kind=kind,
         norad_id=norad_id,
     )
+
+    if not current_user:
+        return public_events
+
+    org_ids = [
+        m.org_id
+        for m in db.query(OrgMembership)
+        .filter(OrgMembership.user_id == current_user.id, OrgMembership.status == "active")
+        .all()
+    ]
+    if not org_ids:
+        return public_events
+
+    priv_query = (
+        db.query(AnomalyEvent, Spacecraft)
+        .join(Spacecraft, AnomalyEvent.spacecraft_id == Spacecraft.id)
+        .filter(Spacecraft.org_id.in_(org_ids))
+    )
+    if regime and regime.upper() != "ALL":
+        priv_query = priv_query.filter(Spacecraft.regime == regime.upper())
+    if kind and kind.upper() != "ALL":
+        priv_query = priv_query.filter(AnomalyEvent.kind.ilike(f"%{kind}%"))
+    if norad_id and norad_id.isdigit():
+        priv_query = priv_query.filter(Spacecraft.norad_id == int(norad_id))
+
+    private_events = []
+    for ev, sc in priv_query.order_by(desc(AnomalyEvent.event_date)).all():
+        private_events.append({
+            "id": ev.id,
+            "kind": ev.kind,
+            "date": ev.event_date,
+            "prev_obs_date": ev.prev_obs_date,
+            "delta_a_km": ev.delta_a_km,
+            "delta_inc_deg": ev.delta_inc_deg,
+            "dv_ms": abs(float(ev.dv_ms)),
+            "z": ev.z_score,
+            "confirmed": ev.confirmed,
+            "note": ev.note,
+            "review_state": ev.review_state,
+            "spacecraft_id": sc.id,
+            "norad_id": str(sc.norad_id) if sc.norad_id else sc.id,
+            "name": sc.name,
+            "regime": sc.regime,
+            "last_alt_km": sc.last_alt_km,
+        })
+
+    if not private_events:
+        return public_events
+
+    combined = private_events + public_events
+    combined.sort(key=lambda item: str(item.get("date") or ""), reverse=True)
+    return combined[:limit] if limit > 0 else combined
 
 
 @router.get("/{id}")

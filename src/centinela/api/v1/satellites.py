@@ -145,7 +145,7 @@ def get_satellite_state(
     omm_data = sat.get("omm")
     if not omm_data and sat.get("status") != "unsupported" and sat.get("last_a_km") and sat.get("last_inc_deg") is not None:
         synthesized = synthesize_omm_from_elements(
-            norad_cat_id=sat.get("norad_id", id),
+            norad_cat_id=sat.get("norad_id") or sat.get("custom_id") or id,
             name=sat.get("name", ""),
             a_km=sat.get("last_a_km"),
             inc_deg=sat.get("last_inc_deg"),
@@ -199,7 +199,7 @@ def get_satellite_trajectory(
     omm_data = sat.get("omm")
     if not omm_data and sat.get("status") != "unsupported" and sat.get("last_a_km") and sat.get("last_inc_deg") is not None:
         synthesized = synthesize_omm_from_elements(
-            norad_cat_id=sat.get("norad_id", id),
+            norad_cat_id=sat.get("norad_id") or sat.get("custom_id") or id,
             name=sat.get("name", ""),
             a_km=sat.get("last_a_km"),
             inc_deg=sat.get("last_inc_deg"),

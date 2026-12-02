@@ -6,6 +6,7 @@ const R_E = 6378.135; // WGS-72 Equatorial Radius (km)
 
 export interface OrbitalOrientationVisualizerProps {
   noradId: string | number;
+  satelliteId?: string;
   name: string;
   regime: string;
   a_km: number;
@@ -65,6 +66,7 @@ function getVisualRadius(rKm: number, gRadius: number, maxAllowedPx: number): nu
 
 export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizerProps> = ({
   noradId,
+  satelliteId,
   name,
   regime,
   a_km,
@@ -145,7 +147,7 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
     animStateRef.current.elapsedSeconds = 0;
     animStateRef.current.lastStateUpdateMs = 0;
     animStateRef.current.hasRenderedFirstFrame = false;
-  }, [noradId]);
+  }, [noradId, satelliteId]);
 
   // Fetch real SGP4 trajectory from backend API on NORAD ID change
   useEffect(() => {
@@ -157,8 +159,9 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
       onStateUpdateRef.current(null);
     }
 
+    const targetId = satelliteId || String(noradId);
     api
-      .getSatelliteTrajectory(String(noradId), { samples: 180 })
+      .getSatelliteTrajectory(targetId, { samples: 180 })
       .then((res: any) => {
         if (!active) return;
         if (res && res.propagation_available && Array.isArray(res.samples) && res.samples.length > 0) {
@@ -230,7 +233,7 @@ export const OrbitalOrientationVisualizer: React.FC<OrbitalOrientationVisualizer
     return () => {
       active = false;
     };
-  }, [noradId]);
+  }, [noradId, satelliteId]);
 
   // Load archival globe image asset (handles already-cached images synchronously)
   useEffect(() => {

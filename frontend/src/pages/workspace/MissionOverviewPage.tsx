@@ -116,7 +116,7 @@ export const MissionOverviewPage: React.FC = () => {
             const d = res.value;
             loadedWatchlist.push({
               id: d.id,
-              norad_id: parseInt(d.norad_id, 10) || 0,
+              norad_id: parseInt(String(d.norad_id ?? ''), 10) || 0,
               name: d.name,
               regime: d.regime,
               status: d.status,
@@ -364,13 +364,13 @@ export const MissionOverviewPage: React.FC = () => {
                     <div
                       key={`sc-${sc.id}`}
                       className="fleet-overview-row fleet-overview-row-static"
-                      onClick={() => navigate('/workspace/spacecraft')}
+                      onClick={() => navigate(`/satellite/${sc.id}`)}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          navigate('/workspace/spacecraft');
+                          navigate(`/satellite/${sc.id}`);
                         }
                       }}
                     >
@@ -381,6 +381,7 @@ export const MissionOverviewPage: React.FC = () => {
                         </div>
                         <span className="fo-meta mono text-muted">
                           PROPRIETARY · {sc.custom_id || `ID ${sc.id.slice(0, 8)}`}
+                          {typeof sc.last_alt_km === 'number' ? ` · ${sc.last_alt_km.toFixed(0)} km alt` : ''}
                         </span>
                       </div>
                       <div className="fo-right mono">

@@ -14,6 +14,7 @@ from centinela.models.forecast import ForecastRun, ForecastPoint
 from centinela.models.anomaly import AnomalyEvent
 from centinela.schemas.spacecraft import SpacecraftRegisterRequest, SpacecraftUpdateRequest
 from centinela.models.base import utcnow
+from centinela.orbital.omm import synthesize_omm_from_elements
 
 
 class SpacecraftService:
@@ -93,8 +94,10 @@ class SpacecraftService:
         ]
 
         latest_forecast = None
+        model_version = "sputnik-centinela-v3"
         if sc.forecast_runs:
             latest_run = sc.forecast_runs[0]
+            model_version = latest_run.model_name or model_version
             f_tree: Dict[str, Dict[str, Any]] = {"a_km": {}, "inc_deg": {}}
             for pt in latest_run.points:
                 f_tree.setdefault(pt.target_variable, {})[str(pt.horizon_days)] = {
@@ -108,9 +111,31 @@ class SpacecraftService:
                 }
             latest_forecast = f_tree
 
+        omm_dict = None
+        if sc.last_a_km and sc.last_inc_deg is not None:
+            synthesized = synthesize_omm_from_elements(
+                norad_cat_id=sc.norad_id or sc.id,
+                name=sc.name,
+                a_km=sc.last_a_km,
+                inc_deg=sc.last_inc_deg,
+                ecc=sc.last_ecc,
+                epoch=sc.last_obs_date,
+                regime=sc.regime,
+                intl_designator=sc.intl_designator,
+            )
+            if synthesized:
+                omm_dict = synthesized.to_dict()
+
+        forecast_reason = None
+        if latest_forecast is None:
+            forecast_reason = (
+                "Offline trajectory forecasting requires at least 8 observations across 21 days."
+            )
+
         return {
             "id": sc.id,
             "org_id": sc.org_id,
+            "is_private": True,
             "catalog_satellite_id": sc.catalog_satellite_id,
             "name": sc.name,
             "custom_id": sc.custom_id,
@@ -125,12 +150,16 @@ class SpacecraftService:
             "last_alt_km": sc.last_alt_km,
             "last_inc_deg": sc.last_inc_deg,
             "last_ecc": sc.last_ecc,
+            "last_obs": sc.last_obs_date,
             "last_obs_date": sc.last_obs_date,
             "mission_metadata": sc.mission_metadata,
             "config_json": sc.config_json,
             "history": history,
             "events": events,
             "forecast": latest_forecast,
+            "reason": forecast_reason,
+            "model_version": model_version,
+            "omm": omm_dict,
             "notes": sc.config_json.get("notes", []),
             "created_at": sc.created_at,
             "updated_at": sc.updated_at,

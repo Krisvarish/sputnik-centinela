@@ -294,6 +294,20 @@ export const MySpacecraftPage: React.FC = () => {
                       <span className="k">REGISTERED</span>
                       <span className="v">{sc.created_at ? sc.created_at.slice(0, 10) : '—'}</span>
                     </div>
+                    <div className="sc-field">
+                      <span className="k">TELEMETRY STATE</span>
+                      <span className="v">
+                        {typeof sc.last_alt_km === 'number'
+                          ? `${sc.last_alt_km.toFixed(1)} km alt · ${
+                              typeof sc.last_inc_deg === 'number' ? `${sc.last_inc_deg.toFixed(2)}°` : '—'
+                            }`
+                          : 'No ephemeris uploaded'}
+                      </span>
+                    </div>
+                    <div className="sc-field">
+                      <span className="k">LATEST EPOCH</span>
+                      <span className="v">{sc.last_obs_date || '—'}</span>
+                    </div>
                   </div>
 
                   {sc.description && (
@@ -302,11 +316,9 @@ export const MySpacecraftPage: React.FC = () => {
 
                   <div className="sc-card-actions mono">
                     <div className="sc-action-group">
-                      {sc.norad_id && (
-                        <Link to={`/satellite/${sc.norad_id}`} className="sc-utility-link">
-                          <ExternalLink size={13} /> Dossier
-                        </Link>
-                      )}
+                      <Link to={`/satellite/${sc.id}`} className="sc-utility-link">
+                        <ExternalLink size={13} /> Dossier
+                      </Link>
                       <Link
                         to={`/workspace/operations?spacecraft=${sc.id}`}
                         className="sc-utility-link"

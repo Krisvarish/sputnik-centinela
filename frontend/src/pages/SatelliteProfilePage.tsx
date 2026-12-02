@@ -12,6 +12,7 @@ import {
   FileText,
   Clock,
   Globe,
+  UploadCloud,
 } from 'lucide-react';
 import { PublicHeader } from '../components/PublicHeader';
 import { PublicFooter } from '../components/PublicFooter';
@@ -24,6 +25,7 @@ import { Button } from '../components/ui/Button';
 import { Skeleton } from '../components/ui/Skeleton';
 import { ErrorState } from '../components/ui/ErrorState';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useFleet } from '../context/FleetContext';
 import { SatelliteDetail, AnomalyEvent } from '../types/models';
 import { normalizeSatellite, formatModelPipelineLabel } from '../types/normalizedSatellite';
@@ -60,6 +62,7 @@ function deduceOperatorAndType(name: string): { type: string; operator: string }
 export const SatelliteProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { isLoading: authLoading, token } = useAuth();
   const { isWatchlisted, toggleWatchlist } = useFleet();
 
   const [satellite, setSatellite] = useState<SatelliteDetail | null>(null);
@@ -71,7 +74,7 @@ export const SatelliteProfilePage: React.FC = () => {
   const [sgp4LiveState, setSgp4LiveState] = useState<any | null>(null);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || authLoading) return;
     let isMounted = true;
     setIsLoading(true);
     setError(null);
@@ -97,7 +100,7 @@ export const SatelliteProfilePage: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [id, authLoading, token]);
 
   if (isLoading) {
     return (
@@ -142,8 +145,11 @@ export const SatelliteProfilePage: React.FC = () => {
   }
 
   const vm = normalizeSatellite(satellite);
+  const isPrivateSpacecraft = Boolean(satellite.is_private || satellite.org_id);
   const noradStr = vm.noradId;
-  const watchlisted = isWatchlisted(noradStr);
+  const hasNoradId = Boolean(noradStr && noradStr !== '—' && noradStr !== 'null' && noradStr !== 'undefined');
+  const watchlisted = hasNoradId ? isWatchlisted(noradStr) : false;
+  const privateLabel = satellite.custom_id || satellite.id.slice(0, 8);
 
   const regimeVariant =
     vm.regime === 'LEO'
@@ -162,17 +168,25 @@ export const SatelliteProfilePage: React.FC = () => {
         <div className="profile-layout-container">
           <div className="profile-central-area">
             <div className="profile-back-bar mono">
-              <Link to="/catalog" className="back-nav-link">
-                <ArrowLeft size={14} /> Satellite Catalogue
+              <Link to={isPrivateSpacecraft ? '/workspace/spacecraft' : '/catalog'} className="back-nav-link">
+                <ArrowLeft size={14} /> {isPrivateSpacecraft ? 'Private Spacecraft' : 'Satellite Catalogue'}
               </Link>
               <span className="crumb-sep">/</span>
-              <span>NORAD {vm.noradId}</span>
+              <span>
+                {isPrivateSpacecraft
+                  ? `PROPRIETARY · ${privateLabel}`
+                  : `NORAD ${vm.noradId}`}
+              </span>
             </div>
 
             <header className="profile-dossier-masthead">
               <div className="dossier-title-and-actions">
                 <div className="dossier-name-block">
-                  <span className="dossier-norad-badge mono">SPACECRAFT DOSSIER · NORAD {vm.noradId}</span>
+                  <span className="dossier-norad-badge mono">
+                    {isPrivateSpacecraft
+                      ? `PROPRIETARY SPACECRAFT DOSSIER · ${privateLabel}${hasNoradId ? ` · NORAD ${vm.noradId}` : ''}`
+                      : `SPACECRAFT DOSSIER · NORAD ${vm.noradId}`}
+                  </span>
                   <h1 className="dossier-sat-name font-editorial">{vm.name}</h1>
                   <div className="dossier-pill-tags">
                     <Badge variant={regimeVariant}>
@@ -180,22 +194,34 @@ export const SatelliteProfilePage: React.FC = () => {
                     </Badge>
                     <span className="tag-pill mono">{vm.type.toUpperCase()}</span>
                     <span className="tag-pill mono">{vm.operator.toUpperCase()}</span>
-                    <Badge variant={vm.status === 'ok' ? 'ok' : 'unsupported'}>
+                    <Badge variant={vm.status === 'ok' || vm.status === 'active' ? 'ok' : 'unsupported'}>
                       {vm.status.toUpperCase()}
                     </Badge>
                   </div>
                 </div>
 
                 <div className="dossier-header-actions">
-                  <Button
-                    variant={watchlisted ? 'secondary' : 'primary'}
-                    size="md"
-                    onClick={() => toggleWatchlist(noradStr, vm.name)}
-                    icon={<Star size={15} fill={watchlisted ? 'var(--color-signal-cyan)' : 'none'} />}
-                    className="track-fleet-btn"
-                  >
-                    {watchlisted ? 'In Watchlist' : '+ Track / Add to Watchlist'}
-                  </Button>
+                  {isPrivateSpacecraft && (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => navigate(`/workspace/operations?spacecraft=${satellite.id}`)}
+                      icon={<UploadCloud size={15} />}
+                    >
+                      Upload Ephemeris
+                    </Button>
+                  )}
+                  {(!isPrivateSpacecraft || hasNoradId) && (
+                    <Button
+                      variant={watchlisted ? 'secondary' : isPrivateSpacecraft ? 'outline' : 'primary'}
+                      size="md"
+                      onClick={() => toggleWatchlist(noradStr, vm.name)}
+                      icon={<Star size={15} fill={watchlisted ? 'var(--color-signal-cyan)' : 'none'} />}
+                      className="track-fleet-btn"
+                    >
+                      {watchlisted ? 'In Watchlist' : '+ Track / Add to Watchlist'}
+                    </Button>
+                  )}
                 </div>
               </div>
 
@@ -343,6 +369,7 @@ export const SatelliteProfilePage: React.FC = () => {
                   <div className="overview-visual-col">
                     <OrbitalOrientationVisualizer
                       noradId={vm.noradId}
+                      satelliteId={satellite.id}
                       name={vm.name}
                       regime={vm.regime}
                       status={vm.status}
@@ -383,7 +410,7 @@ export const SatelliteProfilePage: React.FC = () => {
                     forecasts={vm.forecast}
                     lastObsDate={vm.elementEpoch || undefined}
                     notes={vm.notes}
-                    supported={vm.status === 'ok'}
+                    supported={vm.status === 'ok' || vm.status === 'active'}
                     ageDays={vm.epochAgeDays}
                     stale={vm.isStale}
                     modelVersion={vm.modelVersion}
