@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSupabaseClient } from '../services/supabase';
+import { PublicHeader } from '../components/PublicHeader';
+import { PublicFooter } from '../components/PublicFooter';
 import { Skeleton } from '../components/ui/Skeleton';
 import { ErrorState } from '../components/ui/ErrorState';
+import './AuthPages.css';
 
 export const AuthCallbackPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
@@ -25,8 +28,8 @@ export const AuthCallbackPage: React.FC = () => {
         } else {
           navigate('/signin', { replace: true });
         }
-      } catch (err: any) {
-        setError(err?.message || 'Error processing authentication callback');
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Error processing authentication callback');
       }
     }
 
@@ -34,20 +37,32 @@ export const AuthCallbackPage: React.FC = () => {
   }, [navigate]);
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', padding: '2rem' }}>
-      {error ? (
-        <ErrorState
-          title="Authentication Callback Failed"
-          message={error}
-          onRetry={() => navigate('/signin')}
-        />
-      ) : (
-        <div style={{ maxWidth: '400px', width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'center' }}>
-          <h3 className="font-editorial">Authenticating Session...</h3>
-          <Skeleton height="2rem" />
-          <Skeleton height="1rem" width="60%" />
+    <div className="auth-page-wrapper">
+      <PublicHeader theme="paper" />
+
+      <main className="auth-callback-main page-route-enter" role="main">
+        <div className="auth-callback-card">
+          {error ? (
+            <ErrorState
+              title="Authentication Callback Failed"
+              message={error}
+              onRetry={() => navigate('/signin')}
+            />
+          ) : (
+            <>
+              <span className="auth-kicker mono">+ SESSION HANDSHAKE</span>
+              <h1 className="auth-title font-editorial">Authenticating Session</h1>
+              <p className="auth-subtitle">
+                Verifying your workspace token and loading organization context.
+              </p>
+              <Skeleton height="2rem" />
+              <Skeleton height="1rem" width="60%" />
+            </>
+          )}
         </div>
-      )}
+      </main>
+
+      <PublicFooter />
     </div>
   );
 };

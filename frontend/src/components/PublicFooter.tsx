@@ -56,7 +56,7 @@ export const PublicFooter: React.FC = () => {
             Derived from public Space-Track general perturbation element sets. Approximations are explicitly calibrated; this system is not certified for operational collision avoidance or flight safety operations.
           </p>
           <div className="footer-builder mono" aria-label="Builder credits">
-            <span className="footer-builder-credit">Built by Krisvarish ;)</span>
+            <span className="footer-builder-credit">Designed &amp; built by Krisvarish ;)</span>
             <span className="footer-builder-sep" aria-hidden="true">·</span>
             <a
               href="https://github.com/Krisvarish"
