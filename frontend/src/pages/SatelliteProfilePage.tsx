@@ -26,7 +26,7 @@ import { ErrorState } from '../components/ui/ErrorState';
 import { api } from '../services/api';
 import { useFleet } from '../context/FleetContext';
 import { SatelliteDetail, AnomalyEvent } from '../types/models';
-import { normalizeSatellite } from '../types/normalizedSatellite';
+import { normalizeSatellite, formatModelPipelineLabel } from '../types/normalizedSatellite';
 import './SatelliteProfilePage.css';
 
 const RE_KM = 6378.135;
@@ -523,7 +523,7 @@ export const SatelliteProfilePage: React.FC = () => {
                     </div>
                     <div className="provenance-item">
                       <span className="p-key">MODEL PIPELINE</span>
-                      <span className="p-val">{satellite.model_version || 'sputnik-centinela-v3'}</span>
+                      <span className="p-val">{formatModelPipelineLabel(satellite.model_version)}</span>
                     </div>
                     <div className="provenance-item">
                       <span className="p-key">ACCURACY LIMITATIONS</span>

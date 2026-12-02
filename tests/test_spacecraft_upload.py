@@ -142,7 +142,7 @@ def test_spacecraft_file_upload_and_worker_processing_e2e(app_env):
     assert len(sc_detail["history"]) >= 3
 
 
-def test_upload_rejected_when_worker_disabled(app_env, monkeypatch):
+def test_upload_processed_inline_when_worker_disabled(app_env, monkeypatch):
     from centinela.config import settings
     from centinela.models import MonitoringJob
 
@@ -154,28 +154,41 @@ def test_upload_rejected_when_worker_disabled(app_env, monkeypatch):
     db.add(sc)
     db.commit()
 
-    # Disable background worker
+    # Disable separate background worker (Free tier single-service mode)
     monkeypatch.setattr(settings, "WORKER_ENABLED", False)
 
+    tle_content = """1 25544U 98067A   24001.50000000  .00008412  00000-0  59124-3 0  9991
+2 25544  51.6416 247.4627 0006703 130.5360 325.0288 15.72125391563537
+1 25544U 98067A   24002.50000000  .00008412  00000-0  59124-3 0  9992
+2 25544  51.6416 248.0000 0006703 131.0000 325.0288 15.72125391563536
+1 25544U 98067A   24003.50000000  .00008412  00000-0  59124-3 0  9993
+2 25544  51.6416 248.5000 0006703 131.5000 325.0288 15.72125391563536
+"""
+
     # 1. Unauthenticated request must still fail with 401 (auth check preserved)
-    files = {"file": ("orbit.tle", io.BytesIO(b"1 25544U..."), "text/plain")}
+    files = {"file": ("orbit.tle", io.BytesIO(tle_content.encode("utf-8")), "text/plain")}
     resp_noauth = client.post(f"/api/v1/spacecraft/{sc.id}/imports", files=files)
     assert resp_noauth.status_code == 401
 
-    # 2. Authenticated operator request must return 503 Service Unavailable
-    files2 = {"file": ("orbit.tle", io.BytesIO(b"1 25544U..."), "text/plain")}
+    # 2. Authenticated operator request processes inline without needing a separate worker
+    files2 = {"file": ("orbit.tle", io.BytesIO(tle_content.encode("utf-8")), "text/plain")}
     resp_upload = client.post(
         f"/api/v1/spacecraft/{sc.id}/imports",
         files=files2,
         data={"declared_format": "tle"},
         headers=headers,
     )
-    assert resp_upload.status_code == 503
-    assert "background worker processing is disabled" in resp_upload.json()["detail"].lower()
+    assert resp_upload.status_code == 202
+    data = resp_upload.json()
+    assert data["status"] in ("succeeded", "partially_succeeded")
+    assert data["validation_summary"]["valid_records"] >= 3
 
-    # 3. Verify no DataImport or MonitoringJob records were created
+    # 3. Verify DataImport and OrbitalRecords persisted with no orphaned MonitoringJob
     imports = db.query(DataImport).filter(DataImport.spacecraft_id == sc.id).all()
-    assert len(imports) == 0
+    assert len(imports) == 1
+
+    records = db.query(OrbitalRecord).filter(OrbitalRecord.spacecraft_id == sc.id).all()
+    assert len(records) >= 3
 
     jobs = db.query(MonitoringJob).filter(MonitoringJob.spacecraft_id == sc.id).all()
     assert len(jobs) == 0

@@ -261,11 +261,11 @@ export const HomePage: React.FC = () => {
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => navigate('/workspace')}
+                onClick={() => navigate(user ? '/workspace' : '/signin')}
                 icon={<Lock size={16} />}
                 className="hero-btn-workspace"
               >
-                Sign In to Workspace
+                {user ? 'Open Mission Workspace' : 'Sign In to Workspace'}
               </Button>
             </div>
 

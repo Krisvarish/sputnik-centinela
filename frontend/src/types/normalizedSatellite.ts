@@ -76,6 +76,28 @@ export function deduceOperatorAndType(name: string): { type: string; operator: s
   return { type, operator };
 }
 
+/**
+ * Format raw backend model_version identifiers for clean UI display without `-v3` clutter.
+ */
+export function formatModelName(version?: string | null): string {
+  const raw = (version || '').trim();
+  if (!raw || /^sputnik-centinela(?:-v\d+(?:\.\d+)?)?$/i.test(raw)) {
+    return 'Sputnik Centinela';
+  }
+  return raw.replace(/-v\d+(?:\.\d+)?$/i, '');
+}
+
+/**
+ * Format model pipeline description for the Data Provenance card.
+ */
+export function formatModelPipelineLabel(version?: string | null): string {
+  const name = formatModelName(version);
+  if (name === 'Sputnik Centinela') {
+    return 'Sputnik Centinela (Brouwer + Gated GBDT + Split-Conformal)';
+  }
+  return name;
+}
+
 export function normalizeSatellite(sat: SatelliteDetail | any): NormalizedSatelliteViewModel {
   const noradId = String(sat.noradId ?? sat.norad_id ?? '—');
   const name = sat.name || 'Unknown Satellite';
@@ -210,7 +232,7 @@ export function normalizeSatellite(sat: SatelliteDetail | any): NormalizedSatell
     events: Array.isArray(sat.events) ? sat.events : [],
     forecast: sat.forecast || sat.forecasts || null,
     notes: Array.isArray(sat.notes) ? sat.notes : [],
-    modelVersion: sat.model_version || sat.modelVersion || 'sputnik-centinela-v3',
+    modelVersion: formatModelName(sat.model_version || sat.modelVersion),
     isStale,
     raanDeg,
     argpDeg,

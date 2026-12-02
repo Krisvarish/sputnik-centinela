@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   ChevronRight,
   Search,
-  ServerOff,
+  CheckCircle,
 } from 'lucide-react';
 import { WorkspaceShell } from '../../components/WorkspaceShell';
 import { Button } from '../../components/ui/Button';
@@ -862,23 +862,23 @@ export const MyFleetPage: React.FC = () => {
             {/* Imports tab */}
             {activeTab === 'imports' && (
               <div className="fleet-imports-stack">
-                <div className="tier-limitation-banner mono" role="region" aria-label="Ingestion Worker Status">
+                <div className="tier-limitation-banner is-ok mono" role="region" aria-label="Ingestion Engine Status">
                   <div className="tier-banner-icon" aria-hidden="true">
-                    <ServerOff size={22} />
+                    <CheckCircle size={22} />
                   </div>
                   <div className="tier-banner-body">
                     <div className="tier-header-row">
                       <span className="tier-title">
-                        BACKGROUND INGESTION WORKER: {workerEnabled ? 'ONLINE' : 'OFFLINE'}
+                        EPHEMERIS INGESTION: {workerEnabled ? 'WORKER QUEUE ONLINE' : 'INLINE MODE ACTIVE'}
                       </span>
-                      <Badge variant={workerEnabled ? 'ok' : 'unsupported'}>
-                        {workerEnabled ? 'QUEUE ENABLED' : 'FREE TIER LIMITATION'}
+                      <Badge variant="ok">
+                        {workerEnabled ? 'QUEUE ENABLED' : 'DIRECT INGESTION ACTIVE'}
                       </Badge>
                     </div>
                     <p className="tier-text">
                       {workerEnabled
                         ? 'Batch TLE and CSV ephemeris ingestion is enabled for registered proprietary spacecraft.'
-                        : 'Live batch TLE/CSV import workers are disabled on the Free tier (WORKER_ENABLED=false). You can still export your fleet dossier as JSON or manage proprietary asset registrations.'}
+                        : 'TLE and CSV uploads are validated and ingested inline for your registered spacecraft. You can also export your fleet dossier as JSON.'}
                     </p>
                   </div>
                 </div>

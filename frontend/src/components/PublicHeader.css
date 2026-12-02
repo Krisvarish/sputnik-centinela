@@ -152,6 +152,20 @@
   border-color: rgba(255, 255, 255, 0.48) !important;
 }
 
+.btn-workspace-dark {
+  background-color: var(--color-warm-white) !important;
+  color: var(--color-aerospace-navy) !important;
+  border-color: var(--color-warm-white) !important;
+  font-weight: 600;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.btn-workspace-dark:hover:not(:disabled) {
+  background-color: var(--color-sandstone) !important;
+  border-color: var(--color-sandstone) !important;
+  color: var(--color-aerospace-navy) !important;
+}
+
 .mobile-menu-btn {
   display: none;
   color: var(--color-primary-ink);

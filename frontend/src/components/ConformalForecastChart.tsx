@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Clock, ShieldCheck, Info } from 'lucide-react';
 import { SatelliteForecasts } from '../types/models';
+import { formatModelName } from '../types/normalizedSatellite';
 import { Badge } from './ui/Badge';
 import './ConformalForecastChart.css';
 
@@ -30,7 +31,7 @@ export const ConformalForecastChart: React.FC<ConformalForecastChartProps> = ({
   supported = true,
   ageDays,
   stale,
-  modelVersion = 'sputnik-centinela-v3',
+  modelVersion = 'Sputnik Centinela',
 }) => {
   const [metric, setMetric] = useState<'a_km' | 'inc_deg'>('a_km');
 
@@ -226,7 +227,7 @@ export const ConformalForecastChart: React.FC<ConformalForecastChartProps> = ({
       {/* Explanatory Footer */}
       <div className="forecast-footer-caption mono">
         <span>
-          Model: <strong>{modelVersion}</strong> · Conformal coverage target: 90% marginal across fleet.
+          Model: <strong>{formatModelName(modelVersion)}</strong> · Conformal coverage target: 90% marginal across fleet.
         </span>
         <span>
           Epoch as of: {lastObsDate || '2026-10-03'} · Keplerian period T = 2π√(a³/μ)

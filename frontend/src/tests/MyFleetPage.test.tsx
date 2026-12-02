@@ -134,9 +134,9 @@ describe('MyFleetPage 4-Tab Functional Console', () => {
     expect(screen.getByText('+1.45 km Δa')).toBeInTheDocument();
     expect(screen.queryByText('-0.92 km Δa')).not.toBeInTheDocument();
 
-    // Switch to Imports tab -> worker posture and data operations
+    // Switch to Imports tab -> inline ingestion posture and data operations
     fireEvent.click(screen.getByRole('tab', { name: /Imports \(0\)/i }));
-    expect(screen.getByText(/BACKGROUND INGESTION WORKER: OFFLINE/i)).toBeInTheDocument();
+    expect(screen.getByText(/EPHEMERIS INGESTION: INLINE MODE ACTIVE/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open Data Operations/i })).toBeInTheDocument();
   });
 });

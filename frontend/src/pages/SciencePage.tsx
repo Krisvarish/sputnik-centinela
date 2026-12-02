@@ -19,6 +19,7 @@ import { Button } from '../components/ui/Button';
 import { useLenisScroll } from '../hooks/useLenisScroll';
 import { api } from '../services/api';
 import { CatalogMeta, CatalogStats, TleValidationResult } from '../types/models';
+import { formatModelName } from '../types/normalizedSatellite';
 import './SciencePage.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -278,7 +279,7 @@ export const SciencePage: React.FC = () => {
               <div className="sl-cell">
                 <span className="sl-k">PIPELINE RELEASE</span>
                 <span className="sl-v font-editorial">v3.1</span>
-                <span className="sl-sub">{stats?.model_version || meta?.model_version || 'sputnik-centinela-v3'}</span>
+                <span className="sl-sub">{formatModelName(stats?.model_version || meta?.model_version)}</span>
               </div>
             </div>
 

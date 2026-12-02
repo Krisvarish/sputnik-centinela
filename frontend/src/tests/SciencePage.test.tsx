@@ -74,7 +74,7 @@ describe('SciencePage', () => {
     await waitFor(() => {
       expect(screen.getByText('445')).toBeInTheDocument();
       expect(screen.getByText(/256 LEO · 64 MEO · 125 GEO/i)).toBeInTheDocument();
-      expect(screen.getByText(/sputnik-centinela-v3/i)).toBeInTheDocument();
+      expect(screen.getByText(/^Sputnik Centinela$/i)).toBeInTheDocument();
       expect(screen.getByText('WGS-72 CONSTANTS & BRANCHING')).toBeInTheDocument();
       expect(screen.getByText('SPLIT-CONFORMAL & BURN RECALL')).toBeInTheDocument();
       expect(screen.getByText('100% from 0.25 m/s across regimes')).toBeInTheDocument();

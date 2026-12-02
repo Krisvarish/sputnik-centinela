@@ -37,7 +37,7 @@ describe('Design Iteration 2 Editorial Components', () => {
     expect(screen.getByText(/ISS \(ZARYA\)/i)).toBeInTheDocument();
   });
 
-  it('renders PrivateFleetVisual with RLS security posture and honest worker 503 status', () => {
+  it('renders PrivateFleetVisual with RLS security posture and inline ingestion status', () => {
     render(
       <MemoryRouter>
         <PrivateFleetVisual />
@@ -46,6 +46,6 @@ describe('Design Iteration 2 Editorial Components', () => {
     expect(screen.getByRole('img', { name: /Authenticated Fleet Monitoring HUD/i })).toBeInTheDocument();
     expect(screen.getByText(/MISSION OPS CENTER/i)).toBeInTheDocument();
     expect(screen.getByText(/RLS PRIVILEGED/i)).toBeInTheDocument();
-    expect(screen.getByText(/WORKER QUEUE: DISABLED ON FREE TIER \(HTTP 503\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/INGESTION PIPELINE: INLINE VALIDATION & FORECASTING/i)).toBeInTheDocument();
   });
 });

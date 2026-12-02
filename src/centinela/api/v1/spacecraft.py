@@ -35,6 +35,7 @@ from centinela.schemas.import_job import DataImportResponse
 from centinela.services.spacecraft_service import spacecraft_service
 from centinela.services.storage_service import storage_service
 from centinela.services.audit_service import audit_service
+from centinela.workers.handlers import handle_import_validation
 from centinela.workers.queue import job_queue
 
 router = APIRouter(prefix="/spacecraft", tags=["Spacecraft"])
@@ -153,16 +154,11 @@ async def upload_spacecraft_historical_data(
 ):
     """
     Upload historical orbital file (TLE series or CSV ephemeris).
-    Validates payload size, saves to private Supabase storage, records import,
-    and enqueues background processing job.
+    Validates payload size, saves to private storage, records import,
+    and either enqueues a background job (WORKER_ENABLED=true) or processes
+    validation and forecasting synchronously inline (WORKER_ENABLED=false).
     """
     sc = require_spacecraft_access(id, min_role="operator", current_user=current_user, db=db)
-
-    if not settings.WORKER_ENABLED:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Background worker processing is disabled on this tier. Orbital data imports cannot be queued.",
-        )
 
     content = await file.read()
     file_size = len(content)
@@ -191,18 +187,21 @@ async def upload_spacecraft_historical_data(
     db.commit()
     db.refresh(data_import)
 
-    job = job_queue.enqueue(
-        db,
-        job_type="import_validation",
-        payload={"import_id": data_import.id},
-        org_id=sc.org_id,
-        spacecraft_id=sc.id,
-        import_id=data_import.id,
-        priority=5,
-    )
-
-    data_import.job_id = job.id
-    db.commit()
+    if settings.WORKER_ENABLED:
+        job = job_queue.enqueue(
+            db,
+            job_type="import_validation",
+            payload={"import_id": data_import.id},
+            org_id=sc.org_id,
+            spacecraft_id=sc.id,
+            import_id=data_import.id,
+            priority=5,
+        )
+        data_import.job_id = job.id
+        db.commit()
+    else:
+        handle_import_validation(db, {"import_id": data_import.id})
+        db.refresh(data_import)
 
     audit_service.log(
         db,

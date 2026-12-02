@@ -112,6 +112,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ theme = 'paper' }) =
               size="sm"
               onClick={() => navigate('/workspace')}
               icon={<ShieldCheck size={14} />}
+              className={theme === 'dark' ? 'btn-workspace-dark' : ''}
             >
               My Workspace
             </Button>

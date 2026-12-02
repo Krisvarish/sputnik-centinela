@@ -78,8 +78,8 @@ export const PrivateFleetVisual: React.FC = () => {
             <span className="status-text">DATA INTEGRITY: FASTAPI MEDIATED (NO POSTGREST)</span>
           </div>
           <div className="hud-status-item">
-            <span className="status-dot amber" />
-            <span className="status-text text-amber">WORKER QUEUE: DISABLED ON FREE TIER (HTTP 503)</span>
+            <span className="status-dot green" />
+            <span className="status-text">INGESTION PIPELINE: INLINE VALIDATION &amp; FORECASTING</span>
           </div>
         </div>
       </div>

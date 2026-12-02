@@ -167,6 +167,8 @@ describe('Satellite Dossier Refinements', () => {
 
       expect(screen.getAllByText(/2.3268/i).length).toBeGreaterThan(0);
       expect(screen.getAllByText(/Baseline: ts30/i).length).toBeGreaterThan(0);
+      expect(screen.getByText(/^Sputnik Centinela$/i)).toBeInTheDocument();
+      expect(screen.queryByText(/sputnik-centinela-v3/i)).not.toBeInTheDocument();
     });
 
     it('shows honest unsupported state when forecasting is unavailable', () => {

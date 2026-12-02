@@ -49,7 +49,7 @@ services:
       - key: STORAGE_BACKEND
         value: supabase
       - key: WORKER_ENABLED
-        value: "false" # Disabled on Free tier: queue-backed imports return 503 Service Unavailable
+        value: "false" # No separate worker service on Free tier; uploads process inline synchronously
       - key: CORS_ORIGINS
         value: "*"
       - key: CELESTRAK_BASE_URL

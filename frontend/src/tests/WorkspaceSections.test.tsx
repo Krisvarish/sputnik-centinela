@@ -180,6 +180,7 @@ describe('Workspace Sections (Spacecraft, Events, Operations, Settings)', () => 
       expect(screen.getByDisplayValue('BETA (GEO)')).toBeInTheDocument();
     });
 
+    expect(screen.getByText(/DIRECT INGESTION ACTIVE/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Validate Single TLE/i })).toHaveAttribute('href', '/science');
     expect(screen.getByRole('link', { name: /Export Tracked Fleet Dossier/i })).toHaveAttribute(
       'href',

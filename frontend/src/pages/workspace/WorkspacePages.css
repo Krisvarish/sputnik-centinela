@@ -1159,6 +1159,19 @@
   align-items: flex-start;
 }
 
+.tier-limitation-banner.is-ok {
+  background-color: rgba(46, 107, 101, 0.07);
+  border-color: rgba(46, 107, 101, 0.22);
+}
+
+.tier-limitation-banner.is-ok .tier-banner-icon {
+  color: var(--color-status-ok);
+}
+
+.tier-limitation-banner.is-ok .tier-title {
+  color: #23544F;
+}
+
 .tier-banner-icon {
   color: var(--color-status-warning);
   flex-shrink: 0;

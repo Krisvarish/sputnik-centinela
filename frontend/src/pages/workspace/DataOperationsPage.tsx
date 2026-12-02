@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UploadCloud,
   AlertTriangle,
-  ServerOff,
   CheckCircle,
   Plus,
   LogIn,
@@ -79,12 +78,24 @@ export const DataOperationsPage: React.FC = () => {
 
     try {
       const result = await api.uploadHistoricalData(selectedSpacecraftId, file, declaredFormat);
-      setUploadSuccess(`Import queued (${result.id}) for ${file.name}.`);
-      setFile(null);
+      if (result.status === 'failed') {
+        setUploadError(
+          result.error_message ||
+            'Could not parse valid orbital records from the uploaded file.'
+        );
+      } else if (result.status === 'pending' || result.status === 'processing') {
+        setUploadSuccess(`Import queued (${result.id}) for ${file.name}.`);
+        setFile(null);
+      } else {
+        const validCount = result.validation_summary?.valid_records;
+        const countLabel = typeof validCount === 'number' ? ` (${validCount} valid records ingested)` : '';
+        setUploadSuccess(`Import ${result.status.replace('_', ' ')} for ${file.name}${countLabel}.`);
+        setFile(null);
+      }
     } catch (err: any) {
       setUploadError(
         err?.message ||
-          'HTTP 503: Background worker processing is disabled on this tier. Orbital data imports cannot be queued.'
+          'Failed to process orbital data import. Verify your file format and permissions.'
       );
     } finally {
       setIsUploading(false);
@@ -94,24 +105,28 @@ export const DataOperationsPage: React.FC = () => {
   return (
     <WorkspaceShell title="Data Operations &amp; Ingestion">
       <div className="operations-page-content">
-        {/* Transparent Deployment Worker Notice */}
-        <div className="tier-limitation-banner mono" role="region" aria-label="Deployment Architecture Notice">
+        {/* Ingestion Mode Notice */}
+        <div
+          className="tier-limitation-banner is-ok mono"
+          role="region"
+          aria-label="Deployment Architecture Notice"
+        >
           <div className="tier-banner-icon" aria-hidden="true">
-            {workerEnabled ? <CheckCircle size={22} /> : <ServerOff size={22} />}
+            <CheckCircle size={22} />
           </div>
           <div className="tier-banner-body">
             <div className="tier-header-row">
               <span className="tier-title">
-                BACKGROUND WORKER STATUS: {workerEnabled ? 'ONLINE' : 'OFFLINE'}
+                INGESTION ENGINE: {workerEnabled ? 'BACKGROUND WORKER ONLINE' : 'INLINE SYNCHRONOUS MODE'}
               </span>
-              <Badge variant={workerEnabled ? 'ok' : 'unsupported'}>
-                {workerEnabled ? 'QUEUE ENABLED' : 'FREE TIER LIMITATION'}
+              <Badge variant="ok">
+                {workerEnabled ? 'QUEUE ENABLED' : 'DIRECT INGESTION ACTIVE'}
               </Badge>
             </div>
             <p className="tier-text">
               {workerEnabled
                 ? 'Durable background workers are online and ready to process TLE and CSV ephemeris batch uploads.'
-                : 'This instance runs with WORKER_ENABLED=false. Batch background imports return 503 Service Unavailable instead of faking progress. Live single-TLE validation and JSON fleet exports remain fully active.'}
+                : 'Uploads are validated, parsed into daily orbital elements, checked for maneuvers, and forecasted inline during your request—no separate background worker required.'}
             </p>
           </div>
         </div>
@@ -137,12 +152,9 @@ export const DataOperationsPage: React.FC = () => {
             <div className="upload-error-card mono" role="alert">
               <div className="error-header-row">
                 <AlertTriangle size={18} className="text-danger" />
-                <strong className="text-danger">Import Unavailable: 503 Service Unavailable</strong>
+                <strong className="text-danger">Import Processing Failed</strong>
               </div>
               <p className="error-body">{uploadError}</p>
-              <div className="error-resolution text-muted">
-                <strong>Why did this happen?</strong> The backend API enforces strict operational honesty. Because no background worker is provisioned on this tier, batch file ingestion is safely rejected rather than queueing orphaned jobs.
-              </div>
             </div>
           )}
 
