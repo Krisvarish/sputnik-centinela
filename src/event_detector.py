@@ -74,8 +74,14 @@ def _scan(t, x, floor, label, a_for_dv, z_thr=Z_THR):
         else:
             expected = x[j0] + med * (post_t - t[j0])
             shift = float(np.median(post_x - expected))
-            confirmed = (np.sign(shift) == np.sign(sum(f[1] for f in g))
-                         and abs(shift) >= 0.5 * abs(sum(f[1] for f in g)))
+            net_jump = sum(f[1] for f in g)
+            confirmed = (
+                shift != 0.0
+                and abs(net_jump) >= floor
+                and abs(shift) >= 0.5 * floor
+                and np.sign(shift) == np.sign(net_jump)
+                and abs(shift) >= 0.5 * abs(net_jump)
+            )
             note = "" if confirmed else "rejected: did not persist"
         if len(post_x) >= 2 and not confirmed:
             continue                                   # transient spike, not an event

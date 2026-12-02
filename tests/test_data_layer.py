@@ -103,6 +103,20 @@ def test_daily_one_per_day_no_ffill():
     assert d["gap_days"].max() >= 4
 
 
+def test_event_detector_rejects_single_epoch_spike():
+    from event_detector import detect_events
+    dates = pd.date_range("2026-06-01", periods=45, freq="D")
+    a_series = np.full(45, 6900.0)
+    a_series[20] += 3.0   # single-epoch spike must be rejected
+    a_series[30:] += 2.0  # persistent 2 km raise must be detected
+    df = pd.DataFrame({"date": dates, "a_km": a_series, "inc_deg": np.full(45, 97.5)})
+    evs = detect_events(df, regime="LEO")
+    assert len(evs) == 1
+    assert evs[0]["kind"] == "orbit raise"
+    assert evs[0]["confirmed"] is True
+    assert evs[0]["dv_ms"] > 0.0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
