@@ -4,7 +4,7 @@
 
 *Sputnik* (satellite, Russian) · *Centinela* (sentinel, Spanish)
 
-**Live Demo:** [https://sputnik-centinela-web.onrender.com](https://sputnik-centinela-web.onrender.com) *(hosted on Render's free tier — initial load may take a moment to wake)*
+**Live Demo:** [https://sputnik-centinela-web.onrender.com](https://sputnik-centinela-web.onrender.com) *(hosted on Render's free tier ~ initial load may take a moment to wake)*
 
 > **Not for operational or safety-critical use.** Public Two-Line Element / General Perturbations (TLE/GP) sets are noisy and updated irregularly. Approximations and uncertainty bounds are explicitly calibrated; this platform is not certified for collision avoidance or flight-safety operations.
 
