@@ -4,6 +4,8 @@
 
 *Sputnik* (satellite, Russian) · *Centinela* (sentinel, Spanish)
 
+**Live Demo:** [https://sputnik-centinela-web.onrender.com](https://sputnik-centinela-web.onrender.com) *(hosted on Render's free tier — initial load may take a moment to wake)*
+
 > **Not for operational or safety-critical use.** Public Two-Line Element / General Perturbations (TLE/GP) sets are noisy and updated irregularly. Approximations and uncertainty bounds are explicitly calibrated; this platform is not certified for collision avoidance or flight-safety operations.
 
 ---
@@ -311,6 +313,7 @@ python src/eval_events.py                                         # injected-bur
 ## Deployment
 
 ### Render (`render.yaml` & `render.paid.yaml`)
+- **Live URL**: [https://sputnik-centinela-web.onrender.com](https://sputnik-centinela-web.onrender.com)
 - **Zero-Cost Free Tier (`render.yaml`)**: Deploys `sputnik-centinela-web` in `singapore` (`--workers 1`, `DB_POOL_SIZE=2`, `DB_MAX_OVERFLOW=1`, `WORKER_ENABLED=false`) paired with **Supabase** (PostgreSQL Session Pooler, JWKS `ES256` Auth, and private Storage bucket `centinela-private-uploads`). Queue-backed bulk imports gracefully return `503 Service Unavailable`.
 - **Full Multi-Service Tier (`render.paid.yaml`)**: Adds the dedicated PostgreSQL background worker (`sputnik-centinela-worker`) and daily catalog refresh cron (`sputnik-centinela-refresh`), plus `preDeployCommand: "alembic upgrade head"`.
 
